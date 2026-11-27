@@ -835,16 +835,31 @@ class OrderController extends Controller
     /** Telegram sozlamalarini o'qish. */
     public static function telegramSettings(): array
     {
+        $envToken = trim((string) env('TELEGRAM_BOT_TOKEN', ''));
+        $envChat = trim((string) env('TELEGRAM_CHAT_ID', ''));
+        $envUser = ltrim(trim((string) env('TELEGRAM_BOT_USERNAME', 'kulchauz_bot')), '@') ?: 'kulchauz_bot';
+
         $path = storage_path('app/telegram_settings.json');
         if (! is_file($path)) {
-            return ['enabled' => false, 'bot_token' => '', 'chat_id' => '', 'bot_username' => 'kulchauz_bot'];
+            return [
+                'enabled' => $envToken !== '' && $envChat !== '',
+                'bot_token' => $envToken,
+                'chat_id' => $envChat,
+                'bot_username' => $envUser,
+            ];
         }
         $json = json_decode((string) @file_get_contents($path), true);
+        $token = trim((string) ($json['bot_token'] ?? '')) ?: $envToken;
+        $chat = trim((string) ($json['chat_id'] ?? '')) ?: $envChat;
+        $enabled = array_key_exists('enabled', (array) $json)
+            ? (bool) $json['enabled']
+            : ($token !== '' && $chat !== '');
+
         return [
-            'enabled' => (bool) ($json['enabled'] ?? false),
-            'bot_token' => trim((string) ($json['bot_token'] ?? '')),
-            'chat_id' => trim((string) ($json['chat_id'] ?? '')),
-            'bot_username' => ltrim(trim((string) ($json['bot_username'] ?? 'kulchauz_bot')), '@') ?: 'kulchauz_bot',
+            'enabled' => $enabled,
+            'bot_token' => $token,
+            'chat_id' => $chat,
+            'bot_username' => ltrim(trim((string) ($json['bot_username'] ?? $envUser)), '@') ?: $envUser,
         ];
     }
 
