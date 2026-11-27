@@ -8,15 +8,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('products', function (Blueprint $table) {
-            $table->unsignedInteger('promo_price')->nullable();
-        });
+        if (! Schema::hasColumn('products', 'promo_price')) {
+            Schema::table('products', function (Blueprint $table) {
+                $table->unsignedInteger('promo_price')->nullable();
+            });
+        }
     }
 
     public function down(): void
     {
-        Schema::table('products', function (Blueprint $table) {
-            $table->dropColumn('promo_price');
-        });
+        if (Schema::hasColumn('products', 'promo_price')) {
+            Schema::table('products', function (Blueprint $table) {
+                $table->dropColumn('promo_price');
+            });
+        }
     }
 };
