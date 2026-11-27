@@ -2999,7 +2999,7 @@ body.page-leaving { opacity: 0; transition: opacity .08s ease; }
                 @foreach($heroSlides as $sIdx => $slide)
                     @if($slide['type'] === 'video')
                         <article class="hs-slide{{ $sIdx === 0 ? ' active' : '' }}" data-video>
-                            <video class="hs-bg hs-video" src="{{ asset($slide['src']) }}" playsinline muted autoplay preload="auto"></video>
+                            <video class="hs-bg hs-video" @if($sIdx === 0) src="{{ asset($slide['src']) }}" autoplay preload="metadata" @else data-src="{{ asset($slide['src']) }}" preload="none" @endif playsinline muted></video>
                             @if(!empty($slide['title']) || !empty($slide['subtitle']))
                                 <div class="hs-text">
                                     @if(!empty($slide['title']))<h1>{{ $slide['title'] }}</h1>@endif
@@ -4472,7 +4472,11 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         const s = heroSlides[heroIndex];
         const video = s.querySelector("video");
         if (video) {
-            video.currentTime = 0;
+            if (!video.getAttribute("src") && video.dataset.src) {
+                video.src = video.dataset.src;
+                video.load();
+            }
+            try { video.currentTime = 0; } catch (_) {}
             requestAnimationFrame(() => video.play().catch(() => {}));
         }
         startHero();
