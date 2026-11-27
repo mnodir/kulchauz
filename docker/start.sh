@@ -8,20 +8,26 @@ if [ ! -f .env ]; then
     cp .env.example .env
 fi
 
-# Switch to fast file-based sessions/cache and production defaults in container
+# Production settings inside container
 sed -i 's/^APP_NAME=.*/APP_NAME=Kulcha/' .env || true
+sed -i 's/^APP_ENV=.*/APP_ENV=production/' .env || true
+sed -i 's/^APP_DEBUG=.*/APP_DEBUG=false/' .env || true
 sed -i 's/^SESSION_DRIVER=.*/SESSION_DRIVER=file/' .env || true
 sed -i 's/^CACHE_STORE=.*/CACHE_STORE=file/' .env || true
+if [ -n "$RAILWAY_PUBLIC_DOMAIN" ]; then
+    sed -i "s|^APP_URL=.*|APP_URL=https://${RAILWAY_PUBLIC_DOMAIN}|" .env || true
+fi
 
 # Generate APP_KEY if not provided via Railway Variables
 if [ -z "$APP_KEY" ]; then
     php artisan key:generate --force
 fi
 
-# Ensure SQLite database exists when using sqlite
+# Ensure SQLite database exists & enable WAL mode for high concurrency
 if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
     mkdir -p database
     touch database/database.sqlite
+    sqlite3 database/database.sqlite "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=15000;" || true
 fi
 
 # Copy bundled product/category/QR media and default site settings if missing
@@ -37,9 +43,14 @@ fi
 php artisan storage:link || true
 php artisan migrate --force || true
 php artisan db:seed --class=KulchaDemoSeeder --force || true
-php artisan config:clear || true
-php artisan view:clear || true
 
-# Always listen on port 8000 to match Railway's configured target port
-echo "Starting Kulcha Laravel server on 0.0.0.0:8000..."
-exec php artisan serve --host=0.0.0.0 --port=8000
+# Cache config & Blade views for maximum speed
+php artisan config:cache || true
+php artisan view:cache || true
+
+# Ensure Apache (www-data) owns all writable directories and database
+chown -R www-data:www-data storage bootstrap/cache database public/storage 2>/dev/null || true
+chmod -R 775 storage bootstrap/cache database
+
+echo "Starting Kulcha Apache + PHP 8.4 OPcache server on port 8000..."
+exec apache2-foreground
