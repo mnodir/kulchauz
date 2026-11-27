@@ -24,13 +24,22 @@ if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
     touch database/database.sqlite
 fi
 
-# Link public storage & run migrations
+# Copy bundled product/category/QR media and default site settings if missing
+mkdir -p storage/app/public
+if [ -d database/seeders/media ]; then
+    cp -rn database/seeders/media/* storage/app/public/ 2>/dev/null || cp -r database/seeders/media/* storage/app/public/
+fi
+if [ -f database/seeders/site_settings.json ] && [ ! -f storage/app/site_settings.json ]; then
+    cp database/seeders/site_settings.json storage/app/site_settings.json
+fi
+
+# Link public storage, run migrations & seed initial catalog/staff
 php artisan storage:link || true
 php artisan migrate --force || true
+php artisan db:seed --class=KulchaDemoSeeder --force || true
 php artisan config:clear || true
 php artisan view:clear || true
 
 # Always listen on port 8000 to match Railway's configured target port
-export PHP_CLI_SERVER_WORKERS=4
 echo "Starting Kulcha Laravel server on 0.0.0.0:8000..."
 exec php artisan serve --host=0.0.0.0 --port=8000

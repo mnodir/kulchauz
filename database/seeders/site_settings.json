@@ -1,0 +1,17 @@
+{
+    "min_order_amount": 30000,
+    "delivery_fee": 0,
+    "free_delivery_from": 200000,
+    "courier_fee": 10000,
+    "courier_km_rate": 2500,
+    "courier_min_fee": 0,
+    "work_open": "08:00",
+    "work_close": "00:00",
+    "phone_primary": "+998 55 152 10 10",
+    "phone_secondary": "+998 90 490 50 90",
+    "payment_qr": "payment-qr/uzqr-payment.png",
+    "delete_pin": "1234",
+    "order_sound_type": "voice",
+    "order_sound_text": "Новый заказ!",
+    "order_sound_file": ""
+}
