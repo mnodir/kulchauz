@@ -9,5 +9,4 @@ storage/logs/*.log
 storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/views/*
-public/assets/video/*.mp4
 .DS_Store

@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y \
     libfreetype6-dev \
     nodejs \
     npm \
+    ffmpeg \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-install -j$(nproc) pdo_sqlite pdo_mysql zip gd bcmath opcache \
     && a2enmod rewrite headers expires \
@@ -49,6 +50,11 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-di
 
 # Build frontend assets (Vite / Tailwind)
 RUN npm ci && npm run build && rm -rf node_modules
+
+# Compress large raw MP4 videos into fast web-streaming H.264 (~3MB each)
+RUN for f in public/assets/video/*.mp4; do \
+      [ -f "$f" ] && ffmpeg -y -i "$f" -vf "scale='min(720,iw)':-2" -c:v libx264 -preset fast -crf 28 -movflags +faststart -an "${f}.tmp.mp4" && mv "${f}.tmp.mp4" "$f"; \
+    done || true
 
 # Ensure writable directories & executable start script
 RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs storage/app/public bootstrap/cache database \

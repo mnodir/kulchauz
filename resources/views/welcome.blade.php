@@ -3788,10 +3788,35 @@ body.page-leaving { opacity: 0; transition: opacity .08s ease; }
         ru: {
             "KAFE. QANDOLAT. SIZNING MASKANINGIZ.": "КАФЕ. КОНДИТЕРСКАЯ. ВАШЕ МЕСТО.",
             "Hayot mazaliroq,": "Жизнь вкуснее,",
+            "Hayot mazaliroq, shoshilmay": "Жизнь вкуснее, когда живёшь",
             "shoshilmay": "когда живёшь",
             "yashaganda.": "не спеша.",
+            "Issiq kulchaning xushbo'y ifori. Yangi pishiriqning qarsillashi. Davom ettirgimiz keladigan samimiy suhbat.": "Аромат горячей кульчи. Хруст свежей выпечки. Тёплые беседы, которые хочется продолжать.",
             "Issiq kulchaning xushbo'y ifori. Yangi pishiriqning qarsillashi. Davom ettirgimiz keladigan samimiy suhbatlar.": "Аромат горячей кульчи. Хруст свежей выпечки. Тёплые беседы, которые хочется продолжать.",
             "Kichik quvonchlaringiz — Kulcha by Deya'da.": "Ваши маленькие радости — в Kulcha by Deya.",
+            "MEHR BILAN": "С ЛЮБОВЬЮ",
+            "PISHIRILGAN": "ИСПЕЧЕНО",
+            "har kuni yangi, mehr bilan tayyorlangan.": "каждый день свежая, приготовленная с любовью.",
+            "YAQINROQ TANISHAMIZ": "ПОЗНАКОМИМСЯ БЛИЖЕ",
+            "Shunchaki kafe emas.": "Не просто кафе.",
+            "Ko'ngilga yaqin maskan.": "Место для души.",
+            "Kulcha'da eng yaxshi lahzalar oddiy narsalardan boshlanishiga ishonamiz. Issiq kulcha, xushbo'y pishiriqlar, sevimli shirinlik va yaqin insonlar davrasidan.": "В Kulcha мы верим, что лучшие моменты начинаются с простых вещей: горячей кульчи, ароматной выпечки, любимых сладостей и круга близких.",
+            "Shu sababli bu yerda shoshilmaslik mumkin. Oilaviy dasturxon uchun yangi non olish, do'stlar bilan uchrashish yoki bir piyola choy bilan o'zingizga vaqt ajratish.": "Поэтому здесь можно не спешить — взять свежую выпечку к семейному столу, встретиться с друзьями или провести время за чашкой чая.",
+            "Har bir detalga mehr bilan,": "С любовью к каждой детали,",
+            "KULCHA MUHITINI HIS ETING": "ПОЧУВСТВУЙТЕ АТМОСФЕРУ KULCHA",
+            "Issiq kulcha uchun keling.": "Приходите за горячей кульчой.",
+            "Muhit uchun qoling.": "Оставайтесь ради атмосферы.",
+            "Iliq chiroqlar, yangi pishgan non ifori va oilaviy dasturxon kayfiyati. Faqat yaqinlaringiz bilan tashrif buyurish qoldi.": "Тёплый свет, аромат свежей выпечки и уют семейного стола. Остаётся только прийти с близкими.",
+            "Katalogni ko'rish": "Смотреть каталог",
+            "KULCHA'DA KO'RISHGUNCHA": "ДО ВСТРЕЧИ В KULCHA",
+            "Stolingiz sizni": "Ваш столик вас",
+            "kutmoqda.": "ждёт.",
+            "Nonushtaga keling, choyga kirib o'ting yoki oilaviy dasturxon uchun yangi kulcha olib keting.": "Заходите на завтрак, загляните на чай или возьмите свежую кульчу к семейному столу.",
+            "Yo'nalishni ko'rish": "Показать маршрут",
+            "MANZIL": "АДРЕС",
+            "ISH VAQTI": "ВРЕМЯ РАБОТЫ",
+            "Kichik quvonchlar. Har kuni.": "Маленькие радости. Каждый день.",
+            "Har kuni 08:00 — 23:00": "Ежедневно 08:00 — 23:00",
             "Menyuni ko'rish": "Смотреть меню",
             "Biz bilan bog'lanish": "Связаться с нами",
             "YAXSHI KUNLAR": "ХОРОШИЕ ДНИ",
@@ -4013,10 +4038,35 @@ body.page-leaving { opacity: 0; transition: opacity .08s ease; }
     const EXTRA_EN_I18N = {
         "KAFE. QANDOLAT. SIZNING MASKANINGIZ.": "CAFE. BAKERY. YOUR PLACE.",
         "Hayot mazaliroq,": "Life tastes better,",
+        "Hayot mazaliroq, shoshilmay": "Life tastes better, when lived",
         "shoshilmay": "when lived",
         "yashaganda.": "unhurriedly.",
+        "Issiq kulchaning xushbo'y ifori. Yangi pishiriqning qarsillashi. Davom ettirgimiz keladigan samimiy suhbat.": "The warm aroma of fresh kulcha. The crisp of baked pastry. Heartfelt conversations you want to linger over.",
         "Issiq kulchaning xushbo'y ifori. Yangi pishiriqning qarsillashi. Davom ettirgimiz keladigan samimiy suhbatlar.": "The warm aroma of fresh kulcha. The crisp of baked pastry. Heartfelt conversations you want to linger over.",
         "Kichik quvonchlaringiz — Kulcha by Deya'da.": "Your little joys — at Kulcha by Deya.",
+        "MEHR BILAN": "BAKED WITH",
+        "PISHIRILGAN": "LOVE",
+        "har kuni yangi, mehr bilan tayyorlangan.": "fresh every day, crafted with love.",
+        "YAQINROQ TANISHAMIZ": "GET TO KNOW US",
+        "Shunchaki kafe emas.": "More than just a cafe.",
+        "Ko'ngilga yaqin maskan.": "A place close to the heart.",
+        "Kulcha'da eng yaxshi lahzalar oddiy narsalardan boshlanishiga ishonamiz. Issiq kulcha, xushbo'y pishiriqlar, sevimli shirinlik va yaqin insonlar davrasidan.": "At Kulcha, we believe the best moments start with simple things: warm kulcha, fragrant pastries, favorite sweets, and loved ones.",
+        "Shu sababli bu yerda shoshilmaslik mumkin. Oilaviy dasturxon uchun yangi non olish, do'stlar bilan uchrashish yoki bir piyola choy bilan o'zingizga vaqt ajratish.": "That's why you never have to rush here — pick up fresh bread for your family table, meet friends, or enjoy a quiet cup of tea.",
+        "Har bir detalga mehr bilan,": "With love in every detail,",
+        "KULCHA MUHITINI HIS ETING": "FEEL THE KULCHA ATMOSPHERE",
+        "Issiq kulcha uchun keling.": "Come for the warm kulcha.",
+        "Muhit uchun qoling.": "Stay for the atmosphere.",
+        "Iliq chiroqlar, yangi pishgan non ifori va oilaviy dasturxon kayfiyati. Faqat yaqinlaringiz bilan tashrif buyurish qoldi.": "Warm lights, the aroma of fresh pastry, and a cozy family mood. All that's left is to visit with your loved ones.",
+        "Katalogni ko'rish": "View Catalog",
+        "KULCHA'DA KO'RISHGUNCHA": "SEE YOU AT KULCHA",
+        "Stolingiz sizni": "Your table is",
+        "kutmoqda.": "waiting for you.",
+        "Nonushtaga keling, choyga kirib o'ting yoki oilaviy dasturxon uchun yangi kulcha olib keting.": "Drop by for breakfast, stop in for tea, or take fresh kulcha home for the family table.",
+        "Yo'nalishni ko'rish": "Get Directions",
+        "MANZIL": "ADDRESS",
+        "ISH VAQTI": "OPENING HOURS",
+        "Kichik quvonchlar. Har kuni.": "Little joys. Every day.",
+        "Har kuni 08:00 — 23:00": "Daily 08:00 — 23:00",
         "Menyuni ko'rish": "View Menu",
         "Biz bilan bog'lanish": "Contact Us",
         "YAXSHI KUNLAR": "GOOD DAYS",
@@ -5640,15 +5690,11 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             if (save)
                 safeStorageSet(KEY, currentLang);
 
-            translateDOM(document.body);
-            if (typeof refreshOpenStatus === "function")
-                refreshOpenStatus();
-            if (typeof applyFilial === "function")
-                applyFilial();
-            if (typeof renderProducts === "function")
-                renderProducts(productSearch ? productSearch.value : "");
-            if (typeof renderCart === "function")
-                renderCart();
+            try { translateDOM(document.body); } catch (e) { console.error(e); }
+            try { if (typeof refreshOpenStatus === "function") refreshOpenStatus(); } catch (_) {}
+            try { if (typeof applyFilial === "function") applyFilial(); } catch (_) {}
+            try { if (typeof renderProducts === "function") renderProducts(typeof productSearch !== "undefined" && productSearch ? productSearch.value : ""); } catch (_) {}
+            try { if (typeof renderCart === "function") renderCart(); } catch (_) {}
         };
         const openMenu = () => {
             menu.classList.add("open");

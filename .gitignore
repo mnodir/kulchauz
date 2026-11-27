@@ -31,4 +31,3 @@ database/*.sqlite-shm
 storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/views/*
-public/assets/video/*.mp4
