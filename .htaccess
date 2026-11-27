@@ -1,0 +1,10 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Maxfiy fayllarni yopish
+    RewriteRule ^(\.env|composer\.(json|lock)|package\.json|database/.*)$ - [F,L,NC]
+
+    # Barcha so'rovlarni public/ papkasiga yo'naltirish
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
