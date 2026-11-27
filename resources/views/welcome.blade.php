@@ -2179,16 +2179,17 @@ header{
 .navbar::after{ opacity: 0; }
 .navbar::before{ opacity: .8; }
 
-/* Scroll qilganda glass effekt */
+/* Scroll qilganda chiroyli glass (xiralashgan shisha) effekt */
 .navbar.is-scrolled{
-    background: rgba(54,25,13,.58) !important;
-    -webkit-backdrop-filter: blur(20px) saturate(135%);
-    backdrop-filter: blur(20px) saturate(135%);
-    border-bottom: 1px solid rgba(255,255,255,.16);
+    background: rgba(44,20,10,.46) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+    backdrop-filter: blur(22px) saturate(160%) !important;
+    border-bottom: 1px solid rgba(255,255,255,.18);
     box-shadow: 0 12px 32px rgba(25,10,4,.22) !important;
 }
+.navbar.is-scrolled::before{ opacity: 0 !important; }
 [data-theme="dark"] .navbar.is-scrolled{
-    background: rgba(25,15,11,.58) !important;
+    background: rgba(25,15,11,.48) !important;
 }
 
 /* --- 4. IKONKALAR: shaffof, ramkasiz, oq rang, ko'rinadigan --- */
@@ -2266,9 +2267,9 @@ main > section{ overflow: visible; }
     }
     .navbar.is-scrolled,
     body.solid-header .navbar{
-        background: rgba(54,25,13,.58) !important;
-        -webkit-backdrop-filter: blur(20px) saturate(135%);
-        backdrop-filter: blur(20px) saturate(135%);
+        background: rgba(44,20,10,.46) !important;
+        -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
+        backdrop-filter: blur(22px) saturate(160%) !important;
     }
     [data-theme="dark"] .navbar.is-scrolled,
     [data-theme="dark"] body.solid-header .navbar{
@@ -4308,11 +4309,13 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
 
     /* 06. NAVBAR */
     const navbar = $("#navbar");
-    window.addEventListener("scroll", () => {
-        navbar.classList.toggle("is-scrolled", window.scrollY > 12);
-    }, {
-        passive: true
-    });
+    const syncNavbarScroll = () => {
+        if (!navbar) return;
+        const y = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+        navbar.classList.toggle("is-scrolled", y > 12);
+    };
+    syncNavbarScroll();
+    window.addEventListener("scroll", syncNavbarScroll, { passive: true });
     const hamburger = $("#hamburger");
     const navLinks = $("#navLinks");
 
