@@ -38,17 +38,37 @@ class KulchaDemoSeeder extends Seeder
             }
         }
 
-        // Ensure admin and courier accounts exist
+        // Ensure admin and courier accounts exist (preserve IDs when users table is empty so courier_id matches orders)
         if (Schema::hasTable('users')) {
             $cols = Schema::getColumnListing('users');
+            $emptyUsers = DB::table('users')->count() === 0;
             foreach ($data['users'] ?? [] as $row) {
                 $email = $row['email'] ?? null;
                 if (! $email || DB::table('users')->where('email', $email)->exists()) {
                     continue;
                 }
                 $filtered = array_intersect_key($row, array_flip($cols));
-                unset($filtered['id']);
+                if (! $emptyUsers) {
+                    unset($filtered['id']);
+                }
                 DB::table('users')->insert($filtered);
+            }
+        }
+
+        // Seed existing orders & order items only if orders table is empty
+        if (Schema::hasTable('orders') && DB::table('orders')->count() === 0) {
+            $oCols = Schema::getColumnListing('orders');
+            foreach ($data['orders'] ?? [] as $row) {
+                $filtered = array_intersect_key($row, array_flip($oCols));
+                DB::table('orders')->insert($filtered);
+            }
+        }
+
+        if (Schema::hasTable('order_items') && DB::table('order_items')->count() === 0) {
+            $iCols = Schema::getColumnListing('order_items');
+            foreach ($data['order_items'] ?? [] as $row) {
+                $filtered = array_intersect_key($row, array_flip($iCols));
+                DB::table('order_items')->insert($filtered);
             }
         }
     }

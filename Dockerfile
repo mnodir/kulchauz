@@ -51,9 +51,9 @@ RUN composer install --no-dev --optimize-autoloader --no-interaction --prefer-di
 # Build frontend assets (Vite / Tailwind)
 RUN npm ci && npm run build && rm -rf node_modules
 
-# Compress large raw MP4 videos into fast web-streaming H.264 (~3MB each)
+# Optimize MP4 videos for instant web streaming WITHOUT reducing quality (lossless stream copy + faststart)
 RUN for f in public/assets/video/*.mp4; do \
-      [ -f "$f" ] && ffmpeg -y -i "$f" -vf "scale='min(720,iw)':-2" -c:v libx264 -preset fast -crf 28 -movflags +faststart -an "${f}.tmp.mp4" && mv "${f}.tmp.mp4" "$f"; \
+      [ -f "$f" ] && ffmpeg -y -i "$f" -c copy -movflags +faststart "${f}.tmp.mp4" && mv "${f}.tmp.mp4" "$f"; \
     done || true
 
 # Ensure writable directories & executable start script
