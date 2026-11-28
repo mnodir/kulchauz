@@ -1567,8 +1567,22 @@
           @keyframes toastIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
           @keyframes toastOut{to{opacity:0;transform:translateY(-6px) scale(.96)}}
 
-          /* ===== 15. REVEAL: barcha bo'limlar doim 100% ko'rinadigan (hech qachon bo'sh qolmaydi) ===== */
-          .reveal,.about-image.reveal,.about-content.reveal,.findus-info.reveal,.findus-map.reveal,.gallery-grid.reveal .gallery-item{opacity:1!important;transform:none!important;transition:box-shadow .35s ease}
+          /* ===== 15. REVEAL: sokin, silliq va hech qachon bo'sh qolmaydigan animatsiya ===== */
+          .reveal{opacity:.9;transform:translateY(14px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
+          .about-image.reveal,.findus-info.reveal{transform:translateY(14px)}
+          .about-content.reveal,.findus-map.reveal{transform:translateY(16px);transition-delay:.07s}
+          .reveal.visible,.about-image.reveal.visible,.about-content.reveal.visible,.findus-info.reveal.visible,.findus-map.reveal.visible{opacity:1;transform:none}
+          .gallery-grid.reveal .gallery-item{opacity:.92;transform:translateY(12px);transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
+          .gallery-grid.reveal.visible .gallery-item{opacity:1;transform:none}
+          .gallery-grid.reveal.visible .gallery-item:nth-child(2){transition-delay:.06s}
+          .gallery-grid.reveal.visible .gallery-item:nth-child(3){transition-delay:.12s}
+          .gallery-grid.reveal.visible .gallery-item:nth-child(4){transition-delay:.18s}
+          .gallery-grid.reveal.visible .gallery-item:nth-child(5){transition-delay:.24s}
+          .gallery-grid.reveal.visible .gallery-item:nth-child(6){transition-delay:.30s}
+          .promo-sec .promo-banner{animation:promoFloatIn .7s cubic-bezier(.22,1,.36,1) both}
+          .promo-sec .promo-card,.promo-sec .product-card{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
+          .promo-sec .promo-card:hover,.promo-sec .product-card:hover{transform:translateY(-4px)}
+          @keyframes promoFloatIn{from{opacity:.92;transform:translateY(12px)}to{opacity:1;transform:none}}
 
           /* ===== 16. RESPONSIVE ===== */
           @media (max-width:1000px){.products-grid,.footer-grid{grid-template-columns:repeat(2,1fr)}.nav-links{gap:20px}}
