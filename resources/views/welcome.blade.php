@@ -416,11 +416,13 @@
     }/* ===== PREMIUM ANIMATED HEADER ===== */
 
     header {
-        position: sticky;
+        position: fixed;
         top: 0;
+        left: 0;
+        right: 0;
         z-index: 1000;
         width: 100%;
-        isolation: isolate
+        isolation: auto
     }
 
     .navbar {
@@ -2884,6 +2886,33 @@ body.page-leaving { opacity: 0; transition: opacity .08s ease; }
     padding: 6px;
   }
 }
+
+/* ===== HEADER: doimiy yuqorida qolishi va scroll paytida silliq shisha hiralashishi ===== */
+header {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  z-index: 1000 !important;
+  margin-bottom: 0 !important;
+  isolation: auto !important;
+  background: transparent !important;
+}
+.navbar {
+  transition: background .32s ease, box-shadow .32s ease, border-color .32s ease, backdrop-filter .32s ease, -webkit-backdrop-filter .32s ease !important;
+}
+.navbar.is-scrolled,
+body.solid-header .navbar {
+  background: linear-gradient(180deg, rgba(44, 20, 10, .60), rgba(34, 15, 8, .48)) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, .18) !important;
+  box-shadow: 0 12px 32px rgba(25, 10, 4, .24) !important;
+}
+.navbar.is-scrolled::before {
+  opacity: 0 !important;
+}
 </style>
 </head>
 <body>
@@ -4311,11 +4340,14 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     const navbar = $("#navbar");
     const syncNavbarScroll = () => {
         if (!navbar) return;
-        const y = window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0;
+        const y = Math.max(window.scrollY || 0, document.documentElement.scrollTop || 0, document.body.scrollTop || 0);
         navbar.classList.toggle("is-scrolled", y > 12);
     };
     syncNavbarScroll();
     window.addEventListener("scroll", syncNavbarScroll, { passive: true });
+    window.addEventListener("load", syncNavbarScroll, { passive: true });
+    window.addEventListener("pageshow", syncNavbarScroll, { passive: true });
+    window.addEventListener("resize", syncNavbarScroll, { passive: true });
     const hamburger = $("#hamburger");
     const navLinks = $("#navLinks");
 
