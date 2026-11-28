@@ -1232,8 +1232,8 @@
             .story-caption{left:14px;bottom:10px;font-size:15px}
             .story-copy{max-width:none}
           }
-          .kulcha-atmo{display:grid;grid-template-columns:1fr 1fr;height:clamp(390px,46vh,470px);background:#4D2117;color:#F8EFE4;overflow:hidden}
-          .kulcha-atmo-photo{position:relative;height:100%;overflow:hidden;background:#2C120B}
+          .kulcha-atmo{display:grid;grid-template-columns:1fr 1fr;min-height:clamp(440px,52vh,540px);height:auto;background:#4D2117;color:#F8EFE4;overflow:hidden}
+          .kulcha-atmo-photo{position:relative;min-height:100%;height:100%;overflow:hidden;background:#2C120B}
           .kulcha-atmo-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
           .kulcha-atmo:hover .kulcha-atmo-photo img{transform:scale(1.035)}
           .kulcha-atmo-copy{position:relative;display:flex;flex-direction:column;justify-content:center;padding:clamp(32px,4vw,56px) clamp(28px,4.5vw,68px)}
