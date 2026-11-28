@@ -1567,20 +1567,8 @@
           @keyframes toastIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
           @keyframes toastOut{to{opacity:0;transform:translateY(-6px) scale(.96)}}
 
-          /* ===== 15. REVEAL: pastga tushganda silliq chiqish animatsiyasi ===== */
-          .reveal{opacity:0;transform:translateY(30px) scale(.985);transition:opacity .65s cubic-bezier(.22,.61,.36,1),transform .65s cubic-bezier(.22,.61,.36,1);will-change:opacity,transform}
-          .about-image.reveal{transform:translateX(-28px)}
-          .about-content.reveal{transform:translateX(28px);transition-delay:.08s}
-          .findus-info.reveal{transform:translateX(-24px)}
-          .findus-map.reveal{transform:translateX(24px);transition-delay:.08s}
-          .reveal.visible,.about-image.reveal.visible,.about-content.reveal.visible,.findus-info.reveal.visible,.findus-map.reveal.visible{opacity:1;transform:none}
-          .gallery-grid.reveal .gallery-item{opacity:0;transform:translateY(24px) scale(.97);transition:opacity .55s cubic-bezier(.22,.61,.36,1),transform .55s cubic-bezier(.22,.61,.36,1),box-shadow .35s}
-          .gallery-grid.reveal.visible .gallery-item{opacity:1;transform:none}
-          .gallery-grid.reveal.visible .gallery-item:nth-child(2){transition-delay:.07s}
-          .gallery-grid.reveal.visible .gallery-item:nth-child(3){transition-delay:.14s}
-          .gallery-grid.reveal.visible .gallery-item:nth-child(4){transition-delay:.21s}
-          .gallery-grid.reveal.visible .gallery-item:nth-child(5){transition-delay:.28s}
-          .gallery-grid.reveal.visible .gallery-item:nth-child(6){transition-delay:.35s}
+          /* ===== 15. REVEAL: barcha bo'limlar doim 100% ko'rinadigan (hech qachon bo'sh qolmaydi) ===== */
+          .reveal,.about-image.reveal,.about-content.reveal,.findus-info.reveal,.findus-map.reveal,.gallery-grid.reveal .gallery-item{opacity:1!important;transform:none!important;transition:box-shadow .35s ease}
 
           /* ===== 16. RESPONSIVE ===== */
           @media (max-width:1000px){.products-grid,.footer-grid{grid-template-columns:repeat(2,1fr)}.nav-links{gap:20px}}
@@ -1594,8 +1582,7 @@
           }
           @media (max-width:760px){
           .intro-card,.about-grid,.findus-inner{grid-template-columns:1fr}
-          .about-image.reveal,.about-content.reveal,.findus-info.reveal,.findus-map.reveal{transform:translateY(24px)}
-          .about-image.reveal.visible,.about-content.reveal.visible,.findus-info.reveal.visible,.findus-map.reveal.visible{transform:none}
+          .about-image.reveal,.about-content.reveal,.findus-info.reveal,.findus-map.reveal{opacity:1!important;transform:none!important}
           .findus-map-card{left:12px;right:12px;bottom:14px;width:auto}
           .intro-card{padding:25px}
           .about-image{height:320px}
@@ -2066,7 +2053,6 @@
     .only-app{display:none!important}
     @media(max-width:900px){
         body.app-mode .only-app:not(.app-hidden){display:block!important}
-        .reveal,.reveal .gallery-item,.about-image.reveal,.about-content.reveal,.findus-info.reveal,.findus-map.reveal{opacity:1!important;transform:none!important}
         .prof-head{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:6px 0 16px}
         .prof-head h2{font-size:24px;font-weight:1000;letter-spacing:-.02em}
         .prof-pill{padding:6px 12px;border-radius:999px;background:rgba(245,163,26,.14);font-size:12px;font-weight:800;color:#9A4809}
@@ -5477,7 +5463,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             showGalleryImage(galleryIndex + 1);
     });
 
-    /* 12. REVEAL: pastga tushganda silliq chiqish animatsiyasi */
+    /* 12. REVEAL: pastga tushganda silliq chiqish animatsiyasi (Safari Cmd+R da ham 100% barqaror) */
     const revealIO = ("IntersectionObserver" in window)
         ? new IntersectionObserver((entries, obs) => {
             entries.forEach(entry => {
@@ -5486,7 +5472,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                     obs.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" })
+        }, { threshold: 0.01, rootMargin: "60px 0px 40px 0px" })
         : null;
     function observeReveal(el) {
         if (!el) return;
@@ -5497,17 +5483,27 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         revealIO.observe(el);
     }
     $$(".reveal").forEach(observeReveal);
-    const revealFallback = () => $$(".reveal:not(.visible)").forEach(el => {
-        const r = el.getBoundingClientRect();
-        if (r.top < window.innerHeight * 1.4 && r.bottom > -200) el.classList.add("visible");
-    });
-    revealFallback();
+    const revealFallback = () => {
+        if (typeof syncNavbarScroll === "function") syncNavbarScroll();
+        $$(".reveal:not(.visible)").forEach(el => {
+            const r = el.getBoundingClientRect();
+            if (r.top < window.innerHeight + 40 && r.bottom > -40) el.classList.add("visible");
+        });
+    };
     requestAnimationFrame(revealFallback);
-    setTimeout(revealFallback, 150);
-    setTimeout(revealFallback, 500);
+    let _rvTicks = 0;
+    const _rvIv = setInterval(() => {
+        revealFallback();
+        if (++_rvTicks >= 16 || !document.querySelector(".reveal:not(.visible)")) {
+            clearInterval(_rvIv);
+        }
+    }, 300);
     window.addEventListener("load", revealFallback, { passive: true });
     window.addEventListener("pageshow", revealFallback, { passive: true });
     window.addEventListener("scroll", revealFallback, { passive: true });
+    window.addEventListener("wheel", revealFallback, { passive: true });
+    window.addEventListener("touchmove", revealFallback, { passive: true });
+    window.addEventListener("resize", revealFallback, { passive: true });
 
     /* 15. BIZNI TOPING — filiallar (Yandex xarita) */
     const SITE_WORK_OPEN = @json($siteSettings['work_open'] ?? '08:00');
