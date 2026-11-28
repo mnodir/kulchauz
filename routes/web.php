@@ -22,8 +22,8 @@ use App\Http\Controllers\CourierAuthController;
 // ========================================
 
 Route::get('/', function () {
-    [$dbPromos, $dbProducts] = Cache::remember('kulcha_home_catalog_v1', 30, function () {
-        $promos = PromoController::promoProducts();
+    [$dbPromos, $dbProducts] = Cache::remember('kulcha_home_catalog_v2', 30, function () {
+        $promos = collect(PromoController::promoProducts())->values()->all();
         $products = Product::with('category')
             ->get()
             ->map(function ($product) {
@@ -46,12 +46,80 @@ Route::get('/', function () {
                     'category_ru' => $product->category?->name_ru ?: ($product->category?->name ?? 'Товар'),
                     'category_en' => $product->category?->name_en ?: ($product->category?->name ?? 'Product'),
                 ];
-            })->values();
+            })->values()->all();
         return [$promos, $products];
     });
 
     return view('welcome', compact('dbPromos', 'dbProducts'));
 })->name('home');
+
+// Safari uchun HTTP 206 Partial Content (Range) bilan video uzatish
+Route::get('/media/video/{filename}', function (string $filename) {
+    $safeName = basename($filename);
+    if (!preg_match('/^[a-zA-Z0-9._-]+\.(mp4|webm|mov)$/i', $safeName)) {
+        abort(404);
+    }
+
+    $candidates = [
+        public_path('assets/video/' . $safeName),
+        storage_path('app/public/hero/' . $safeName),
+        storage_path('app/public/' . $safeName),
+    ];
+
+    $path = null;
+    foreach ($candidates as $candidate) {
+        if (is_file($candidate)) {
+            $path = $candidate;
+            break;
+        }
+    }
+
+    if (!$path) {
+        abort(404);
+    }
+
+    $size = filesize($path);
+    $start = 0;
+    $end = $size - 1;
+    $status = 200;
+    $headers = [
+        'Content-Type' => 'video/mp4',
+        'Accept-Ranges' => 'bytes',
+        'Cache-Control' => 'public, max-age=86400',
+    ];
+
+    $range = request()->header('Range');
+    if ($range && preg_match('/bytes=(\d*)-(\d*)/i', $range, $matches)) {
+        $reqStart = $matches[1] !== '' ? (int) $matches[1] : 0;
+        $reqEnd = $matches[2] !== '' ? (int) $matches[2] : $end;
+        $start = max(0, min($reqStart, $end));
+        $end = max($start, min($reqEnd, $end));
+        $status = 206;
+        $headers['Content-Range'] = "bytes {$start}-{$end}/{$size}";
+    }
+
+    $length = $end - $start + 1;
+    $headers['Content-Length'] = (string) $length;
+
+    return response()->stream(function () use ($path, $start, $length) {
+        $handle = fopen($path, 'rb');
+        if (!$handle) {
+            return;
+        }
+        fseek($handle, $start);
+        $remaining = $length;
+        while ($remaining > 0 && !feof($handle) && !connection_aborted()) {
+            $chunk = fread($handle, min(65536, $remaining));
+            if ($chunk === false) {
+                break;
+            }
+            echo $chunk;
+            flush();
+            $remaining -= strlen($chunk);
+        }
+        fclose($handle);
+    }, $status, $headers);
+})->name('media.video');
 
 
 // ========================================
@@ -59,7 +127,7 @@ Route::get('/', function () {
 // ========================================
 
 Route::get('/mahsulotlar', function () {
-    [$products, $categories] = Cache::remember('kulcha_products_catalog_v1', 30, function () {
+    [$products, $categories] = Cache::remember('kulcha_products_catalog_v2', 30, function () {
         $categoryRecords = Category::orderBy('name')->get();
 
         $cats = $categoryRecords->map(function ($category) {
@@ -72,7 +140,7 @@ Route::get('/mahsulotlar', function () {
                     ? asset('storage/' . $category->image)
                     : '',
             ];
-        })->values();
+        })->values()->all();
 
         $defaultCategoryId = $categoryRecords->first()?->id;
 
@@ -97,7 +165,7 @@ Route::get('/mahsulotlar', function () {
                         : '',
                     'label' => $product->label ?? '',
                 ];
-            })->values();
+            })->values()->all();
 
         return [$prods, $cats];
     });
@@ -128,7 +196,7 @@ Route::get('/mahsulotlar/{product}', function (Product $product) {
         'label' => $product->label ?? '',
     ];
 
-    $allProducts = Cache::remember('kulcha_all_products_lite_v1', 30, function () {
+    $allProducts = Cache::remember('kulcha_all_products_lite_v2', 30, function () {
         return Product::get()->map(function ($p) {
             return [
                 'id' => (int) $p->id,
@@ -140,7 +208,7 @@ Route::get('/mahsulotlar/{product}', function (Product $product) {
                 'is_promo' => (bool) $p->is_promo,
                 'image' => $p->image ? asset('storage/' . $p->image) : '',
             ];
-        })->values();
+        })->values()->all();
     });
 
     return view('product-show', ['product' => $productData, 'allProducts' => $allProducts]);

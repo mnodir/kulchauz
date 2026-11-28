@@ -6,9 +6,9 @@
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
         <title>{{ config('app.name', 'Kulcha') }}</title>
-        <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-        <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
-        <link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}">
+        <link rel="icon" type="image/png" href="{{ asset('kulcha-favicon.png') }}?v=4">
+        <link rel="shortcut icon" href="{{ asset('kulcha-favicon.png') }}?v=4">
+        <link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}?v=4">
 
         <!-- Fonts -->
         <link rel="preconnect" href="https://fonts.bunny.net">

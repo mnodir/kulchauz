@@ -7,6 +7,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#5A2610">
     <title>Kulcha — Kuryer paneli</title>
+    <link rel="icon" type="image/png" href="{{ asset('kulcha-favicon.png') }}?v=4">
+    <link rel="shortcut icon" href="{{ asset('kulcha-favicon.png') }}?v=4">
+    <link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}?v=4">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -6,9 +6,9 @@
 <script>document.documentElement.dataset.theme="light";try{localStorage.removeItem("kulcha-theme");}catch(e){}</script>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $product['name'] }} — Kulcha</title>
-<link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-<link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
-<link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}">
+<link rel="icon" type="image/png" href="{{ asset('kulcha-favicon.png') }}?v=4">
+<link rel="shortcut icon" href="{{ asset('kulcha-favicon.png') }}?v=4">
+<link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">

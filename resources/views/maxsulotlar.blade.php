@@ -6,9 +6,9 @@
 <script>document.documentElement.dataset.theme="light";try{localStorage.removeItem("kulcha-theme");}catch(e){}</script>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>Katalog — Kulcha</title>
-<link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-<link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
-<link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}">
+<link rel="icon" type="image/png" href="{{ asset('kulcha-favicon.png') }}?v=4">
+<link rel="shortcut icon" href="{{ asset('kulcha-favicon.png') }}?v=4">
+<link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -549,9 +549,15 @@ header{position:sticky;top:0;z-index:1000}
 [data-theme="dark"] .lang-item{color:#F6EEDF}
 [data-theme="dark"] .lang-item:hover,[data-theme="dark"] .lang-item:focus-visible,[data-theme="dark"] .lang-item.active{background:#3B2515}
 
-body.page-leaving { opacity: 0; transition: opacity .08s ease; }
-@keyframes kulchaFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-main.page { animation: kulchaFadeIn .14s cubic-bezier(.22, .61, .36, 1) both; }
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: .34s;
+  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+}
+body.page-leaving { opacity: 0; transition: opacity .22s ease; }
+@keyframes kulchaFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
 
 @media (max-width: 600px) {
   .card-img {
@@ -576,12 +582,13 @@ main.page { animation: kulchaFadeIn .14s cubic-bezier(.22, .61, .36, 1) both; }
 <header>
   <nav class="navbar" aria-label="Asosiy navigatsiya">
     <div class="nav-left">
-      <a href="index.html#home" class="brand" aria-label="Kulcha bosh sahifa"><img id="logo" alt="Kulcha logotipi" width="54" height="54"></a>
+      <a href="/" class="brand" aria-label="Kulcha bosh sahifa"><img id="logo" alt="Kulcha logotipi" width="54" height="54"></a>
       <span class="brand-title">Kulcha</span>
     </div>
     <ul class="nav-links" id="navLinks">
       <li><a href="/">Bosh sahifa</a></li>
-      <li><a href="catalog 2.html" class="active">Mahsulotlar</a></li>
+      <li><a href="/mahsulotlar" class="active">Mahsulotlar</a></li>
+      <li><a href="/#promo">Chegirmalar</a></li>
       <li><a href="/#gallery">Galereya</a></li>
       <li><a href="/#about">Biz haqimizda</a></li>
       <li><a href="/#contact">Aloqa</a></li>
@@ -905,14 +912,16 @@ function locField(obj, field) {
   if (currentLang === "en") return (obj[field + "_en"] && obj[field + "_en"] !== base) ? obj[field + "_en"] : tr(base);
   return base;
 }
-const CATEGORIES = (@js($categories ?? [])).map(c => ({
+const _rawCats = @js($categories ?? []);
+const CATEGORIES = (Array.isArray(_rawCats) ? _rawCats : Object.values(_rawCats || {})).map(c => ({
   ...c,
   id: String(c.id),
   name: String(c.name ?? ""),
   image: String(c.image ?? "")
 }));
 
-const PRODUCTS = (@js($products ?? [])).map(p => ({
+const _rawProds = @js($products ?? []);
+const PRODUCTS = (Array.isArray(_rawProds) ? _rawProds : Object.values(_rawProds || {})).map(p => ({
   ...p,
   id: Number(p.id),
   cat: String(p.cat ?? p.category_id ?? ""),
@@ -2094,6 +2103,21 @@ document.querySelectorAll("#catList img").forEach(img => img.addEventListener("e
 })();
 
 
+</script>
+
+<script>
+(function () {
+  document.addEventListener("click", function (e) {
+    const a = e.target.closest("a[href]");
+    if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const href = a.getAttribute("href") || "";
+    if (/^\/#(gallery|promo|about|contact)$/.test(href)) {
+      e.preventDefault();
+      try { sessionStorage.setItem("kulcha-scroll-target", href.slice(1)); } catch (_) {}
+      window.location.href = "/";
+    }
+  });
+})();
 </script>
 @include('partials.anti-inspect')
 </body>

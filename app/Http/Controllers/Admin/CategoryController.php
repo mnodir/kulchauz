@@ -36,9 +36,9 @@ class CategoryController extends Controller
         $validated['name_en'] = trim((string) ($validated['name_en'] ?? '')) ?: Translator::translate($validated['name'], 'en');
 
         Category::create($validated);
-        Cache::forget('kulcha_home_catalog_v1');
-        Cache::forget('kulcha_products_catalog_v1');
-        Cache::forget('kulcha_all_products_lite_v1');
+        Cache::forget('kulcha_home_catalog_v2');
+        Cache::forget('kulcha_products_catalog_v2');
+        Cache::forget('kulcha_all_products_lite_v2');
 
         return back()->with('success', 'Kategoriya qo‘shildi!');
     }
@@ -68,9 +68,9 @@ class CategoryController extends Controller
         }
 
         $category->update($validated);
-        Cache::forget('kulcha_home_catalog_v1');
-        Cache::forget('kulcha_products_catalog_v1');
-        Cache::forget('kulcha_all_products_lite_v1');
+        Cache::forget('kulcha_home_catalog_v2');
+        Cache::forget('kulcha_products_catalog_v2');
+        Cache::forget('kulcha_all_products_lite_v2');
 
         return back()->with('success', 'Kategoriya yangilandi!');
     }
@@ -83,9 +83,9 @@ class CategoryController extends Controller
 
         // Mahsulotlar o'chmaydi, faqat kategoriyasiz qoladi.
         $category->delete();
-        Cache::forget('kulcha_home_catalog_v1');
-        Cache::forget('kulcha_products_catalog_v1');
-        Cache::forget('kulcha_all_products_lite_v1');
+        Cache::forget('kulcha_home_catalog_v2');
+        Cache::forget('kulcha_products_catalog_v2');
+        Cache::forget('kulcha_all_products_lite_v2');
 
         return back()->with('success', 'Kategoriya o‘chirildi!');
     }

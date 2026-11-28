@@ -7,9 +7,9 @@
     <meta name="theme-color" content="#F6F0E4">
 
     <title>Kulcha — Kuryer kabineti</title>
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
-    <link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('kulcha-favicon.png') }}?v=4">
+    <link rel="shortcut icon" href="{{ asset('kulcha-favicon.png') }}?v=4">
+    <link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}?v=4">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

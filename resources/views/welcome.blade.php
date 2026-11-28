@@ -12,9 +12,9 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="description" content="Kulcha — Jizzaxning mazali milliy kulchalari. Tandirdan yangi uzilgan, mehr bilan tayyorlangan non mahsulotlari.">
     <title>Kulcha — Jizzaxning haqiqiy ta'mi</title>
-    <link rel="icon" type="image/png" href="{{ asset('favicon.png') }}">
-    <link rel="shortcut icon" href="{{ asset('favicon.ico') }}">
-    <link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('kulcha-favicon.png') }}?v=4">
+    <link rel="shortcut icon" href="{{ asset('kulcha-favicon.png') }}?v=4">
+    <link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}?v=4">
     <meta property="og:title" content="Kulcha — Jizzaxning milliy ta'mi">
     <meta property="og:description" content="Tandirdan yangi uzilgan kulcha, somsa, kruassan va pitsa. Onlayn buyurtma — Jizzax bo'ylab yetkazib berish.">
     <meta property="og:type" content="website">
@@ -47,7 +47,7 @@
         --radius: 22px;
         --container: 1200px;
         --pad: clamp(16px, 5vw, 80px);
-        --header-h: 96px;
+        --header-h: 82px;
         --header-bg: #fff;
         --chip: #F6F1EA
     }
@@ -1268,10 +1268,34 @@
           .ks-btn-link{display:inline-flex;align-items:center;gap:8px;font-family:'DM Sans','Nunito',sans-serif;font-size:13.5px;font-weight:700;color:#4D2117;padding:8px 2px;border-bottom:1px solid rgba(77,33,23,.28);transition:border-color .2s,color .2s}
           .ks-btn-link:hover{color:#8E1B12;border-color:#8E1B12}
           .ks-visual{position:relative;min-width:0}
-          .ks-arch{position:relative;overflow:hidden;border-radius:220px 14px 14px 14px;aspect-ratio:4/3.55;background:#E8DFD1;box-shadow:0 28px 60px -34px rgba(56,28,12,.38)}
-          .ks-arch img{width:100%;height:100%;object-fit:cover;transition:opacity .35s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
-          .ks-arch:hover img{transform:scale(1.03)}
-          .ks-arch-grad{position:absolute;inset:0;background:linear-gradient(180deg,transparent 58%,rgba(28,12,6,.56) 100%);pointer-events:none}
+          .ks-arch{position:relative;overflow:hidden;border-radius:220px 14px 14px 14px;aspect-ratio:4/3.55;background:#26130B;box-shadow:0 28px 60px -34px rgba(56,28,12,.42);isolation:isolate}
+          .ks-track{display:flex;width:100%;height:100%;transition:transform 1.05s cubic-bezier(.19,1,.22,1);will-change:transform}
+          .ks-arch .ks-track img{
+            flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block;
+            transform:scale(1.12);
+            filter:brightness(.86) blur(2.5px);
+            transition:transform 1.3s cubic-bezier(.19,1,.22,1),filter 1.0s cubic-bezier(.19,1,.22,1);
+          }
+          .ks-arch .ks-track img.is-active{
+            transform:scale(1);
+            filter:brightness(1) blur(0);
+          }
+          .ks-arch:hover .ks-track img.is-active{transform:scale(1.035);transition-duration:.85s}
+          .ks-arch-grad{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 56%,rgba(28,12,6,.58) 100%);pointer-events:none}
+          .ks-num b{display:inline-block;transition:transform .32s cubic-bezier(.19,1,.22,1),opacity .26s ease}
+          .ks-num b.roll-out-up{transform:translate3d(0,-9px,0);opacity:0}
+          .ks-num b.roll-out-down{transform:translate3d(0,9px,0);opacity:0}
+          .ks-tabs{position:relative}
+          .ks-tabs button{position:relative;border-bottom-color:transparent!important;transition:color .35s ease}
+          .ks-tab-line{
+            position:absolute;left:0;bottom:0;height:1.8px;border-radius:2px;background:#4D2117;
+            pointer-events:none;
+            transition:transform .58s cubic-bezier(.19,1,.22,1),width .58s cubic-bezier(.19,1,.22,1);
+          }
+          .ks-badge{transition:transform .75s cubic-bezier(.19,1,.22,1),box-shadow .5s ease}
+          .ks-badge.is-nudged{transform:rotate(-1deg) scale(1.04)}
+          .ks-arrows button{transition:background .28s ease,color .28s ease,transform .28s cubic-bezier(.19,1,.22,1),border-color .28s ease}
+          .ks-arrows button:active{transform:scale(.9)}
           .ks-arch-brand{position:absolute;left:34px;bottom:22px;z-index:2;color:#FFF9F0;line-height:1}
           .ks-arch-brand strong{display:block;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-size:clamp(28px,3.2vw,42px);font-weight:500;letter-spacing:-.02em}
           .ks-arch-brand small{display:block;font-family:'DM Sans','Nunito',sans-serif;font-size:9px;font-weight:700;letter-spacing:.28em;opacity:.85;margin-top:4px}
@@ -1569,22 +1593,176 @@
           @keyframes toastIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
           @keyframes toastOut{to{opacity:0;transform:translateY(-6px) scale(.96)}}
 
-          /* ===== 15. REVEAL: sokin, silliq va hech qachon bo'sh qolmaydigan animatsiya ===== */
-          .reveal{opacity:.9;transform:translateY(14px);transition:opacity .75s cubic-bezier(.22,1,.36,1),transform .75s cubic-bezier(.22,1,.36,1)}
-          .about-image.reveal,.findus-info.reveal{transform:translateY(14px)}
-          .about-content.reveal,.findus-map.reveal{transform:translateY(16px);transition-delay:.07s}
-          .reveal.visible,.about-image.reveal.visible,.about-content.reveal.visible,.findus-info.reveal.visible,.findus-map.reveal.visible{opacity:1;transform:none}
-          .gallery-grid.reveal .gallery-item{opacity:.92;transform:translateY(12px);transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .65s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
-          .gallery-grid.reveal.visible .gallery-item{opacity:1;transform:none}
-          .gallery-grid.reveal.visible .gallery-item:nth-child(2){transition-delay:.06s}
-          .gallery-grid.reveal.visible .gallery-item:nth-child(3){transition-delay:.12s}
-          .gallery-grid.reveal.visible .gallery-item:nth-child(4){transition-delay:.18s}
-          .gallery-grid.reveal.visible .gallery-item:nth-child(5){transition-delay:.24s}
-          .gallery-grid.reveal.visible .gallery-item:nth-child(6){transition-delay:.30s}
-          .promo-sec .promo-banner{animation:promoFloatIn .7s cubic-bezier(.22,1,.36,1) both}
-          .promo-sec .promo-card,.promo-sec .product-card{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
-          .promo-sec .promo-card:hover,.promo-sec .product-card:hover{transform:translateY(-4px)}
-          @keyframes promoFloatIn{from{opacity:.92;transform:translateY(12px)}to{opacity:1;transform:none}}
+          /* ===== 15. REVEAL: sekin, vazmin va aynan bo'limga yetganda ochiladigan animatsiya ===== */
+          html.js-reveal-ready .reveal{opacity:0;transform:translateY(46px);transition:opacity 1.45s cubic-bezier(.16,1,.3,1),transform 1.45s cubic-bezier(.16,1,.3,1)}
+          html.js-reveal-ready .ks-copy.reveal,html.js-reveal-ready .story-visual.reveal,html.js-reveal-ready .kulcha-atmo-photo.reveal,html.js-reveal-ready .findus-ed.reveal,html.js-reveal-ready .about-image.reveal,html.js-reveal-ready .findus-info.reveal{transform:translateY(30px) translateX(-28px)}
+          html.js-reveal-ready .ks-visual.reveal,html.js-reveal-ready .story-copy.reveal,html.js-reveal-ready .kulcha-atmo-copy.reveal,html.js-reveal-ready .findus-map.reveal,html.js-reveal-ready .about-content.reveal{transform:translateY(30px) translateX(28px);transition-delay:.16s}
+          html.js-reveal-ready .ks-visual.reveal{transform:translateY(32px) translateX(28px) scale(.96)}
+          html.js-reveal-ready .reveal.visible,html.js-reveal-ready .ks-copy.reveal.visible,html.js-reveal-ready .ks-visual.reveal.visible,html.js-reveal-ready .story-visual.reveal.visible,html.js-reveal-ready .story-copy.reveal.visible,html.js-reveal-ready .kulcha-atmo-photo.reveal.visible,html.js-reveal-ready .kulcha-atmo-copy.reveal.visible,html.js-reveal-ready .findus-ed.reveal.visible,html.js-reveal-ready .findus-map.reveal.visible,html.js-reveal-ready .about-image.reveal.visible,html.js-reveal-ready .about-content.reveal.visible,html.js-reveal-ready .findus-info.reveal.visible{opacity:1;transform:none}
+          html.js-reveal-ready .ks-copy.reveal > *,html.js-reveal-ready .story-copy.reveal > *,html.js-reveal-ready .findus-ed.reveal .findus-card{opacity:0;transform:translateY(22px);transition:opacity 1.25s cubic-bezier(.16,1,.3,1),transform 1.25s cubic-bezier(.16,1,.3,1)}
+          html.js-reveal-ready .ks-copy.reveal.visible > *,html.js-reveal-ready .story-copy.reveal.visible > *,html.js-reveal-ready .findus-ed.reveal.visible .findus-card{opacity:1;transform:none}
+          html.js-reveal-ready .ks-copy.reveal.visible > *:nth-child(2),html.js-reveal-ready .story-copy.reveal.visible > *:nth-child(2),html.js-reveal-ready .findus-ed.reveal.visible .findus-card:nth-child(2){transition-delay:.14s}
+          html.js-reveal-ready .ks-copy.reveal.visible > *:nth-child(3),html.js-reveal-ready .story-copy.reveal.visible > *:nth-child(3),html.js-reveal-ready .findus-ed.reveal.visible .findus-card:nth-child(3){transition-delay:.28s}
+          html.js-reveal-ready .ks-copy.reveal.visible > *:nth-child(4),html.js-reveal-ready .story-copy.reveal.visible > *:nth-child(4),html.js-reveal-ready .findus-ed.reveal.visible .findus-card:nth-child(4){transition-delay:.42s}
+          html.js-reveal-ready .ks-copy.reveal.visible > *:nth-child(5),html.js-reveal-ready .story-copy.reveal.visible > *:nth-child(5){transition-delay:.56s}
+          /* ===== GALEREYA: Apple TV+ uslubida 3D ochilish + jonli magnit 3D egilish (tiniq, 60/120fps GPU) ===== */
+          .gallery-grid{perspective:1200px}
+          html.js-reveal-ready .gallery-grid.reveal{opacity:1;transform:none}
+          html.js-reveal-ready .gallery-grid.reveal .gallery-item{
+            position:relative;
+            opacity:0;
+            transform-style:preserve-3d;
+            transform:rotateX(11deg) translate3d(0,44px,0) scale(.94);
+            transition:opacity .95s cubic-bezier(.19,1,.22,1),transform 1.05s cubic-bezier(.19,1,.22,1),box-shadow .5s cubic-bezier(.19,1,.22,1);
+          }
+          html.js-reveal-ready .gallery-grid.reveal .gallery-item img{
+            transform:scale(1.07);
+            transition:transform 1.1s cubic-bezier(.19,1,.22,1);
+          }
+          .gallery-grid .gallery-item::after{
+            content:"";
+            position:absolute;
+            inset:0;
+            border-radius:inherit;
+            pointer-events:none;
+            background:radial-gradient(320px circle at var(--gx,50%) var(--gy,50%),rgba(255,244,222,.26),transparent 62%);
+            opacity:0;
+            transition:opacity .38s ease;
+          }
+          html.js-reveal-ready .gallery-grid.reveal.visible .gallery-item{
+            opacity:1;
+            transform:rotateX(0deg) rotateY(0deg) translate3d(0,0,0) scale(1);
+          }
+          html.js-reveal-ready .gallery-grid.reveal.visible .gallery-item img{
+            transform:scale(1);
+          }
+          html.js-reveal-ready .gallery-grid.reveal.visible .gallery-item:nth-child(2),html.js-reveal-ready .gallery-grid.reveal.visible .gallery-item:nth-child(2) img{transition-delay:.09s}
+          html.js-reveal-ready .gallery-grid.reveal.visible .gallery-item:nth-child(3),html.js-reveal-ready .gallery-grid.reveal.visible .gallery-item:nth-child(3) img{transition-delay:.18s}
+          html.js-reveal-ready .gallery-grid.reveal.visible .gallery-item:nth-child(4),html.js-reveal-ready .gallery-grid.reveal.visible .gallery-item:nth-child(4) img{transition-delay:.27s}
+          html.js-reveal-ready .gallery-grid.reveal.visible .gallery-item:nth-child(5),html.js-reveal-ready .gallery-grid.reveal.visible .gallery-item:nth-child(5) img{transition-delay:.36s}
+          html.js-reveal-ready .gallery-grid.reveal.visible .gallery-item:nth-child(6),html.js-reveal-ready .gallery-grid.reveal.visible .gallery-item:nth-child(6) img{transition-delay:.45s}
+          @media (hover:hover){
+            .gallery-grid.reveal.visible .gallery-item.is-tilting{
+              transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translate3d(0,-6px,0) scale(1.015);
+              box-shadow:0 26px 52px -22px rgba(48,22,8,.42),0 0 0 1px rgba(245,181,46,.28);
+              transition:transform .16s ease-out,box-shadow .35s ease;
+              transition-delay:0s !important;
+              z-index:2;
+            }
+            .gallery-grid.reveal.visible .gallery-item.is-tilting::after{opacity:1}
+            .gallery-grid.reveal.visible .gallery-item.is-tilting img{
+              transform:scale(1.065);
+              transition:transform .65s cubic-bezier(.19,1,.22,1);
+              transition-delay:0s !important;
+            }
+          }
+          /* ===== CHEGIRMALAR (#promo): 20-yillik senior e-commerce animatsiya (60/120fps GPU) ===== */
+          .promo-sec .promo-banner{
+            position:relative;
+            isolation:isolate;
+            transition:transform .7s cubic-bezier(.19,1,.22,1),box-shadow .6s ease;
+          }
+          .promo-sec .promo-banner::after{
+            content:"";
+            position:absolute;
+            inset:0;
+            border-radius:inherit;
+            pointer-events:none;
+            z-index:1;
+            background:radial-gradient(460px circle at var(--mx,78%) var(--my,35%),rgba(245,181,46,.18),transparent 64%);
+            opacity:0;
+            transition:opacity .45s ease;
+          }
+          .promo-sec .promo-banner:hover::after{opacity:1}
+          .promo-sec .promo-pct{
+            position:relative;
+            overflow:hidden;
+            transition:transform .55s cubic-bezier(.19,1,.22,1),border-color .4s ease;
+          }
+          .promo-sec .promo-pct::after{
+            content:"";
+            position:absolute;
+            inset:0;
+            pointer-events:none;
+            background:linear-gradient(115deg,transparent 30%,rgba(255,244,218,.26) 50%,transparent 70%);
+            transform:translate3d(-130%,0,0);
+            animation:promoPctSheen 5.6s cubic-bezier(.19,1,.22,1) infinite;
+          }
+          .promo-sec .promo-banner:hover .promo-pct{transform:scale(1.035);border-color:rgba(245,181,46,.42)}
+          @keyframes promoPctSheen{
+            0%,62%{transform:translate3d(-130%,0,0)}
+            100%{transform:translate3d(130%,0,0)}
+          }
+          .promo-sec .promo-timer.is-on{
+            box-shadow:0 0 0 1px rgba(245,181,46,.28),0 8px 22px -12px rgba(245,163,26,.45);
+          }
+
+          html.js-reveal-ready .promo-grid.reveal{opacity:1;transform:none}
+          html.js-reveal-ready .promo-grid.reveal .product-card{
+            position:relative;
+            opacity:0;
+            transform:translate3d(0,42px,0) scale(.96);
+            transition:opacity 1.05s cubic-bezier(.19,1,.22,1),transform 1.15s cubic-bezier(.19,1,.22,1),box-shadow .55s cubic-bezier(.19,1,.22,1),border-color .45s ease;
+          }
+          html.js-reveal-ready .promo-grid.reveal .product-card .product-image img{
+            transform:scale(1.09) translate3d(0,10px,0);
+            transition:transform 1.2s cubic-bezier(.19,1,.22,1),filter .5s ease;
+          }
+          html.js-reveal-ready .promo-grid.reveal.visible .product-card{
+            opacity:1;
+            transform:translate3d(0,0,0) scale(1);
+          }
+          html.js-reveal-ready .promo-grid.reveal.visible .product-card .product-image img{
+            transform:scale(1) translate3d(0,0,0);
+          }
+          html.js-reveal-ready .promo-grid.reveal.visible .product-card:nth-child(2),html.js-reveal-ready .promo-grid.reveal.visible .product-card:nth-child(2) .product-image img{transition-delay:.10s}
+          html.js-reveal-ready .promo-grid.reveal.visible .product-card:nth-child(3),html.js-reveal-ready .promo-grid.reveal.visible .product-card:nth-child(3) .product-image img{transition-delay:.20s}
+          html.js-reveal-ready .promo-grid.reveal.visible .product-card:nth-child(4),html.js-reveal-ready .promo-grid.reveal.visible .product-card:nth-child(4) .product-image img{transition-delay:.30s}
+          html.js-reveal-ready .promo-grid.reveal.visible .product-card:nth-child(5),html.js-reveal-ready .promo-grid.reveal.visible .product-card:nth-child(5) .product-image img{transition-delay:.40s}
+          html.js-reveal-ready .promo-grid.reveal.visible .product-card:nth-child(6),html.js-reveal-ready .promo-grid.reveal.visible .product-card:nth-child(6) .product-image img{transition-delay:.50s}
+
+          #promoGrid .product-card::after{
+            content:"";
+            position:absolute;
+            inset:0;
+            border-radius:inherit;
+            pointer-events:none;
+            background:radial-gradient(280px circle at var(--cx,50%) var(--cy,28%),rgba(245,163,26,.11),transparent 62%);
+            opacity:0;
+            transition:opacity .4s ease;
+          }
+          #promoGrid .product-card .sale-flag{
+            overflow:hidden;
+            transition:transform .45s cubic-bezier(.19,1,.22,1),box-shadow .45s ease;
+          }
+          #promoGrid .product-card .add-cart{
+            transition:transform .38s cubic-bezier(.19,1,.22,1),box-shadow .38s ease,background .28s ease;
+          }
+          #promoGrid .product-card .add-cart:active{
+            transform:scale(.9) !important;
+          }
+          @media (hover:hover){
+            #promoGrid.reveal.visible .product-card:hover{
+              transform:translate3d(0,-8px,0) scale(1.008);
+              box-shadow:0 28px 54px -26px rgba(77,33,23,.28),0 0 0 1px rgba(245,163,26,.34);
+              transition-delay:0s !important;
+            }
+            #promoGrid.reveal.visible .product-card:hover::after{opacity:1}
+            #promoGrid.reveal.visible .product-card:hover .product-image img{
+              transform:translate3d(0,-6px,0) scale(1.065) rotate(-1.6deg);
+              transition-duration:.7s;
+              transition-delay:0s !important;
+              filter:drop-shadow(0 16px 18px rgba(72,34,14,.16));
+            }
+            #promoGrid.reveal.visible .product-card:hover .sale-flag{
+              transform:scale(1.06) translate3d(0,-1px,0);
+              box-shadow:0 8px 18px -6px rgba(142,27,18,.48);
+            }
+            #promoGrid.reveal.visible .product-card:hover .add-cart{
+              transform:scale(1.09);
+              box-shadow:0 10px 22px -8px rgba(245,163,26,.65);
+            }
+          }
 
           /* ===== 16. RESPONSIVE ===== */
           @media (max-width:1000px){.products-grid,.footer-grid{grid-template-columns:repeat(2,1fr)}.nav-links{gap:20px}}
@@ -2044,7 +2222,6 @@
         body.solid-header .navbar::before{opacity:.5}
 
         body.app-mode .app-hidden{display:none!important}
-        html,body{scroll-behavior:auto!important}
         .cart-panel{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
         .cart-footer{padding-bottom:14px}
         @keyframes pageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -2578,6 +2755,314 @@ main > section{ overflow: visible; }
         .hs-thumb.active{transform:translateY(-3px) scale(1.04)}
         .hs-thumb.active::after{animation-duration:var(--slide-duration,var(--delay))}
         .gallery-item{cursor:pointer}
+        /* #about bo'limiga galereyadan tushganda sal tezroq va silliq ochilish */
+        html.js-reveal-ready #about .story-visual.reveal,
+        html.js-reveal-ready #about .story-copy.reveal{transition-duration:.75s!important}
+        html.js-reveal-ready #about .story-copy.reveal > *{transition-duration:.65s!important}
+        /* ===== SENIOR EDITORIAL EXPANDING CINEMA GALLERY ===== */
+        #gallery .gallery-stage{position:relative;margin-top:6px}
+        #gallery .gallery-grid{
+            display:flex!important;
+            gap:14px!important;
+            height:clamp(400px,54vh,520px)!important;
+            grid-template-columns:none!important;
+            grid-auto-rows:auto!important;
+            perspective:none!important;
+        }
+        #gallery .gallery-item,
+        #gallery .gallery-item:nth-child(1),
+        #gallery .gallery-item:nth-child(3),
+        #gallery .gallery-item:nth-child(5){
+            position:relative!important;
+            flex:0.72 1 0%!important;
+            min-width:0!important;
+            height:100%!important;
+            border-radius:24px!important;
+            overflow:hidden!important;
+            cursor:pointer!important;
+            box-shadow:0 12px 30px -12px rgba(56,24,10,.18)!important;
+            transform:translate3d(0,0,0)!important;
+            transition:
+                flex 1.18s cubic-bezier(.25,.9,.3,1),
+                box-shadow .95s cubic-bezier(.25,.9,.3,1),
+                transform .85s cubic-bezier(.25,.9,.3,1)!important;
+            will-change:flex,transform!important;
+            isolation:isolate;
+        }
+        #gallery .gallery-item.is-active{
+            flex:3.9 1 0%!important;
+            box-shadow:0 28px 60px -18px rgba(56,24,10,.34)!important;
+        }
+        #gallery .gallery-item:hover{
+            transform:translate3d(0,-3px,0)!important;
+        }
+        #gallery .gallery-item img{
+            width:100%!important;
+            height:100%!important;
+            object-fit:cover!important;
+            border-radius:0!important;
+            filter:none!important;
+            transform:scale(1.06)!important;
+            transition:transform 1.45s cubic-bezier(.22,1,.36,1)!important;
+        }
+        #gallery .gallery-item.is-active img{
+            transform:scale(1.0)!important;
+            animation:gKenBurns 7.5s ease-in-out infinite alternate;
+        }
+        @keyframes gKenBurns{
+            0%{transform:scale(1.0) translate3d(0,0,0)}
+            100%{transform:scale(1.055) translate3d(-0.8%,-0.6%,0)}
+        }
+        /* Subtle warm bottom vignette + cursor sheen (no blur, no sibling dimming) */
+        #gallery .gallery-item::after{
+            content:""!important;
+            position:absolute!important;
+            inset:0!important;
+            pointer-events:none!important;
+            opacity:1!important;
+            background:
+                radial-gradient(360px circle at var(--gx,50%) var(--gy,35%), rgba(255,235,200,.20), transparent 62%),
+                linear-gradient(180deg, rgba(24,10,4,.06) 0%, rgba(24,10,4,0) 44%, rgba(24,10,4,.58) 100%)!important;
+            transition:opacity .45s ease!important;
+        }
+        /* Scroll-in choreographed wave */
+        html.js-reveal-ready #gallery .gallery-stage.reveal{opacity:1;transform:none}
+        html.js-reveal-ready #gallery .gallery-stage.reveal .gallery-item{
+            opacity:0!important;
+            transform:translate3d(0,46px,0) scale(.95)!important;
+            transition:
+                opacity .85s cubic-bezier(.16,1,.3,1),
+                transform .92s cubic-bezier(.16,1,.3,1),
+                flex 1.18s cubic-bezier(.25,.9,.3,1),
+                box-shadow .95s cubic-bezier(.25,.9,.3,1)!important;
+        }
+        html.js-reveal-ready #gallery .gallery-stage.reveal.visible .gallery-item{
+            opacity:1!important;
+            transform:translate3d(0,0,0) scale(1)!important;
+        }
+        html.js-reveal-ready #gallery .gallery-stage.reveal.visible .gallery-item:nth-child(2){transition-delay:.07s,.07s,0s,0s!important}
+        html.js-reveal-ready #gallery .gallery-stage.reveal.visible .gallery-item:nth-child(3){transition-delay:.14s,.14s,0s,0s!important}
+        html.js-reveal-ready #gallery .gallery-stage.reveal.visible .gallery-item:nth-child(4){transition-delay:.21s,.21s,0s,0s!important}
+        html.js-reveal-ready #gallery .gallery-stage.reveal.visible .gallery-item:nth-child(5){transition-delay:.28s,.28s,0s,0s!important}
+        html.js-reveal-ready #gallery .gallery-stage.reveal.visible .gallery-item:nth-child(6){transition-delay:.35s,.35s,0s,0s!important}
+
+        /* Index badge */
+        #gallery .g-idx{
+            position:absolute;
+            top:16px;
+            left:16px;
+            z-index:2;
+            padding:5px 11px;
+            border-radius:999px;
+            font-size:12px;
+            font-weight:700;
+            letter-spacing:.08em;
+            font-variant-numeric:tabular-nums;
+            color:#fff;
+            background:rgba(30,14,7,.42);
+            border:1px solid rgba(255,255,255,.24);
+            backdrop-filter:blur(10px);
+            -webkit-backdrop-filter:blur(10px);
+            transition:background .4s ease,border-color .4s ease,color .4s ease,transform .45s cubic-bezier(.22,1,.36,1);
+        }
+        #gallery .gallery-item.is-active .g-idx{
+            background:rgba(255,210,122,.92);
+            border-color:rgba(255,235,180,.95);
+            color:#2b1408;
+            transform:scale(1.04);
+        }
+
+        /* Frosted editorial caption bar inside expanded panel */
+        #gallery .g-overlay{
+            position:absolute;
+            left:18px;
+            right:18px;
+            bottom:18px;
+            z-index:2;
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:12px;
+            padding:12px 16px;
+            border-radius:16px;
+            background:rgba(28,13,6,.46);
+            border:1px solid rgba(255,255,255,.18);
+            backdrop-filter:blur(12px);
+            -webkit-backdrop-filter:blur(12px);
+            opacity:0;
+            transform:translate3d(0,16px,0);
+            pointer-events:none;
+            transition:opacity .65s cubic-bezier(.22,1,.36,1),transform .78s cubic-bezier(.22,1,.36,1);
+        }
+        #gallery .gallery-item.is-active .g-overlay{
+            opacity:1;
+            transform:translate3d(0,0,0);
+            transition-delay:.28s;
+        }
+        #gallery .g-title{
+            color:#fff;
+            font-size:15px;
+            font-weight:600;
+            letter-spacing:-.01em;
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+        }
+        #gallery .g-zoom{
+            flex:none;
+            width:34px;
+            height:34px;
+            border-radius:999px;
+            display:grid;
+            place-items:center;
+            color:#2b1408;
+            background:rgba(255,214,132,.95);
+            box-shadow:0 6px 16px rgba(0,0,0,.22);
+            transition:transform .35s cubic-bezier(.22,1,.36,1);
+        }
+        #gallery .gallery-item.is-active:hover .g-zoom{
+            transform:scale(1.09) rotate(4deg);
+        }
+
+        /* Bottom cinema control bar */
+        #gallery .gallery-bar{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:18px;
+            margin-top:20px;
+            padding:0 4px;
+        }
+        #gallery .g-counter{
+            display:inline-flex;
+            align-items:baseline;
+            gap:5px;
+            font-variant-numeric:tabular-nums;
+            font-weight:700;
+            color:var(--ink,#3a1e10);
+        }
+        #gallery .g-cur{
+            font-size:20px;
+            color:#b43a24;
+            transition:transform .28s ease;
+        }
+        [data-theme="dark"] #gallery .g-cur{color:#ffd27a}
+        #gallery .g-sep,#gallery .g-tot{
+            font-size:13px;
+            opacity:.55;
+        }
+        #gallery .g-dots{
+            display:flex;
+            align-items:center;
+            gap:8px;
+            flex:1;
+            max-width:340px;
+            justify-content:center;
+        }
+        #gallery .g-dot{
+            position:relative;
+            height:5px;
+            width:22px;
+            padding:0;
+            border:0;
+            border-radius:999px;
+            background:rgba(92,48,26,.18);
+            cursor:pointer;
+            overflow:hidden;
+            transition:width .85s cubic-bezier(.25,.9,.3,1),background .4s ease;
+        }
+        [data-theme="dark"] #gallery .g-dot{background:rgba(255,228,185,.2)}
+        #gallery .g-dot.is-active{
+            width:54px;
+            background:rgba(180,58,36,.22);
+        }
+        [data-theme="dark"] #gallery .g-dot.is-active{background:rgba(255,210,122,.22)}
+        #gallery .g-dot-fill{
+            position:absolute;
+            inset:0;
+            border-radius:inherit;
+            background:linear-gradient(90deg,#c84b2c,#f0a542);
+            transform:scaleX(0);
+            transform-origin:left center;
+        }
+        #gallery .g-dot.is-active .g-dot-fill{
+            animation:gDotFill 5.6s linear forwards;
+        }
+        #gallery .gallery-stage.is-paused .g-dot.is-active .g-dot-fill{
+            animation-play-state:paused;
+        }
+        @keyframes gDotFill{
+            from{transform:scaleX(0)}
+            to{transform:scaleX(1)}
+        }
+        #gallery .g-nav{
+            display:flex;
+            align-items:center;
+            gap:10px;
+        }
+        #gallery .g-arrow{
+            width:42px;
+            height:42px;
+            border-radius:999px;
+            border:1px solid rgba(92,48,26,.18);
+            background:rgba(255,250,242,.85);
+            color:#3a1e10;
+            display:grid;
+            place-items:center;
+            cursor:pointer;
+            transition:transform .32s cubic-bezier(.22,1,.36,1),background .28s ease,border-color .28s ease,color .28s ease;
+        }
+        #gallery .g-arrow:hover{
+            transform:scale(1.08);
+            background:#3a1e10;
+            border-color:#3a1e10;
+            color:#fff6e8;
+        }
+        [data-theme="dark"] #gallery .g-arrow{
+            background:rgba(48,24,14,.85);
+            border-color:rgba(255,220,170,.22);
+            color:#fff0d8;
+        }
+        [data-theme="dark"] #gallery .g-arrow:hover{
+            background:#ffd27a;
+            border-color:#ffd27a;
+            color:#2b1408;
+        }
+
+        /* Mobile & Tablet: silky horizontal snap carousel */
+        @media (max-width:860px){
+            #gallery .gallery-grid{
+                height:auto!important;
+                gap:12px!important;
+                overflow-x:auto!important;
+                scroll-snap-type:x mandatory!important;
+                -webkit-overflow-scrolling:touch;
+                padding:4px 4px 12px!important;
+                scrollbar-width:none;
+            }
+            #gallery .gallery-grid::-webkit-scrollbar{display:none}
+            #gallery .gallery-item,
+            #gallery .gallery-item:nth-child(1),
+            #gallery .gallery-item:nth-child(3),
+            #gallery .gallery-item:nth-child(5),
+            #gallery .gallery-item.is-active{
+                flex:0 0 82%!important;
+                height:clamp(300px,72vw,390px)!important;
+                scroll-snap-align:center;
+                border-radius:22px!important;
+            }
+            #gallery .gallery-item .g-overlay{
+                opacity:1;
+                transform:none;
+                padding:10px 13px;
+            }
+            #gallery .g-title{font-size:13.5px}
+            #gallery .g-dots{max-width:180px}
+        }
+        @media (prefers-reduced-motion:reduce){
+            #gallery .gallery-item.is-active img{animation:none!important}
+            #gallery .g-dot.is-active .g-dot-fill{animation:none!important;transform:scaleX(1)}
+        }
         .profile-register-cta{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 16px;padding:11px 18px;border-radius:14px;background:linear-gradient(120deg,#F5B52E,#F5A31A);color:#48200A;font-size:15px;font-weight:900;box-shadow:0 8px 22px rgba(245,163,26,.22)}
         .profile-register-cta:hover{transform:translateY(-2px)}
         @media(max-width:900px){
@@ -2887,7 +3372,15 @@ body.page-leaving { opacity: 0; transition: opacity .08s ease; }
   }
 }
 
-/* ===== HEADER: doimiy yuqorida qolishi va scroll paytida silliq shisha hiralashishi ===== */
+/* ===== SAHIFALARARO SILLIQ O'TISH (View Transitions) ===== */
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: .34s;
+  animation-timing-function: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* ===== HEADER: silliq Safari/Chrome scroll + shisha hiralashishi ===== */
 header {
   position: fixed !important;
   top: 0 !important;
@@ -2898,17 +3391,43 @@ header {
   margin-bottom: 0 !important;
   isolation: auto !important;
   background: transparent !important;
+  -webkit-transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0);
 }
 .navbar {
-  transition: background .32s ease, box-shadow .32s ease, border-color .32s ease, backdrop-filter .32s ease, -webkit-backdrop-filter .32s ease !important;
+  height: 78px !important;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  transition: background-color .35s ease, box-shadow .35s ease, border-color .35s ease !important;
+}
+.nav-left .brand,
+.nav-left .brand-logo-img {
+  width: 42px !important;
+  height: 42px !important;
+  flex-basis: 42px !important;
+}
+.nav-left .brand-title {
+  font-size: clamp(26px, 2.2vw, 31px) !important;
+  line-height: 1 !important;
 }
 .navbar.is-scrolled,
 body.solid-header .navbar {
-  background: linear-gradient(180deg, rgba(44, 20, 10, .60), rgba(34, 15, 8, .48)) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
-  backdrop-filter: blur(22px) saturate(175%) !important;
+  background: rgba(40, 18, 9, .54) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(165%) !important;
+  backdrop-filter: blur(18px) saturate(165%) !important;
   border-bottom: 1px solid rgba(255, 255, 255, .18) !important;
-  box-shadow: 0 12px 32px rgba(25, 10, 4, .24) !important;
+  box-shadow: 0 10px 28px rgba(25, 10, 4, .22) !important;
+}
+.lang-menu {
+  z-index: 2200 !important;
+}
+@media (max-width: 900px) {
+  .navbar,
+  .navbar.is-scrolled,
+  body.solid-header .navbar {
+    height: 64px !important;
+  }
 }
 .navbar.is-scrolled::before {
   opacity: 0 !important;
@@ -2941,10 +3460,10 @@ body.solid-header .navbar {
                     <a href="/mahsulotlar">Mahsulotlar</a>
                 </li>
                 <li>
-                    <a href="#gallery">Galereya</a>
+                    <a href="#promo">Chegirmalar</a>
                 </li>
                 <li>
-                    <a href="#promo">Chegirmalar</a>
+                    <a href="#gallery">Galereya</a>
                 </li>
                 <li>
                     <a href="#about">Biz haqimizda</a>
@@ -3028,8 +3547,13 @@ body.solid-header .navbar {
             <div class="hs" id="heroSlider">
                 @foreach($heroSlides as $sIdx => $slide)
                     @if($slide['type'] === 'video')
+                        @php
+                            $videoSrc = preg_match('#^assets/video/([^/]+)$#', ltrim($slide['src'], '/'), $vm)
+                                ? url('/media/video/' . $vm[1])
+                                : asset($slide['src']);
+                        @endphp
                         <article class="hs-slide{{ $sIdx === 0 ? ' active' : '' }}" data-video>
-                            <video class="hs-bg hs-video" @if($sIdx === 0) src="{{ asset($slide['src']) }}" autoplay preload="metadata" @else data-src="{{ asset($slide['src']) }}" preload="none" @endif playsinline muted></video>
+                            <video class="hs-bg hs-video" poster="{{ asset($slide['thumb']) }}" @if($sIdx === 0) src="{{ $videoSrc }}" autoplay preload="auto" @else data-src="{{ $videoSrc }}" preload="none" @endif playsinline webkit-playsinline muted></video>
                             @if(!empty($slide['title']) || !empty($slide['subtitle']))
                                 <div class="hs-text">
                                     @if(!empty($slide['title']))<h1>{{ $slide['title'] }}</h1>@endif
@@ -3095,7 +3619,11 @@ body.solid-header .navbar {
                 </div>
                 <div class="ks-visual reveal">
                     <div class="ks-arch">
-                        <img id="ksImg" src="assets/images/galery1.jpg" alt="Kulcha by Deya muhiti" loading="lazy">
+                        <div class="ks-track" id="ksTrack">
+                            <img src="assets/images/galery1.jpg" alt="Kulcha by Deya muhiti" loading="lazy">
+                            <img src="assets/images/gallery2.jpg" alt="Yangi pishiriqlar" loading="lazy">
+                            <img src="assets/images/gallery3.jpg" alt="Kulcha shirinliklari" loading="lazy">
+                        </div>
                         <div class="ks-arch-grad"></div>
                         <div class="ks-arch-brand">
                             <strong>Kulcha</strong>
@@ -3150,7 +3678,7 @@ body.solid-header .navbar {
 
         <!-- CATALOG -->
         <!-- AKSIYALAR -->
-        <section class="section container promo-sec" id="promo" hidden>
+        <section class="section container promo-sec" id="promo">
             <div class="promo-banner reveal">
                 @include('partials.promo-snow')
                 <div class="promo-main">
@@ -3173,12 +3701,40 @@ body.solid-header .navbar {
                 <h2>Kulcha galereyasi</h2>
                 <p>Mahsulotlarimiz, do'konimiz va mazali lahzalarimiz.</p>
             </div>
-            <div class="gallery-grid reveal" id="galleryGrid">
-                @foreach($galleryImages as $gImg)
-                    <div class="gallery-item">
-                        <img src="{{ asset($gImg['src']) }}" alt="{{ $gImg['alt'] }}" loading="lazy">
+            <div class="gallery-stage reveal" id="galleryStage">
+                <div class="gallery-grid" id="galleryGrid">
+                    @foreach($galleryImages as $gIdx => $gImg)
+                        <div class="gallery-item{{ $gIdx === 0 ? ' is-active' : '' }}" data-g-index="{{ $gIdx }}" tabindex="0" role="button" aria-label="{{ $gImg['alt'] }}">
+                            <img src="{{ asset($gImg['src']) }}" alt="{{ $gImg['alt'] }}" loading="lazy">
+                            <div class="g-overlay">
+                                <span class="g-title">{{ $gImg['alt'] }}</span>
+                                <span class="g-zoom" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                                </span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+                <div class="gallery-bar" id="galleryBar">
+                    <div class="g-counter" aria-live="polite">
+                        <span class="g-cur" id="galleryCur">01</span>
+                        <span class="g-sep">/</span>
+                        <span class="g-tot">{{ str_pad(count($galleryImages), 2, '0', STR_PAD_LEFT) }}</span>
                     </div>
-                @endforeach
+                    <div class="g-dots" id="galleryDots" role="tablist" aria-label="Galereya slaydlari">
+                        @foreach($galleryImages as $gIdx => $gImg)
+                            <button type="button" class="g-dot{{ $gIdx === 0 ? ' is-active' : '' }}" data-g-dot="{{ $gIdx }}" aria-label="{{ $gIdx + 1 }}"><span class="g-dot-fill"></span></button>
+                        @endforeach
+                    </div>
+                    <div class="g-nav">
+                        <button type="button" class="g-arrow" id="galleryPrevBtn" aria-label="Oldingi rasm">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+                        </button>
+                        <button type="button" class="g-arrow" id="galleryNextBtn" aria-label="Keyingi rasm">
+                            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -3889,6 +4445,12 @@ body.solid-header .navbar {
             "Bizning olam": "Наш мир",
             "Kulcha galereyasi": "Галерея Kulcha",
             "Mahsulotlarimiz, do'konimiz va mazali lahzalarimiz.": "Наша продукция, магазин и вкусные моменты.",
+            "Tandirda pishgan kulcha": "Кульча из тандыра",
+            "Kulcha mahsulotlari": "Продукция Kulcha",
+            "Yangi pishirilgan nonlar": "Свежеиспечённый хлеб",
+            "Kulcha do'koni": "Магазин Kulcha",
+            "Kulcha do‘koni": "Магазин Kulcha",
+            "Kulcha brendi": "Бренд Kulcha",
             "Kulcha haqida": "О Kulcha",
             "Milliy an'analar, zamonaviy xizmat": "Национальные традиции, современный сервис",
             "Kulcha — Jizzax shahrida faoliyat yurituvchi milliy non va kulcha brendi. Biz o'zbek dasturxonining ajralmas qismi bo'lgan non mahsulotlarini qadrlaymiz.": "Kulcha — национальный бренд хлеба и кульчи в городе Джизак. Мы ценим хлеб — неотъемлемую часть узбекского дастархана.",
@@ -3926,6 +4488,10 @@ body.solid-header .navbar {
             "Ijtimoiy tarmoqlar": "Соцсети",
             "Kulcha. Barcha huquqlar himoyalangan.": "Kulcha. Все права защищены.",
             "↑ Tepaga qaytish": "↑ Наверх",
+            "↑ Tepaga": "↑ Наверх",
+            "Buyurtma holati": "Статус заказа",
+            "Kulcha by Deya · Jizzax": "Kulcha by Deya · Джизак",
+            "Kichik quvonchlar. Har kuni.": "Маленькие радости. Каждый день.",
             "An'anaviy kulcha": "Традиционная кульча",
             "Milliy uslubdagi mazali kulcha.": "Вкусная кульча в национальном стиле.",
             "Mashhur": "Популярное",
@@ -3969,6 +4535,12 @@ body.solid-header .navbar {
             "Bizning olam": "Our world",
             "Kulcha galereyasi": "Kulcha gallery",
             "Mahsulotlarimiz, do'konimiz va mazali lahzalarimiz.": "Our products, our store and delicious moments.",
+            "Tandirda pishgan kulcha": "Tandoor-baked kulcha",
+            "Kulcha mahsulotlari": "Kulcha products",
+            "Yangi pishirilgan nonlar": "Freshly baked breads",
+            "Kulcha do'koni": "Kulcha store",
+            "Kulcha do‘koni": "Kulcha store",
+            "Kulcha brendi": "Kulcha brand",
             "Kulcha haqida": "About Kulcha",
             "Milliy an'analar, zamonaviy xizmat": "National traditions, modern service",
             "Kulcha — Jizzax shahrida faoliyat yurituvchi milliy non va kulcha brendi. Biz o'zbek dasturxonining ajralmas qismi bo'lgan non mahsulotlarini qadrlaymiz.": "Kulcha is a national bread and kulcha brand in Jizzax. We value bread — an inseparable part of the Uzbek dastarkhan.",
@@ -4006,6 +4578,10 @@ body.solid-header .navbar {
             "Ijtimoiy tarmoqlar": "Social",
             "Kulcha. Barcha huquqlar himoyalangan.": "Kulcha. All rights reserved.",
             "↑ Tepaga qaytish": "↑ Back to top",
+            "↑ Tepaga": "↑ Top",
+            "Buyurtma holati": "Order status",
+            "Kulcha by Deya · Jizzax": "Kulcha by Deya · Jizzakh",
+            "Kichik quvonchlar. Har kuni.": "Little joys. Every day.",
             "An'anaviy kulcha": "Traditional kulcha",
             "Milliy uslubdagi mazali kulcha.": "Tasty kulcha in the national style.",
             "Mashhur": "Popular",
@@ -4507,6 +5083,9 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         const s = heroSlides[heroIndex];
         const video = s.querySelector("video");
         if (video) {
+            video.muted = true;
+            video.defaultMuted = true;
+            video.playsInline = true;
             if (!video.getAttribute("src") && video.dataset.src) {
                 video.src = video.dataset.src;
                 video.load();
@@ -4710,6 +5289,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     }
 
     renderChips();
+    try { renderPromo(); } catch (e) { console.error(e); }
     setInterval(updatePromoTimer, 1000);
 
     if (productSearch) productSearch.addEventListener("input", e => renderProducts(e.target.value));
@@ -5509,7 +6089,8 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             showGalleryImage(galleryIndex + 1);
     });
 
-    /* 12. REVEAL: pastga tushganda silliq chiqish animatsiyasi (Safari Cmd+R da ham 100% barqaror) */
+    /* 12. REVEAL: pastga tushganda silliq chiqish animatsiyasi */
+    document.documentElement.classList.add("js-reveal-ready");
     const revealIO = ("IntersectionObserver" in window)
         ? new IntersectionObserver((entries, obs) => {
             entries.forEach(entry => {
@@ -5518,7 +6099,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                     obs.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.01, rootMargin: "60px 0px 40px 0px" })
+        }, { threshold: 0.22, rootMargin: "0px 0px -30% 0px" })
         : null;
     function observeReveal(el) {
         if (!el) return;
@@ -5530,26 +6111,16 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     }
     $$(".reveal").forEach(observeReveal);
     const revealFallback = () => {
-        if (typeof syncNavbarScroll === "function") syncNavbarScroll();
+        const vh = window.innerHeight || document.documentElement.clientHeight || 800;
         $$(".reveal:not(.visible)").forEach(el => {
             const r = el.getBoundingClientRect();
-            if (r.top < window.innerHeight + 40 && r.bottom > -40) el.classList.add("visible");
+            if (r.width === 0 && r.height === 0) return;
+            if (r.top < vh * 0.68 && r.bottom > 60) el.classList.add("visible");
         });
     };
     requestAnimationFrame(revealFallback);
-    let _rvTicks = 0;
-    const _rvIv = setInterval(() => {
-        revealFallback();
-        if (++_rvTicks >= 16 || !document.querySelector(".reveal:not(.visible)")) {
-            clearInterval(_rvIv);
-        }
-    }, 300);
     window.addEventListener("load", revealFallback, { passive: true });
     window.addEventListener("pageshow", revealFallback, { passive: true });
-    window.addEventListener("scroll", revealFallback, { passive: true });
-    window.addEventListener("wheel", revealFallback, { passive: true });
-    window.addEventListener("touchmove", revealFallback, { passive: true });
-    window.addEventListener("resize", revealFallback, { passive: true });
 
     /* 15. BIZNI TOPING — filiallar (Yandex xarita) */
     const SITE_WORK_OPEN = @json($siteSettings['work_open'] ?? '08:00');
@@ -6407,34 +6978,481 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         syncCheckoutAddr();
     })();
 
-    // Kulcha yoy ramkali showcase slayderi
+    // Kulcha yoy ramkali showcase slayderi (depth-focus slide, sirpanuvchi tab chizig'i, raqam aylanishi)
     (function () {
-        const img = document.getElementById("ksImg");
+        const track = document.getElementById("ksTrack");
         const num = document.getElementById("ksNum");
+        const tabsWrap = document.querySelector(".ks-tabs");
         const tabs = Array.from(document.querySelectorAll("[data-ks]"));
-        if (!img || !tabs.length) return;
-        const slides = [
-            { src: "assets/images/galery1.jpg", alt: "Kulcha muhiti" },
-            { src: "assets/images/gallery2.jpg", alt: "Yangi pishiriqlar" },
-            { src: "assets/images/gallery3.jpg", alt: "Kulcha shirinliklari" }
-        ];
+        const badge = document.querySelector(".ks-badge");
+        if (!track || !tabs.length) return;
+
+        const slides = Array.from(track.querySelectorAll("img"));
+        const total = slides.length || tabs.length;
         let idx = 0;
-        function show(i) {
-            idx = (i + slides.length) % slides.length;
-            img.style.opacity = "0.25";
-            setTimeout(() => {
-                img.src = slides[idx].src;
-                img.alt = slides[idx].alt;
-                img.style.opacity = "1";
-            }, 130);
-            if (num) num.textContent = "0" + (idx + 1);
-            tabs.forEach((b, k) => b.classList.toggle("active", k === idx));
+        let numTimer = null;
+        let badgeTimer = null;
+
+        /* Sirpanuvchi faol tab chizig'i */
+        let tabLine = null;
+        if (tabsWrap) {
+            tabLine = document.createElement("span");
+            tabLine.className = "ks-tab-line";
+            tabsWrap.appendChild(tabLine);
         }
+        function moveTabLine(activeIndex) {
+            const btn = tabs[activeIndex];
+            if (!tabLine || !btn || !tabsWrap) return;
+            tabLine.style.width = btn.offsetWidth + "px";
+            tabLine.style.transform = `translate3d(${btn.offsetLeft}px, 0, 0)`;
+        }
+
+        if (slides[0]) slides[0].classList.add("is-active");
+        requestAnimationFrame(() => moveTabLine(0));
+        window.addEventListener("resize", () => moveTabLine(idx), { passive: true });
+
+        function show(targetIdx) {
+            const nextIdx = (targetIdx + total) % total;
+            if (nextIdx === idx) return;
+            const forward = (nextIdx > idx && !(idx === 0 && nextIdx === total - 1)) || (idx === total - 1 && nextIdx === 0);
+            idx = nextIdx;
+
+            track.style.transform = `translate3d(${-idx * 100}%, 0, 0)`;
+            slides.forEach((img, k) => img.classList.toggle("is-active", k === idx));
+            tabs.forEach((b, k) => b.classList.toggle("active", k === idx));
+            moveTabLine(idx);
+
+            /* 01 / 03 raqamini silliq aylantirib almashtirish */
+            if (num) {
+                clearTimeout(numTimer);
+                const outCls = forward ? "roll-out-up" : "roll-out-down";
+                const inCls = forward ? "roll-out-down" : "roll-out-up";
+                num.classList.remove("roll-out-up", "roll-out-down");
+                num.classList.add(outCls);
+                numTimer = setTimeout(() => {
+                    num.textContent = "0" + (idx + 1);
+                    num.style.transition = "none";
+                    num.classList.remove(outCls);
+                    num.classList.add(inCls);
+                    void num.offsetWidth;
+                    num.style.transition = "";
+                    num.classList.remove(inCls);
+                }, 170);
+            }
+
+            /* Dumaloq muhrga yengil jonli harakat */
+            if (badge) {
+                clearTimeout(badgeTimer);
+                badge.classList.add("is-nudged");
+                badgeTimer = setTimeout(() => badge.classList.remove("is-nudged"), 380);
+            }
+        }
+
         tabs.forEach(b => b.addEventListener("click", () => show(Number(b.dataset.ks))));
         const prev = document.getElementById("ksPrev");
         const next = document.getElementById("ksNext");
         if (prev) prev.addEventListener("click", () => show(idx - 1));
         if (next) next.addEventListener("click", () => show(idx + 1));
+
+        let touchStartX = 0;
+        track.addEventListener("touchstart", e => { touchStartX = e.touches[0].clientX; }, { passive: true });
+        track.addEventListener("touchend", e => {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            if (Math.abs(dx) > 40) show(dx < 0 ? idx + 1 : idx - 1);
+        }, { passive: true });
+    })();
+</script>
+<script>
+    /* Mustaqil boshqaruvchi: silliq Safari/Chrome scroll, ZaminJob uslubida o'tish, til menyusi va reveal */
+    (function () {
+        const navbar = document.getElementById("navbar");
+        const navLinks = Array.from(document.querySelectorAll("#navLinks a"));
+        const navMenu = document.getElementById("navLinks");
+        const hamburger = document.getElementById("hamburger");
+
+        /* 1. Header hiralashishi va faol bo'lim (Safari'da qotmasligi uchun bitta rAF-throttled listener) */
+        function getScrollTop() {
+            return window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+        }
+
+        let scrollTicking = false;
+        let lastScrolledState = null;
+        function syncHeaderAndActive() {
+            scrollTicking = false;
+            const y = getScrollTop();
+            const isScrolled = y > 12;
+            if (navbar && isScrolled !== lastScrolledState) {
+                lastScrolledState = isScrolled;
+                navbar.classList.toggle("is-scrolled", isScrolled);
+            }
+
+            const offset = (navbar ? navbar.offsetHeight : 78) + 120;
+            let activeHref = "/";
+            const tracked = ["#promo", "#gallery", "#about", "#contact"];
+            for (let i = 0; i < tracked.length; i++) {
+                const sec = document.querySelector(tracked[i]);
+                if (!sec || sec.hidden) continue;
+                if (y + offset >= sec.offsetTop) activeHref = tracked[i];
+            }
+            navLinks.forEach(a => {
+                const h = a.getAttribute("href");
+                if (h === "/mahsulotlar") return;
+                a.classList.toggle("active", h === activeHref);
+            });
+        }
+
+        function onScrollThrottled() {
+            if (!scrollTicking) {
+                scrollTicking = true;
+                requestAnimationFrame(syncHeaderAndActive);
+            }
+        }
+
+        syncHeaderAndActive();
+        window.addEventListener("scroll", onScrollThrottled, { passive: true });
+        window.addEventListener("load", syncHeaderAndActive, { passive: true });
+        window.addEventListener("pageshow", syncHeaderAndActive, { passive: true });
+        window.addEventListener("resize", onScrollThrottled, { passive: true });
+
+        /* 2. Bo'limlarga darhol boshlanib silliq sekinlashuvchi (easeOutQuart) o'tish */
+        let animFrame = null;
+        function smoothScrollTo(targetY, duration) {
+            if (animFrame) cancelAnimationFrame(animFrame);
+            const htmlEl = document.documentElement;
+            const prevBehavior = htmlEl.style.scrollBehavior;
+            htmlEl.style.scrollBehavior = "auto";
+
+            const startY = getScrollTop();
+            const maxScroll = Math.max(0, htmlEl.scrollHeight - window.innerHeight);
+            const destY = Math.max(0, Math.min(targetY, maxScroll));
+            const diff = destY - startY;
+            if (Math.abs(diff) < 2) {
+                htmlEl.style.scrollBehavior = prevBehavior;
+                syncHeaderAndActive();
+                return;
+            }
+            const ms = duration || Math.min(1650, Math.max(1050, Math.abs(diff) * 0.72));
+            const startTime = performance.now();
+            const easeSilky = t => -(Math.cos(Math.PI * t) - 1) / 2;
+
+            const cleanup = () => {
+                htmlEl.style.scrollBehavior = prevBehavior;
+                window.removeEventListener("wheel", cancelOnUserScroll);
+                window.removeEventListener("touchstart", cancelOnUserScroll);
+            };
+            const cancelOnUserScroll = () => {
+                if (animFrame) {
+                    cancelAnimationFrame(animFrame);
+                    animFrame = null;
+                }
+                cleanup();
+            };
+            window.addEventListener("wheel", cancelOnUserScroll, { passive: true, once: true });
+            window.addEventListener("touchstart", cancelOnUserScroll, { passive: true, once: true });
+
+            function step(now) {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / ms);
+                const nextY = startY + diff * easeSilky(progress);
+                window.scrollTo(0, nextY);
+                if (progress < 1) {
+                    animFrame = requestAnimationFrame(step);
+                } else {
+                    animFrame = null;
+                    cleanup();
+                    syncHeaderAndActive();
+                }
+            }
+            animFrame = requestAnimationFrame(step);
+        }
+
+        /* Mahsulotlar sahifasini oldindan keshga yuklab qo'yish (silliq o'tish uchun) */
+        let prefetchedCatalog = false;
+        function prefetchCatalog() {
+            if (prefetchedCatalog) return;
+            prefetchedCatalog = true;
+            try {
+                const l = document.createElement("link");
+                l.rel = "prefetch";
+                l.href = "/mahsulotlar";
+                document.head.appendChild(l);
+            } catch (_) {}
+        }
+        window.addEventListener("load", () => setTimeout(prefetchCatalog, 600), { once: true });
+
+        document.addEventListener("click", function (e) {
+            const link = e.target.closest("a[href]");
+            if (!link) return;
+            const href = link.getAttribute("href");
+            if (!href) return;
+
+            /* Mahsulotlar sahifasiga oq miltillashsiz darhol silliq o'tish */
+            if (href === "/mahsulotlar" && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                document.querySelectorAll("video").forEach(v => { try { v.pause(); } catch (_) {} });
+                return;
+            }
+
+            /* Bosh sahifa yoki logo bosilganda eng yuqoriga silliq qaytish */
+            if ((href === "/" || href === "#home") && (location.pathname === "/" || location.pathname === "")) {
+                if (getScrollTop() > 8) {
+                    e.preventDefault();
+                    if (navMenu) navMenu.classList.remove("open");
+                    if (hamburger) hamburger.setAttribute("aria-expanded", "false");
+                    smoothScrollTo(0, 1250);
+                    if (history.replaceState) history.replaceState(null, "", "/");
+                }
+                return;
+            }
+
+            if (!href.startsWith("#") || href.length < 2) return;
+            if (href === "#profile" || href === "#orders") return;
+            const target = document.querySelector(href);
+            if (!target) return;
+
+            e.preventDefault();
+            if (navMenu) navMenu.classList.remove("open");
+            if (hamburger) hamburger.setAttribute("aria-expanded", "false");
+
+            if (target.hidden) {
+                target.hidden = false;
+            }
+            const headerH = navbar ? navbar.offsetHeight : 78;
+            const startPos = getScrollTop();
+            const destY = target.getBoundingClientRect().top + startPos - headerH - 14;
+            const dist = Math.abs(destY - startPos);
+            const customMs = href === "#about"
+                ? Math.round(Math.min(1100, Math.max(480, 340 + dist * 0.26)))
+                : (href === "#contact"
+                    ? Math.round(Math.min(1320, Math.max(620, 420 + dist * 0.25)))
+                    : ((href === "#gallery" || href === "#promo") ? 760 : undefined));
+            smoothScrollTo(destY, customMs);
+            if (history.replaceState) history.replaceState(null, "", href);
+        });
+
+        /* 3. Mustaqil Scroll Reveal (faqat IntersectionObserver — Safari'da 0% qotish) */
+        document.documentElement.classList.add("js-reveal-ready");
+        function checkVisibleOnce() {
+            const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+            document.querySelectorAll(".reveal:not(.visible)").forEach(el => {
+                const r = el.getBoundingClientRect();
+                if (r.width === 0 && r.height === 0) return;
+                if (r.top < vh * 0.68 && r.bottom > 60) {
+                    el.classList.add("visible");
+                }
+            });
+        }
+        if ("IntersectionObserver" in window) {
+            const io = new IntersectionObserver((entries, obs) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add("visible");
+                        obs.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.22, rootMargin: "0px 0px -30% 0px" });
+            document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+        } else {
+            document.querySelectorAll(".reveal").forEach(el => el.classList.add("visible"));
+        }
+        requestAnimationFrame(checkVisibleOnce);
+        window.addEventListener("load", checkVisibleOnce, { passive: true });
+        window.addEventListener("pageshow", checkVisibleOnce, { passive: true });
+
+        /* Boshqa sahifadan (masalan /mahsulotlar) bo'limga o'tilganda keskin sakramasdan silliq tushish */
+        let pendingHash = "";
+        try {
+            pendingHash = sessionStorage.getItem("kulcha-scroll-target") || "";
+            if (pendingHash) sessionStorage.removeItem("kulcha-scroll-target");
+        } catch (_) {}
+        if (pendingHash && /^#(gallery|promo|about|contact)$/.test(pendingHash)) {
+            const scrollPending = () => {
+                const target = document.querySelector(pendingHash);
+                if (!target) return;
+                if (target.hidden) target.hidden = false;
+                const headerH = navbar ? navbar.offsetHeight : 78;
+                const destY = target.getBoundingClientRect().top + getScrollTop() - headerH - 14;
+                const customMs = pendingHash === "#about" ? 920 : (pendingHash === "#contact" ? 1150 : ((pendingHash === "#gallery" || pendingHash === "#promo") ? 800 : 1150));
+                smoothScrollTo(destY, customMs);
+                if (history.replaceState) history.replaceState(null, "", pendingHash);
+            };
+            window.addEventListener("load", () => setTimeout(scrollPending, 140), { once: true });
+        }
+
+        /* 3b. Chegirmalar bo'limi uchun interaktiv iliq yorug'lik (GPU CSS vars) */
+        const promoBannerEl = document.querySelector("#promo .promo-banner");
+        if (promoBannerEl && window.matchMedia("(hover: hover)").matches) {
+            promoBannerEl.addEventListener("pointermove", function (e) {
+                const r = promoBannerEl.getBoundingClientRect();
+                promoBannerEl.style.setProperty("--mx", (e.clientX - r.left).toFixed(1) + "px");
+                promoBannerEl.style.setProperty("--my", (e.clientY - r.top).toFixed(1) + "px");
+            }, { passive: true });
+        }
+        const promoGridEl = document.getElementById("promoGrid");
+        if (promoGridEl && window.matchMedia("(hover: hover)").matches) {
+            promoGridEl.addEventListener("pointermove", function (e) {
+                const card = e.target.closest(".product-card");
+                if (!card) return;
+                const r = card.getBoundingClientRect();
+                card.style.setProperty("--cx", (e.clientX - r.left).toFixed(1) + "px");
+                card.style.setProperty("--cy", (e.clientY - r.top).toFixed(1) + "px");
+            }, { passive: true });
+        }
+
+        /* 3c. Senior Expanding Cinema Gallery (avto-oqim, kursor ekspansiya, mobil snap) */
+        const gStage = document.getElementById("galleryStage");
+        const gGrid = document.getElementById("galleryGrid");
+        if (gStage && gGrid) {
+            const gItems = Array.from(gGrid.querySelectorAll(".gallery-item"));
+            const gDots = Array.from(gStage.querySelectorAll(".g-dot"));
+            const gCur = document.getElementById("galleryCur");
+            const gPrev = document.getElementById("galleryPrevBtn");
+            const gNext = document.getElementById("galleryNextBtn");
+            const total = gItems.length;
+            let activeIdx = 0;
+            let autoTimer = null;
+            let isInView = false;
+            let isPaused = false;
+            const isMobile = () => window.matchMedia("(max-width: 860px)").matches;
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            function restartDotAnim(idx) {
+                gDots.forEach((d, i) => {
+                    d.classList.remove("is-active");
+                    if (i === idx) {
+                        void d.offsetWidth;
+                        d.classList.add("is-active");
+                    }
+                });
+            }
+
+            function setActive(idx, opts = {}) {
+                if (!total) return;
+                activeIdx = ((idx % total) + total) % total;
+                gItems.forEach((el, i) => {
+                    el.classList.toggle("is-active", i === activeIdx);
+                });
+                restartDotAnim(activeIdx);
+                if (gCur) {
+                    gCur.textContent = String(activeIdx + 1).padStart(2, "0");
+                }
+                if (opts.scrollIntoView && isMobile()) {
+                    gItems[activeIdx].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                }
+            }
+
+            function stopAuto() {
+                if (autoTimer) {
+                    clearInterval(autoTimer);
+                    autoTimer = null;
+                }
+            }
+
+            function startAuto() {
+                stopAuto();
+                if (reducedMotion || total < 2 || !isInView || isPaused) return;
+                autoTimer = setInterval(() => {
+                    const lb = document.getElementById("lightbox");
+                    if (lb && lb.classList.contains("open")) return;
+                    setActive(activeIdx + 1, { scrollIntoView: false });
+                }, 5600);
+            }
+
+            function setPaused(paused) {
+                isPaused = paused;
+                gStage.classList.toggle("is-paused", paused);
+                if (paused) stopAuto();
+                else startAuto();
+            }
+
+            /* Desktop: bosilganda panel silliq kengayadi; faol panel qayta bosilsa lightbox ochiladi */
+            gItems.forEach((item, i) => {
+                item.addEventListener("click", (e) => {
+                    if (!isMobile() && activeIdx !== i) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        e.stopPropagation();
+                        setActive(i);
+                        startAuto();
+                    }
+                }, true);
+                item.addEventListener("pointermove", (e) => {
+                    if (isMobile() || !item.classList.contains("is-active")) return;
+                    const r = item.getBoundingClientRect();
+                    item.style.setProperty("--gx", (((e.clientX - r.left) / Math.max(1, r.width)) * 100).toFixed(1) + "%");
+                    item.style.setProperty("--gy", (((e.clientY - r.top) / Math.max(1, r.height)) * 100).toFixed(1) + "%");
+                }, { passive: true });
+                item.addEventListener("keydown", (e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        item.click();
+                    }
+                });
+            });
+
+            gStage.addEventListener("pointerenter", () => setPaused(true));
+            gStage.addEventListener("pointerleave", () => setPaused(false));
+
+            gDots.forEach((dot, i) => {
+                dot.addEventListener("click", () => {
+                    setActive(i, { scrollIntoView: true });
+                    startAuto();
+                });
+            });
+            if (gPrev) gPrev.addEventListener("click", () => { setActive(activeIdx - 1, { scrollIntoView: true }); startAuto(); });
+            if (gNext) gNext.addEventListener("click", () => { setActive(activeIdx + 1, { scrollIntoView: true }); startAuto(); });
+
+            /* Mobil: gorizontal skroll qilinganda faol slayd raqamini sinxronlash */
+            let gScrollRaf = 0;
+            gGrid.addEventListener("scroll", () => {
+                if (!isMobile() || gScrollRaf) return;
+                gScrollRaf = requestAnimationFrame(() => {
+                    gScrollRaf = 0;
+                    const mid = gGrid.scrollLeft + gGrid.clientWidth / 2;
+                    let best = 0, bestDist = Infinity;
+                    gItems.forEach((el, i) => {
+                        const c = el.offsetLeft + el.offsetWidth / 2;
+                        const d = Math.abs(c - mid);
+                        if (d < bestDist) { bestDist = d; best = i; }
+                    });
+                    if (best !== activeIdx) setActive(best);
+                });
+            }, { passive: true });
+
+            /* Faqat galereya ekranga kirganda avto-oqimni ishga tushirish */
+            if ("IntersectionObserver" in window) {
+                const gObs = new IntersectionObserver((entries) => {
+                    isInView = entries[0].isIntersecting;
+                    if (isInView) startAuto();
+                    else stopAuto();
+                }, { threshold: 0.25 });
+                gObs.observe(gStage);
+            } else {
+                isInView = true;
+                startAuto();
+            }
+            setActive(0);
+        }
+
+        /* 4. Til almashtirish menyusi kafolatli zaxira boshqaruvchi */
+        const langToggle = document.getElementById("langToggle");
+        const langMenu = document.getElementById("langMenu");
+        const langWrap = document.querySelector(".lang-wrap");
+        if (langToggle && langMenu && !langToggle.dataset.langReady) {
+            langToggle.dataset.langReady = "1";
+            langToggle.addEventListener("click", function (e) {
+                e.stopPropagation();
+                if (typeof e.stopImmediatePropagation === "function") e.stopImmediatePropagation();
+                const isOpen = !langMenu.classList.contains("open");
+                langMenu.classList.toggle("open", isOpen);
+                langToggle.setAttribute("aria-expanded", String(isOpen));
+            }, true);
+            document.addEventListener("click", function (e) {
+                if (langWrap && !langWrap.contains(e.target)) {
+                    langMenu.classList.remove("open");
+                    langToggle.setAttribute("aria-expanded", "false");
+                }
+            });
+        }
     })();
 </script>
 @include('partials.anti-inspect')

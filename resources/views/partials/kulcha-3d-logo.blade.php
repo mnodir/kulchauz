@@ -194,40 +194,52 @@
             varying vec3 vNorm;
             varying vec3 vWorldPos;
             uniform float uMatType;
+            uniform float uTime;
+            uniform float uPulse;
             void main() {
                 vec3 N = normalize(vNorm);
                 vec3 V = normalize(vec3(0.0, 0.0, 4.1) - vWorldPos);
-                vec3 L1 = normalize(vec3(0.55, 0.78, 0.95));
-                vec3 L2 = normalize(vec3(-0.75, -0.45, 0.55));
+                // Orbiting studio key light + cool winter fill + golden rim light
+                vec3 L1 = normalize(vec3(0.55 + sin(uTime * 0.85) * 0.45, 0.76 + cos(uTime * 0.55) * 0.22, 0.96));
+                vec3 L2 = normalize(vec3(-0.78, -0.42, 0.58));
+                vec3 Lrim = normalize(vec3(-sin(uTime * 0.65), 0.35, -0.65));
 
                 float diff1 = max(dot(N, L1), 0.0);
                 float diff2 = max(dot(N, L2), 0.0);
-                float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.2);
+                float fresnel = pow(1.0 - max(dot(N, V), 0.0), 2.3);
+                float rim = pow(max(dot(N, Lrim), 0.0), 2.6) * fresnel;
 
                 vec3 H = normalize(L1 + V);
-                float spec = pow(max(dot(N, H), 0.0), 42.0);
-                float coat = pow(max(dot(N, H), 0.0), 110.0);
+                float spec = pow(max(dot(N, H), 0.0), 46.0);
+                float coat = pow(max(dot(N, H), 0.0), 128.0);
+
+                // Subtle diagonal specular glint sweeping periodically across the surface
+                float sweepBand = sin((vWorldPos.x * 2.6 + vWorldPos.y * 1.8) - uTime * 2.2);
+                float glint = smoothstep(0.92, 1.0, sweepBand) * (0.26 + uPulse * 0.35);
 
                 vec3 color;
                 if (uMatType > 1.5) {
-                    // Crisp fluffy winter snow catching warm amber bounce from below & cool sky light above
-                    vec3 snowTop = vec3(0.97, 0.985, 1.0);
-                    vec3 snowShadow = vec3(0.78, 0.84, 0.93);
-                    vec3 warmBounce = vec3(1.0, 0.68, 0.24) * max(-N.y, 0.0) * 0.26;
-                    color = mix(snowShadow, snowTop, 0.44 + 0.56 * diff1) + warmBounce + vec3(1.0) * spec * 0.30;
+                    vec3 snowTop = vec3(0.98, 0.99, 1.0);
+                    vec3 snowShadow = vec3(0.76, 0.84, 0.95);
+                    vec3 warmBounce = vec3(1.0, 0.68, 0.24) * max(-N.y, 0.0) * 0.28;
+                    float sparkle = smoothstep(0.96, 1.0, sin(vWorldPos.x * 28.0 + uTime * 2.5) * cos(vWorldPos.y * 24.0 - uTime * 1.9)) * 0.35;
+                    color = mix(snowShadow, snowTop, 0.44 + 0.56 * diff1) + warmBounce + vec3(1.0) * (spec * 0.32 + sparkle);
                 } else if (uMatType > 0.5) {
-                    // Rich golden-amber with subtle warm inner lamp glow (not washed out)
-                    vec3 faceCore = vec3(0.97, 0.60, 0.05);
+                    vec3 faceCore = vec3(0.98, 0.62, 0.06);
                     vec3 faceEdge = vec3(0.86, 0.30, 0.01);
                     vec3 faceCol = mix(faceCore, faceEdge, clamp(fresnel * 1.15, 0.0, 1.0));
-                    vec3 innerGlow = vec3(0.08, 0.035, 0.0);
-                    color = faceCol * (0.86 + 0.22 * diff1) + innerGlow + vec3(1.0, 0.92, 0.72) * (spec * 0.28 + coat * 0.54);
+                    vec3 innerGlow = vec3(0.09, 0.04, 0.0) * (1.0 + uPulse * 0.9);
+                    color = faceCol * (0.86 + 0.24 * diff1)
+                          + innerGlow
+                          + vec3(1.0, 0.93, 0.74) * (spec * 0.32 + coat * 0.60 + glint * 0.48)
+                          + vec3(1.0, 0.72, 0.22) * rim * 0.55;
                 } else {
-                    // Deeper warm caramel-amber 3D extruded edges
-                    vec3 sideBase = vec3(0.76, 0.30, 0.015);
-                    vec3 sideDeep = vec3(0.46, 0.14, 0.006);
+                    vec3 sideBase = vec3(0.78, 0.31, 0.018);
+                    vec3 sideDeep = vec3(0.45, 0.14, 0.006);
                     vec3 sideCol = mix(sideDeep, sideBase, 0.40 + 0.60 * diff1 + 0.22 * diff2);
-                    color = sideCol + vec3(0.96, 0.52, 0.10) * fresnel * 0.30 + vec3(1.0, 0.86, 0.60) * spec * 0.28;
+                    color = sideCol
+                          + vec3(0.98, 0.56, 0.12) * (fresnel * 0.36 + rim * 0.55)
+                          + vec3(1.0, 0.88, 0.64) * (spec * 0.34 + glint * 0.35);
                 }
                 gl_FragColor = vec4(clamp(color, 0.0, 1.0), 1.0);
             }
@@ -242,6 +254,8 @@
         const uProj = gl.getUniformLocation(prog, 'uProj');
         const uModel = gl.getUniformLocation(prog, 'uModel');
         const uMatType = gl.getUniformLocation(prog, 'uMatType');
+        const uTime = gl.getUniformLocation(prog, 'uTime');
+        const uPulse = gl.getUniformLocation(prog, 'uPulse');
 
         // 2) Soft falling 3D snowflakes shader
         const snowVs = `
@@ -278,21 +292,21 @@
         const uSnowProj = gl.getUniformLocation(snowProg, 'uSnowProj');
         const uDpr = gl.getUniformLocation(snowProg, 'uDpr');
 
-        const SNOW_COUNT = window.innerWidth < 600 ? 20 : 36;
+        const SNOW_COUNT = window.innerWidth < 600 ? 20 : 38;
         const snowSeeds = [];
         const snowPosArr = new Float32Array(SNOW_COUNT * 3);
         const snowSizeArr = new Float32Array(SNOW_COUNT);
         for (let i = 0; i < SNOW_COUNT; i++) {
             snowSeeds.push({
-                x: (Math.random() - 0.5) * 2.8,
+                x: (Math.random() - 0.5) * 2.9,
                 y0: (Math.random() - 0.5) * 3.1,
-                z: -3.2 - Math.random() * 1.9,
-                speed: 0.22 + Math.random() * 0.24,
-                swayAmp: 0.08 + Math.random() * 0.14,
-                swayFreq: 0.7 + Math.random() * 1.0,
+                z: -3.1 - Math.random() * 2.0,
+                speed: 0.20 + Math.random() * 0.24,
+                swayAmp: 0.09 + Math.random() * 0.14,
+                swayFreq: 0.65 + Math.random() * 1.0,
                 phase: Math.random() * Math.PI * 2,
             });
-            snowSizeArr[i] = 2.0 + Math.random() * 2.6;
+            snowSizeArr[i] = 1.9 + Math.random() * 2.6;
         }
         const snowPosBuf = gl.createBuffer();
         const snowSizeBuf = gl.createBuffer();
@@ -349,32 +363,61 @@
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
         gl.clearColor(0, 0, 0, 0);
 
-        let rotX = 0.08, rotY = 0;
-        let isDragging = false, prevX = 0, prevY = 0;
-        let dragX = 0, dragY = 0;
+        // Spring-physics state (magnetic hover look-at + throw inertia + click coin-flip)
+        let rotX = 0.08, rotY = 0, rotZ = 0;
+        let velX = 0, velY = 0;
+        let hoverTiltX = 0, hoverTiltY = 0;
+        let isDragging = false, hasMoved = false, prevX = 0, prevY = 0;
+        let windX = 0;
+        let pulseGlow = 0;
+        let extraSpin = 0;
 
         wrap.addEventListener('pointerdown', (e) => {
             isDragging = true;
+            hasMoved = false;
             prevX = e.clientX;
             prevY = e.clientY;
             wrap.setPointerCapture(e.pointerId);
         });
         wrap.addEventListener('pointermove', (e) => {
-            if (!isDragging) return;
-            dragY += (e.clientX - prevX) * 0.022;
-            dragX += (e.clientY - prevY) * 0.016;
-            dragX = Math.max(-0.55, Math.min(0.55, dragX));
-            prevX = e.clientX;
-            prevY = e.clientY;
+            const rect = wrap.getBoundingClientRect();
+            const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+            const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+            if (isDragging) {
+                const dx = e.clientX - prevX;
+                const dy = e.clientY - prevY;
+                if (Math.abs(dx) + Math.abs(dy) > 3) hasMoved = true;
+                velY = dx * 0.018;
+                velX = dy * 0.014;
+                extraSpin += dx * 0.022;
+                rotX = Math.max(-0.65, Math.min(0.65, rotX + dy * 0.016));
+                windX = Math.max(-0.45, Math.min(0.45, dx * 0.025));
+                prevX = e.clientX;
+                prevY = e.clientY;
+            } else {
+                hoverTiltY = Math.max(-0.42, Math.min(0.42, nx * 0.36));
+                hoverTiltX = Math.max(-0.32, Math.min(0.32, ny * 0.26));
+                windX += (nx * 0.14 - windX) * 0.12;
+            }
         });
-        wrap.addEventListener('pointerup', () => { isDragging = false; });
-        wrap.addEventListener('pointerleave', () => { isDragging = false; });
+        wrap.addEventListener('pointerup', () => {
+            if (isDragging && !hasMoved) {
+                extraSpin += Math.PI * 2;
+                pulseGlow = 1.0;
+            }
+            isDragging = false;
+        });
+        wrap.addEventListener('pointerleave', () => {
+            isDragging = false;
+            hoverTiltX = 0;
+            hoverTiltY = 0;
+        });
 
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         const startTime = performance.now();
 
-        function easeInOutCubic(x) {
-            return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+        function easeOutExpo(x) {
+            return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
         }
 
         function render(now) {
@@ -383,50 +426,63 @@
 
             const t = (now - startTime) * 0.001;
 
-            // Cinematic 6.5s cycle: graceful front-face linger/sway -> silky eased 360° showcase turn
-            let autoSpinY = 0;
-            let autoTiltX = 0.06;
-            let autoRollZ = 0;
+            // Sculptural gyroscopic showcase: figure-8 levitation + periodic silky 360° glint flourish
+            let targetY = 0;
+            let targetX = 0.06;
+            let targetZ = 0;
             if (!reducedMotion) {
-                const cycleDur = 6.5;
+                const cycleDur = 7.4;
                 const cycleIdx = Math.floor(t / cycleDur);
                 const localT = (t % cycleDur) / cycleDur;
-                let spinProg = 0;
-                if (localT < 0.42) {
-                    spinProg = 0;
-                    autoSpinY = Math.sin((localT / 0.42) * Math.PI) * 0.22;
+
+                let turnProg = 0;
+                if (localT < 0.62) {
+                    const p = localT / 0.62;
+                    targetY = Math.sin(p * Math.PI * 2) * 0.34;
                 } else {
-                    const u = (localT - 0.42) / 0.58;
-                    spinProg = easeInOutCubic(u);
+                    const u = (localT - 0.62) / 0.38;
+                    turnProg = easeOutExpo(u);
                 }
-                autoSpinY += (cycleIdx + spinProg) * Math.PI * 2;
-                autoTiltX = 0.08 + Math.sin(t * 0.95) * 0.11;
-                autoRollZ = Math.sin(t * 0.65) * 0.045;
+                targetY += (cycleIdx + turnProg) * Math.PI * 2;
+                targetX = 0.07 + Math.sin(t * 0.9) * 0.14;
+                targetZ = Math.sin(t * 0.55) * 0.065;
             }
 
             if (!isDragging) {
-                dragX *= 0.95;
+                extraSpin += velY;
+                velY *= 0.92;
+                velX *= 0.90;
+                windX *= 0.94;
             }
+            pulseGlow *= 0.94;
 
-            rotY += (autoSpinY + dragY - rotY) * 0.10;
-            rotX += (autoTiltX + dragX - rotX) * 0.09;
-            const floatY = reducedMotion ? 0 : Math.sin(t * 1.35) * 0.045;
+            rotY += ((targetY + extraSpin + hoverTiltY) - rotY) * 0.085;
+            rotX += ((targetX + hoverTiltX + velX) - rotX) * 0.09;
+            rotZ += (targetZ - rotZ) * 0.08;
+
+            const floatX = reducedMotion ? 0 : Math.sin(t * 0.85) * 0.032;
+            const floatY = reducedMotion ? 0 : Math.sin(t * 1.45) * 0.055;
+            const breatheZ = reducedMotion ? 0 : Math.cos(t * 1.1) * 0.06;
 
             const proj = mat4Perspective(38 * Math.PI / 180, canvas.width / canvas.height, 0.1, 50.0);
-
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-            // Draw 3D Logo + Snow Caps cleanly locked together
             gl.useProgram(prog);
             gl.uniformMatrix4fv(uProj, false, proj);
+            gl.uniform1f(uTime, t);
+            gl.uniform1f(uPulse, pulseGlow);
 
-            const viewM = mat4Translate(0, floatY, -4.15);
-            const rotM = mat4Multiply(mat4RotateY(rotY), mat4Multiply(mat4RotateX(rotX), mat4RotateZ(autoRollZ)));
-            const modelM = mat4Multiply(viewM, rotM);
-            gl.uniformMatrix4fv(uModel, false, modelM);
+            const baseView = mat4Translate(floatX, floatY, -4.12 + breatheZ);
+            const baseRot = mat4Multiply(mat4RotateY(rotY), mat4Multiply(mat4RotateX(rotX), mat4RotateZ(rotZ)));
 
             for (let i = 0; i < drawables.length; i++) {
                 const d = drawables[i];
+                const layerOffset = (d.isOuter || reducedMotion) ? 0 : Math.sin(t * 1.9) * 0.014;
+                const modelM = layerOffset !== 0
+                    ? mat4Multiply(baseView, mat4Multiply(baseRot, mat4Translate(0, 0, layerOffset)))
+                    : mat4Multiply(baseView, baseRot);
+
+                gl.uniformMatrix4fv(uModel, false, modelM);
                 gl.uniform1f(uMatType, d.matType);
 
                 gl.bindBuffer(gl.ARRAY_BUFFER, d.posBuf);
@@ -441,14 +497,13 @@
                 gl.drawElements(gl.TRIANGLES, d.count, d.idxType, 0);
             }
 
-            // Draw gently falling 3D snowflakes
             if (!reducedMotion) {
                 for (let i = 0; i < SNOW_COUNT; i++) {
                     const s = snowSeeds[i];
                     const span = 3.1;
                     let y = s.y0 - ((t * s.speed) % span);
                     if (y < -1.55) y += span;
-                    const x = s.x + Math.sin(t * s.swayFreq + s.phase) * s.swayAmp;
+                    const x = s.x + Math.sin(t * s.swayFreq + s.phase) * s.swayAmp + windX;
                     snowPosArr[i * 3 + 0] = x;
                     snowPosArr[i * 3 + 1] = y;
                     snowPosArr[i * 3 + 2] = s.z;

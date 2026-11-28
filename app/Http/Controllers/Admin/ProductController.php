@@ -128,9 +128,9 @@ class ProductController extends Controller
 
     public static function clearCatalogCache(): void
     {
-        Cache::forget('kulcha_home_catalog_v1');
-        Cache::forget('kulcha_products_catalog_v1');
-        Cache::forget('kulcha_all_products_lite_v1');
+        Cache::forget('kulcha_home_catalog_v2');
+        Cache::forget('kulcha_products_catalog_v2');
+        Cache::forget('kulcha_all_products_lite_v2');
     }
 
     private function normalizeProductImage(string $fullPath): void

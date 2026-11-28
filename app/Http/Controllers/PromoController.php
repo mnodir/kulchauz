@@ -41,9 +41,9 @@ class PromoController extends Controller
             }
         }
 
-        Cache::forget('kulcha_home_catalog_v1');
-        Cache::forget('kulcha_products_catalog_v1');
-        Cache::forget('kulcha_all_products_lite_v1');
+        Cache::forget('kulcha_home_catalog_v2');
+        Cache::forget('kulcha_products_catalog_v2');
+        Cache::forget('kulcha_all_products_lite_v2');
 
         return redirect()
             ->to(route('dashboard') . '#promos')
@@ -59,9 +59,9 @@ class PromoController extends Controller
             'promo_price' => null,
         ]);
 
-        Cache::forget('kulcha_home_catalog_v1');
-        Cache::forget('kulcha_products_catalog_v1');
-        Cache::forget('kulcha_all_products_lite_v1');
+        Cache::forget('kulcha_home_catalog_v2');
+        Cache::forget('kulcha_products_catalog_v2');
+        Cache::forget('kulcha_all_products_lite_v2');
 
         return redirect()
             ->to(route('dashboard') . '#promos')
