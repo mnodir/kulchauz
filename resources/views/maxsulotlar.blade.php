@@ -880,6 +880,10 @@ const I18N_CAT = {
     "Qidirish": "Поиск", "Bekor qilish": "Отмена", "Shu joyni tanlash": "Выбрать это место",
     "ta mahsulot": "товаров", "Bu kategoriyada hozircha mahsulot yo'q.": "В этой категории пока нет товаров.",
     "Savat hozircha bo'sh": "Корзина пока пуста", "Katalogdan mahsulot tanlang": "Выберите товар из каталога",
+    "savatga qo'shildi!": "добавлено в корзину!",
+    "savatdan o'chirildi.": "удалено из корзины.",
+    "Joylashuvga ruxsat berilmadi": "Доступ к геолокации запрещён",
+    "Joylashuvni aniqlab bo'lmadi": "Не удалось определить местоположение",
     "QANDOLAT UYI & KAFE · JIZZAX": "КОНДИТЕРСКАЯ И КАФЕ · ДЖИЗАК",
     "0 so'm": "0 сум",
     "Jizzax, Mustaqillik ko‘chasi": "Джизак, улица Мустакиллик",
@@ -1007,6 +1011,10 @@ const I18N_CAT = {
     "Qidirish": "Search", "Bekor qilish": "Cancel", "Shu joyni tanlash": "Select this location",
     "ta mahsulot": "items", "Bu kategoriyada hozircha mahsulot yo'q.": "No products in this category yet.",
     "Savat hozircha bo'sh": "Your cart is empty", "Katalogdan mahsulot tanlang": "Choose a product from catalog",
+    "savatga qo'shildi!": "added to cart!",
+    "savatdan o'chirildi.": "removed from cart.",
+    "Joylashuvga ruxsat berilmadi": "Location permission denied",
+    "Joylashuvni aniqlab bo'lmadi": "Could not determine location",
     "QANDOLAT UYI & KAFE · JIZZAX": "PATISSERIE & CAFE · JIZZAX",
     "0 so'm": "0 UZS",
     "Jizzax, Mustaqillik ko‘chasi": "Jizzax, Mustaqillik Street",
@@ -1346,7 +1354,7 @@ function addToCart(id, q = 1) {
   const p = find(id); if (!p) return;
   const ex = cart.find(i => i.id === id);
   if (ex) ex.quantity = Math.min(ex.quantity + q, 99); else cart.push({ id, quantity: Math.min(q, 99) });
-  save(); renderCart(); toast(`${p.name} savatga qo'shildi!`);
+  save(); renderCart(); toast(`${locField(p, "name")} — ${tr("savatga qo'shildi!")}`);
 }
 function changeQty(id, d) {
   const it = cart.find(i => i.id === id); if (!it) return;
@@ -1357,7 +1365,7 @@ function changeQty(id, d) {
 function removeItem(id) {
   const p = find(id);
   cart = cart.filter(i => i.id !== id); save(); renderCart();
-  if (p) toast(`${p.name} savatdan o'chirildi.`);
+  if (p) toast(`${locField(p, "name")} — ${tr("savatdan o'chirildi.")}`);
 }
 
 function renderCart() {
