@@ -1588,7 +1588,7 @@
 
           /* ===== 14. TOAST (ixcham bitta bildirishnoma) ===== */
           .toast-container{position:fixed;z-index:3600;top:106px;left:50%;right:auto;transform:translateX(-50%);display:flex;justify-content:center;width:auto;max-width:min(320px,calc(100vw - 28px));pointer-events:none}
-          .toast{background:rgba(38,24,16,.93);color:#FFF9F0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 15px;box-shadow:0 10px 26px -10px rgba(0,0,0,.48);font-size:12.5px;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;animation:toastIn .2s ease forwards}
+          .toast{max-width:calc(100vw - 32px);white-space:normal;text-align:center;background:rgba(38,24,16,.93);color:#FFF9F0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 15px;box-shadow:0 10px 26px -10px rgba(0,0,0,.48);font-size:12.5px;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;animation:toastIn .2s ease forwards}
           .toast.removing{animation:toastOut .18s ease forwards}
           @keyframes toastIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
           @keyframes toastOut{to{opacity:0;transform:translateY(-6px) scale(.96)}}
@@ -5779,7 +5779,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             return s + (p ? Number(priceOf(p)) * i.quantity : 0);
         }, 0);
         if (PROMO.minOrder > 0 && sub < PROMO.minOrder) {
-            toast("Minimal buyurtma summasi " + formatPrice(PROMO.minOrder) + ". Yana " + formatPrice(PROMO.minOrder - sub) + " qo'shing.");
+            toast(((I18N[currentLang] && I18N[currentLang]["Minimal buyurtma:"]) || "Minimal buyurtma:") + " " + formatPrice(PROMO.minOrder));
             return;
         }
         openOrderModal();
@@ -6179,7 +6179,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         const itemsSubtotal = items.reduce((s, it) => s + (it.price * it.quantity), 0);
         if (PROMO.minOrder > 0 && itemsSubtotal < PROMO.minOrder) {
             const diff = PROMO.minOrder - itemsSubtotal;
-            toast("Minimal buyurtma summasi " + formatPrice(PROMO.minOrder) + ". Yana " + formatPrice(diff) + " qo'shing.");
+            toast(((I18N[currentLang] && I18N[currentLang]["Minimal buyurtma:"]) || "Minimal buyurtma:") + " " + formatPrice(PROMO.minOrder));
             return;
         }
 

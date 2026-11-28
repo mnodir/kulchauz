@@ -155,7 +155,7 @@ header{position:sticky;top:0;z-index:1000}
 
 /* TOAST (ixcham bitta bildirishnoma) */
 .toasts{position:fixed;z-index:100000;top:calc(var(--h) + 12px);left:50%;right:auto;transform:translateX(-50%);display:flex;justify-content:center;width:auto;max-width:min(320px,calc(100vw - 28px));pointer-events:none}
-.toast{background:rgba(38,24,16,.93);color:#FFF9F0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 15px;box-shadow:0 10px 26px -10px rgba(0,0,0,.48);font-size:12.5px;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;animation:t-in .2s ease forwards}
+.toast{max-width:calc(100vw - 32px);white-space:normal;text-align:center;background:rgba(38,24,16,.93);color:#FFF9F0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 15px;box-shadow:0 10px 26px -10px rgba(0,0,0,.48);font-size:12.5px;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;animation:t-in .2s ease forwards}
 .toast.out{animation:t-out .18s ease forwards}
 @keyframes t-in{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes t-out{to{opacity:0;transform:translateY(-6px) scale(.96)}}
@@ -1499,7 +1499,7 @@ try { renderCats(); renderProducts(); renderCart(); } catch (e) { console.error(
             return s + (p ? Number(priceOf(p)) * i.quantity : 0);
         }, 0);
         if (PROMO.minOrder > 0 && sub < PROMO.minOrder) {
-            toast("Minimal buyurtma summasi " + fmt(PROMO.minOrder) + ". Yana " + fmt(PROMO.minOrder - sub) + " qo'shing.");
+            toast(tr("Minimal buyurtma:") + " " + fmt(PROMO.minOrder));
             return;
         }
         openOrderModal();
@@ -2064,7 +2064,7 @@ try { renderCats(); renderProducts(); renderCart(); } catch (e) { console.error(
         const itemsSubtotal = items.reduce((s, it) => s + (it.price * it.quantity), 0);
         if (PROMO.minOrder > 0 && itemsSubtotal < PROMO.minOrder) {
             const diff = PROMO.minOrder - itemsSubtotal;
-            toast("Minimal buyurtma summasi " + fmt(PROMO.minOrder) + ". Yana " + fmt(diff) + " qo'shing.");
+            toast(tr("Minimal buyurtma:") + " " + fmt(PROMO.minOrder));
             return;
         }
 
