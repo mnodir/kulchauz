@@ -3487,7 +3487,7 @@ body.solid-header .navbar {
                     @if(auth()->user()->is_admin)
                         <a class="icon-button" href="{{ route('dashboard') }}"
                            title="Admin panel" aria-label="Admin panel">
-                            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1-1.7 2.9-.2-.1a1.7 1.7 0 0 0-1.8.1l-.2.1h-3.4l-.1-.2a1.7 1.7 0 0 0-1.5-1l-.2-.1-2.9 1.7-.1-.2a1.7 1.7 0 0 0-.1-1.8l-.1-.2v-3.4l.2-.1a1.7 1.7 0 0 0 1-1.5l.1-.2-1.7-2.9.2-.1a1.7 1.7 0 0 0 1.8-.1l.2-.1h3.4l.1.2a1.7 1.7 0 0 0 1.5 1l.2.1 2.9-1.7.1.2a1.7 1.7 0 0 0 .1 1.8l.1.2z"/></svg>
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
                         </a>
                     @else
                         <button class="icon-button profile-header-avatar" id="profileOpen"
@@ -3876,7 +3876,7 @@ body.solid-header .navbar {
                             <div>
                                 <span class="findus-ed-label">BIZ BILAN BOG‘LANING</span>
                                 <span class="findus-ed-val"><a href="tel:{{ $p1Href }}">{{ $p1 }}</a></span>
-                                <span class="findus-ed-note">@kulcha_uzb</span>
+                                <span class="findus-ed-note"><a href="tel:{{ $p2Href }}" style="color:inherit;text-decoration:none;font-weight:700">{{ $p2 }}</a></span>
                             </div>
                         </div>
                     </div>
@@ -4009,6 +4009,7 @@ body.solid-header .navbar {
                 <p class="fmin-tagline">Kichik quvonchlar. Har kuni.</p>
                 <div class="fmin-social">
                     <a href="tel:{{ $p1Href }}">{{ $p1 }}</a>
+                    <a href="tel:{{ $p2Href }}">{{ $p2 }}</a>
                     <a href="https://www.instagram.com/kulcha_uzb/" target="_blank" rel="noopener noreferrer">@kulcha_uzb</a>
                     <a href="{{ route('orders.telegram') }}" target="_blank" rel="noopener noreferrer">@kulchauz_bot</a>
                 </div>
@@ -4544,6 +4545,7 @@ body.solid-header .navbar {
             "Minimal buyurtma:": "Минимальный заказ:",
             "dan yuqori buyurtmalarga bepul": "и выше — доставка бесплатно",
             "Bog‘lanish": "Связаться",
+            "Menejer:": "Менеджер:",
             "Ism familiya": "Имя и фамилия",
             "Xaritadan joyni tanlang, keyin uy/xonadonni qo'shing": "Выберите точку на карте, затем укажите дом/квартиру",
             "Qo'shimcha izoh": "Дополнительный комментарий",
@@ -4756,6 +4758,7 @@ body.solid-header .navbar {
             "Minimal buyurtma:": "Minimum order:",
             "dan yuqori buyurtmalarga bepul": "and above — free delivery",
             "Bog‘lanish": "Contact us",
+            "Menejer:": "Manager:",
             "Ism familiya": "Full name",
             "Xaritadan joyni tanlang, keyin uy/xonadonni qo'shing": "Pick a spot on the map, then add house/apartment",
             "Qo'shimcha izoh": "Additional note",
@@ -6537,7 +6540,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         if (!wrap || !toggle || !menu)
             return;
         const items = $$(".lang-item", menu);
-        const KEY = "kulcha-lang";
+        const KEY = "kulcha-session-lang"; try { localStorage.removeItem("kulcha-lang"); } catch (e) {}
 
         const setLang = (code, save) => {
             currentLang = I18N[code] ? code : "uz";

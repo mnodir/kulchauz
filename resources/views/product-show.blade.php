@@ -243,7 +243,7 @@ const I18N = {
   }
 };
 let lang = "uz";
-try { const sl = localStorage.getItem("kulcha-lang"); if (sl === "ru" || sl === "en") lang = sl; } catch (e) {}
+try { localStorage.removeItem("kulcha-lang"); const sl = sessionStorage.getItem("kulcha-session-lang"); if (sl === "ru" || sl === "en") lang = sl; } catch (e) {}
 const t = s => (I18N[lang] && I18N[lang][s]) || s;
 const locOf = (obj, f) => (lang === "ru" ? obj[f + "_ru"] : lang === "en" ? obj[f + "_en"] : obj[f]) || obj[f] || "";
 const loc = f => locOf(PRODUCT, f);
@@ -277,7 +277,7 @@ setInterval(renderPrice, 10000);
 
 function applyLang(l, save) {
   lang = (l === "ru" || l === "en") ? l : "uz";
-  if (save) try { localStorage.setItem("kulcha-lang", lang); } catch (e) {}
+  if (save) try { sessionStorage.setItem("kulcha-session-lang", lang); } catch (e) {}
   document.documentElement.lang = lang;
   document.querySelectorAll("[data-t]").forEach(el => { el.textContent = t(el.dataset.t); });
   document.getElementById("pdTitle").textContent = loc("name");

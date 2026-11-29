@@ -1092,7 +1092,86 @@
             .earn-date{font-size:9.5px}
             .day-pill{padding:6px 11px;font-size:11.5px}
         }
-    </style>
+    
+        /* ===== SENIOR LUXURY DELIVERY APP UPGRADE — KULCHA COURIER ===== */
+        :root{
+            --bg:#FAF6EE;
+            --ink:#211610;
+            --text:#3B2C22;
+            --muted:#7F6C5D;
+            --line:rgba(107,74,50,.13);
+            --gold:#C8923B;
+            --gold-light:#F7EBD3;
+            --brown:#4D2117;
+            --shadow:0 14px 34px -14px rgba(45,24,12,.12), 0 2px 6px -2px rgba(45,24,12,.05);
+        }
+        body{
+            background:
+                radial-gradient(820px 460px at 10% -6%, rgba(212,163,83,.15), transparent 58%),
+                radial-gradient(640px 420px at 95% 2%, rgba(79,107,69,.08), transparent 55%),
+                var(--bg)!important;
+        }
+        .topbar{
+            position:sticky;
+            top:0;
+            z-index:20;
+            margin:0 -20px 22px;
+            padding:16px 20px!important;
+            background:rgba(250,246,238,.84);
+            backdrop-filter:blur(16px);
+            -webkit-backdrop-filter:blur(16px);
+            border-bottom:1px solid rgba(107,74,50,.11)!important;
+            border-radius:0 0 22px 22px;
+        }
+        .brand-mark{
+            border-radius:14px!important;
+            border:0!important;
+            background:linear-gradient(135deg,#4D2117,#7A2F1D)!important;
+            color:#FFD482!important;
+            box-shadow:0 10px 22px -8px rgba(77,33,23,.48);
+        }
+        @keyframes courFadeUp{
+            from{opacity:0;transform:translate3d(0,18px,0) scale(.985)}
+            to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+        }
+        .stat,.metric,.kpi,.summary-card,.card,.order-card,.panel,.box{
+            border-radius:20px!important;
+            border:1px solid rgba(107,74,50,.12)!important;
+            box-shadow:var(--shadow)!important;
+            animation:courFadeUp .6s cubic-bezier(.16,1,.3,1) both;
+            transition:transform .32s cubic-bezier(.22,1,.36,1),box-shadow .32s cubic-bezier(.22,1,.36,1),border-color .25s ease!important;
+        }
+        .stat:hover,.metric:hover,.order-card:hover,.card:hover{
+            transform:translateY(-3px);
+            border-color:rgba(200,146,59,.36)!important;
+            box-shadow:0 22px 42px -18px rgba(45,24,12,.18)!important;
+        }
+        button,.btn,.tab,.pill,.status,.badge{
+            border-radius:13px!important;
+            transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease,filter .2s ease!important;
+        }
+        button:active,.btn:active{transform:scale(.97)!important}
+        .badge,.status,.pill{border-radius:999px!important}
+        .btn-primary,.primary-btn,.action-primary{
+            background:linear-gradient(135deg,#4D2117,#7A2F1D)!important;
+            color:#FFF8EE!important;
+            border:0!important;
+            box-shadow:0 10px 22px -8px rgba(77,33,23,.48)!important;
+        }
+        .btn-primary:hover,.primary-btn:hover,.action-primary:hover{
+            transform:translateY(-2px);
+            filter:brightness(1.07);
+        }
+        input,select,textarea{
+            border-radius:13px!important;
+            transition:border-color .2s ease,box-shadow .22s ease!important;
+        }
+        input:focus,select:focus,textarea:focus{
+            border-color:var(--gold)!important;
+            box-shadow:0 0 0 3px rgba(200,146,59,.16)!important;
+        }
+
+</style>
 </head>
 
 <body>
@@ -1108,7 +1187,7 @@
         </div>
 
         <div class="top-right">
-            <button type="button" class="logout" id="courierSoundToggleBtn" title="Yangi yoki tayyor zakazlarda ovozli signal" style="background:#EAF1E5;color:#2E5125;border-color:#C6DFBA">
+            <button type="button" class="logout" id="courierSoundToggleBtn" title="Yangi yoki tayyor buyurtmalarda ovozli signal" style="background:#EAF1E5;color:#2E5125;border-color:#C6DFBA">
                 🔔 Ovoz
             </button>
             <button type="button" class="logout js-open-qr" data-order="" data-total="" style="background:#0F2B6B;color:#fff;border-color:#0F2B6B">
@@ -1561,7 +1640,7 @@
                                     <div class="finished">
                                         ✓ Yetkazildi ·
                                         @if($order->payment_method === 'click')
-                                            📱 Click orqali to‘landi
+                                            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-1M14 20h3M20 20h1"/></svg>QR-kod orqali to‘landi
                                         @elseif($order->payment_method === 'payme')
                                             💳 Payme orqali to‘landi
                                         @elseif($order->payment_method === 'card')
@@ -1707,7 +1786,7 @@
                 💵 Naqd pul oldim
             </button>
             <button type="submit" name="payment_method" value="click" class="action-btn btn-qr" style="width:100%;border-radius:10px;font-size:13px;background:#0284C7">
-                📱 Click / QR-kod orqali to‘ladi
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-1M14 20h3M20 20h1"/></svg>QR-kod orqali to‘landi
             </button>
             <button type="submit" name="payment_method" value="card" class="action-btn btn-start" style="width:100%;border-radius:10px;font-size:13px;background:#3730A3">
                 💳 Payme / Karta orqali to‘ladi
@@ -1736,7 +1815,7 @@
                 '<div style="display:flex;justify-content:space-between;gap:8px"><span>' + esc(it.name) + ' × ' + it.qty + '</span><strong>' + fmt(it.total) + '</strong></div>'
             ).join('');
             body.innerHTML =
-                '<div><strong>Zakaz:</strong> #' + esc(d.number) + (d.id ? ' (ID: ' + esc(d.id) + ')' : '') + '</div>' +
+                '<div><strong>Buyurtma:</strong> #' + esc(d.number) + (d.id ? ' (ID: ' + esc(d.id) + ')' : '') + '</div>' +
                 '<div><strong>Sana:</strong> ' + esc(d.date) + '</div>' +
                 '<div><strong>Mijoz:</strong> ' + esc(d.customer) + '</div>' +
                 '<div><strong>Tel:</strong> ' + esc(d.phone) + '</div>' +
@@ -2030,7 +2109,7 @@
         check();
         setInterval(check, 5000);
 
-        // Tayyor yoki kutilayotgan zakaz bor paytda har 15 soniyada eslatma signali
+        // Tayyor yoki kutilayotgan buyurtma bor paytda har 15 soniyada eslatma signali
         setInterval(() => {
             if (readyCount > 0 || pendingCount > 0) {
                 playChime();

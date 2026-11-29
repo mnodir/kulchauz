@@ -575,6 +575,414 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
 }
 
 .cart-count[hidden], .mob-cart-count[hidden] { display: none !important; }
+
+/* ===== HEADER SYNC: welcome.blade.php bilan 100% bir xil o'lcham ===== */
+.navbar{height:78px!important;padding:0 clamp(14px,2.2vw,30px)!important}
+.nav-left{gap:8px!important;min-width:0}
+.nav-left .brand,.nav-left .brand img{width:44px!important;height:44px!important;flex-basis:44px!important}
+.navbar .nav-left .brand-title{font-size:clamp(34px,3vw,42px)!important;letter-spacing:-1px!important;line-height:1!important}
+.navbar .nav-links{gap:clamp(12px,1.55vw,22px)!important}
+.navbar .nav-links a{font-size:16px!important}
+@media (max-width:1024px){
+  .navbar .nav-links{gap:10px!important}
+  .navbar .nav-links a{font-size:13px!important}
+}
+@media (max-width:768px){
+  .navbar{height:64px!important;padding:0 14px!important}
+  .nav-left .brand,.nav-left .brand img{width:42px!important;height:42px!important;flex-basis:42px!important}
+  .navbar .nav-left .brand-title{font-size:30px!important;letter-spacing:-.5px!important}
+}
+@media (max-width:520px){
+  .navbar .nav-left .brand-title{font-size:27px!important}
+}
+@media (max-width:768px){
+  .navbar .nav-actions{gap:6px!important}
+  .navbar .icon-button{width:35px!important;height:35px!important;min-width:35px!important}
+  .navbar .icon-button svg{width:17px!important;height:17px!important}
+}
+@media (max-width:420px){
+  .nav-left{gap:6px!important}
+  .navbar .nav-left .brand-title{font-size:24px!important;letter-spacing:-.6px!important}
+  .navbar .icon-button{width:32px!important;height:32px!important;min-width:32px!important}
+  .navbar .icon-button svg{width:16px!important;height:16px!important}
+}
+
+/* ===== SENIOR SAMI-INSPIRED VISUAL MENU (KULCHA BY DEYA) ===== */
+.sami-menu-page{
+  max-width:1280px!important;
+  margin:0 auto!important;
+  padding:clamp(92px,11vw,116px) clamp(14px,3vw,32px) 110px!important;
+}
+.sami-hero{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+  margin-bottom:clamp(22px,3vw,34px);
+  animation:samiFadeDown .75s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes samiFadeDown{
+  from{opacity:0;transform:translate3d(0,-14px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+.sami-hero-left{display:flex;flex-direction:column;gap:4px}
+.sami-eyebrow{
+  font-size:11.5px;
+  font-weight:700;
+  letter-spacing:.22em;
+  text-transform:uppercase;
+  color:var(--muted,#8a6b52);
+}
+.sami-greeting{
+  margin:0;
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:clamp(30px,4.4vw,48px);
+  font-weight:600;
+  line-height:1.08;
+  letter-spacing:-.02em;
+  color:var(--ink,#3a1e10);
+}
+[data-theme="dark"] .sami-greeting{color:#fff5e6}
+.sami-hero-right{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.sami-back-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  height:40px;
+  padding:0 16px;
+  border-radius:999px;
+  border:1px solid rgba(92,48,26,.18);
+  background:rgba(255,250,242,.92);
+  color:#3a1e10;
+  font-size:13.5px;
+  font-weight:700;
+  cursor:pointer;
+  box-shadow:0 6px 18px rgba(58,30,16,.07);
+  transition:transform .32s cubic-bezier(.22,1,.36,1),background .25s ease,color .25s ease,border-color .25s ease;
+}
+.sami-back-btn[hidden]{display:none!important}
+.sami-back-btn:hover{
+  transform:translateX(-3px);
+  background:#3a1e10;
+  border-color:#3a1e10;
+  color:#fff6e8;
+}
+[data-theme="dark"] .sami-back-btn{
+  background:rgba(48,24,14,.9);
+  border-color:rgba(255,220,170,.2);
+  color:#fff0d8;
+}
+.sami-lang-pills{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px;
+  border-radius:999px;
+  background:rgba(72,37,18,.07);
+  border:1px solid rgba(72,37,18,.11);
+}
+[data-theme="dark"] .sami-lang-pills{
+  background:rgba(255,235,205,.08);
+  border-color:rgba(255,235,205,.14);
+}
+.sami-lp{
+  min-width:44px;
+  height:34px;
+  padding:0 12px;
+  border-radius:999px;
+  border:0;
+  background:transparent;
+  color:#5b351e;
+  font-size:12.5px;
+  font-weight:800;
+  letter-spacing:.04em;
+  cursor:pointer;
+  transition:background .35s cubic-bezier(.22,1,.36,1),color .25s ease,transform .25s ease,box-shadow .35s ease;
+}
+[data-theme="dark"] .sami-lp{color:rgba(255,235,205,.75)}
+.sami-lp:hover{transform:translateY(-1px)}
+.sami-lp.active{
+  background:linear-gradient(135deg,#4d2117,#7d2e1b);
+  color:#fff7ea;
+  box-shadow:0 6px 16px rgba(77,33,23,.28);
+}
+[data-theme="dark"] .sami-lp.active{
+  background:linear-gradient(135deg,#e2a44c,#f5c976);
+  color:#2b1408;
+}
+
+/* Visual Square Category Grid (SAMI style) */
+.sami-cat-stage[hidden],.sami-prod-stage[hidden]{display:none!important}
+.sami-cat-grid{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:clamp(12px,1.8vw,20px);
+}
+@media (max-width:1080px){
+  .sami-cat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:680px){
+  .sami-cat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+}
+.sami-cat-card{
+  position:relative;
+  display:block;
+  width:100%;
+  aspect-ratio:1/1;
+  padding:0;
+  border:0;
+  border-radius:22px;
+  overflow:hidden;
+  background:#2a150b;
+  cursor:pointer;
+  isolation:isolate;
+  box-shadow:0 14px 32px -14px rgba(42,18,8,.28);
+  opacity:0;
+  transform:translate3d(0,30px,0) scale(.94);
+  animation:samiCardIn .82s cubic-bezier(.16,1,.3,1) forwards;
+  transition:transform .52s cubic-bezier(.22,1,.36,1),box-shadow .52s cubic-bezier(.22,1,.36,1);
+}
+@keyframes samiCardIn{
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+.sami-cat-card:hover{
+  transform:translate3d(0,-5px,0) scale(1.012);
+  box-shadow:0 24px 48px -16px rgba(42,18,8,.42);
+}
+.sami-cat-card:active{
+  transform:scale(.97);
+}
+.sami-cat-card img{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  transform:scale(1.02);
+  transition:transform .88s cubic-bezier(.22,1,.36,1);
+}
+.sami-cat-card:hover img{
+  transform:scale(1.09);
+}
+.sami-cat-card::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:
+    radial-gradient(280px circle at var(--gx,50%) var(--gy,50%), rgba(255,222,168,.24), transparent 62%),
+    radial-gradient(circle at 50% 50%, rgba(22,10,4,.36) 0%, rgba(16,7,3,.56) 100%);
+  transition:opacity .45s ease;
+}
+.sami-cat-card:hover::before{
+  background:
+    radial-gradient(300px circle at var(--gx,50%) var(--gy,50%), rgba(255,226,174,.34), transparent 60%),
+    radial-gradient(circle at 50% 50%, rgba(22,10,4,.26) 0%, rgba(16,7,3,.48) 100%);
+}
+.sami-cat-card::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  border-radius:inherit;
+  border:1px solid rgba(255,240,215,.18);
+  pointer-events:none;
+  transition:border-color .4s ease;
+}
+.sami-cat-card:hover::after{
+  border-color:rgba(255,214,132,.52);
+}
+.sami-cat-label{
+  position:absolute;
+  inset:0;
+  z-index:3;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  text-align:center;
+}
+.sami-cat-name{
+  color:#fff;
+  font-size:clamp(15px,2.1vw,21px);
+  font-weight:800;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  line-height:1.18;
+  text-shadow:0 3px 18px rgba(0,0,0,.62);
+  transition:letter-spacing .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1);
+}
+.sami-cat-card:hover .sami-cat-name{
+  letter-spacing:.105em;
+  transform:translateY(-2px);
+}
+.sami-cat-badge{
+  position:absolute;
+  bottom:14px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:3;
+  padding:4px 11px;
+  border-radius:999px;
+  font-size:11.5px;
+  font-weight:700;
+  color:rgba(255,248,236,.92);
+  background:rgba(24,11,5,.48);
+  border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  transition:background .35s ease,transform .4s cubic-bezier(.22,1,.36,1);
+}
+.sami-cat-card:hover .sami-cat-badge{
+  background:rgba(255,210,122,.92);
+  color:#2b1408;
+  border-color:transparent;
+  transform:translateX(-50%) translateY(-2px);
+}
+
+.sami-hero-left[hidden]{display:none!important}
+.sami-prod-head{
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  margin-bottom:clamp(18px,2.5vw,28px);
+}
+.sami-prod-head h2{
+  margin:0;
+  font-family:"Playfair Display",Georgia,serif;
+  font-size:clamp(26px,3.6vw,40px);
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:.03em;
+  color:var(--ink,#3a1e10);
+}
+[data-theme="dark"] .sami-prod-head h2{color:#fff5e6}
+.sami-prod-head span{
+  font-size:12px;
+  font-weight:700;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--muted,#8a6b52);
+}
+.sami-prod-grid{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:clamp(12px,1.8vw,20px)!important;
+}
+@media (max-width:1080px){
+  .sami-prod-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (max-width:680px){
+  .sami-prod-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}
+}
+/* Silky Stage-2 Product Entrance + Mobile Fast-Load Shimmer */
+.sami-prod-head{
+  animation:samiFadeDown .55s cubic-bezier(.16,1,.3,1) both;
+}
+.sami-prod-grid .card{
+  opacity:0;
+  transform:translate3d(0,26px,0) scale(.96);
+  animation:samiProdIn .68s cubic-bezier(.16,1,.3,1) forwards;
+  transition:transform .42s cubic-bezier(.22,1,.36,1),box-shadow .42s cubic-bezier(.22,1,.36,1)!important;
+}
+@keyframes samiProdIn{
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+.sami-prod-grid .card:hover{
+  transform:translate3d(0,-5px,0)!important;
+  box-shadow:0 22px 44px -16px rgba(58,30,16,.24)!important;
+}
+.sami-cat-card,.sami-prod-grid .card-img{
+  background:linear-gradient(110deg,rgba(92,52,28,.08) 25%,rgba(255,232,198,.26) 45%,rgba(92,52,28,.08) 65%);
+  background-size:220% 100%;
+  animation-name:samiCardIn,samiShimmer;
+}
+.sami-prod-grid .card-img{
+  animation:samiShimmer 1.35s ease-in-out infinite;
+}
+.sami-prod-grid .card-img.img-ready{animation:none;background:#fff}
+@keyframes samiShimmer{
+  0%{background-position:100% 0}
+  100%{background-position:-100% 0}
+}
+.sami-cat-card img,.sami-prod-grid .card-img img{
+  opacity:0;
+  transition:opacity .38s ease,transform .82s cubic-bezier(.22,1,.36,1)!important;
+}
+.sami-cat-card img.is-loaded,.sami-prod-grid .card-img img.is-loaded{
+  opacity:1;
+}
+/* Stage 2: Horizontal Category Pill Strip + Products */
+.sami-prod-stage{
+  animation:samiStageIn .55s cubic-bezier(.16,1,.3,1) both;
+}
+@keyframes samiStageIn{
+  from{opacity:0;transform:translate3d(0,18px,0)}
+  to{opacity:1;transform:translate3d(0,0,0)}
+}
+.sami-pills-wrap{
+  margin-bottom:22px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  padding:4px 2px 8px;
+}
+.sami-pills-wrap::-webkit-scrollbar{display:none}
+.sami-cat-pills{
+  display:flex!important;
+  flex-direction:row!important;
+  flex-wrap:nowrap!important;
+  gap:10px!important;
+  list-style:none!important;
+  margin:0!important;
+  padding:0!important;
+}
+.sami-cat-pills li{flex:none!important}
+.sami-cat-pills .cat-btn{
+  width:auto!important;
+  white-space:nowrap!important;
+  padding:8px 14px 8px 8px!important;
+  border-radius:999px!important;
+  gap:9px!important;
+  border:1px solid rgba(92,48,26,.14)!important;
+  background:rgba(255,250,242,.9)!important;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),background .3s ease,color .25s ease,box-shadow .3s ease!important;
+}
+.sami-cat-pills .cat-btn .ic{
+  width:30px!important;
+  height:30px!important;
+  border-radius:999px!important;
+}
+.sami-cat-pills .cat-btn.active{
+  background:linear-gradient(135deg,#4d2117,#7d2e1b)!important;
+  color:#fff8ee!important;
+  border-color:transparent!important;
+  box-shadow:0 8px 20px -6px rgba(77,33,23,.4)!important;
+}
+.sami-cat-pills .cat-btn.active .n{
+  background:rgba(255,255,255,.18)!important;
+  color:#fff!important;
+}
+@media (max-width:680px){
+  .sami-menu-page{padding-top:84px!important}
+  .sami-hero{align-items:center;flex-wrap:nowrap;gap:10px}
+  .sami-hero-left{min-width:0;flex:1}
+  .sami-hero-right{flex:none}
+  .sami-eyebrow{font-size:10px;letter-spacing:.18em}
+  .sami-greeting{font-size:clamp(21px,5.8vw,28px);white-space:nowrap}
+  .sami-lang-pills{gap:3px;padding:3px}
+  .sami-lp{min-width:34px;height:30px;padding:0 9px;font-size:11.5px}
+  .sami-cat-card{border-radius:18px}
+  .sami-cat-badge{bottom:10px;font-size:10.5px;padding:3px 9px}
+}
+
 </style>
 </head>
 <body>
@@ -601,7 +1009,7 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
       @endguest
       @auth
         @if(auth()->user()->is_admin)
-          <a class="icon-button" href="{{ route('dashboard') }}" title="Admin panel" aria-label="Admin panel"><span aria-hidden="true">⚙</span></a>
+          <a class="icon-button" href="{{ route('dashboard') }}" title="Admin panel" aria-label="Admin panel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg></a>
         @else
           <button class="icon-button profile-header-avatar" id="profileOpen" type="button" title="Mening akkauntim" aria-label="Mening akkauntim">
             @if(auth()->user()->profile_photo)
@@ -612,19 +1020,7 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
           </button>
         @endif
       @endauth
-      <div class="lang-wrap">
-        <button class="icon-button lang-toggle" id="langToggle" type="button" aria-label="Tilni tanlash" aria-haspopup="true" aria-expanded="false" title="Til">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"/>
-            <path d="M3.2 12h17.6M12 3c2.4 2.5 3.7 5.6 3.7 9s-1.3 6.5-3.7 9c-2.4-2.5-3.7-5.6-3.7-9S9.6 5.5 12 3Z"/>
-          </svg>
-        </button>
-        <div class="lang-menu" id="langMenu" role="menu" aria-label="Til tanlash">
-          <button type="button" class="lang-item" data-lang="ru" role="menuitem" lang="ru">Русский</button>
-          <button type="button" class="lang-item active" data-lang="uz" role="menuitem" lang="uz" aria-current="true">O'zbekcha</button>
-          <button type="button" class="lang-item" data-lang="en" role="menuitem" lang="en">English</button>
-        </div>
-      </div>
+
 
       <button type="button" class="icon-button" id="cartBtn" aria-label="Savatni ochish" aria-expanded="false">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.4 12.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg>
@@ -697,17 +1093,40 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
 })();
 </script>
 
-<main class="page">
-  <div class="layout">
-    <aside class="sidebar" aria-label="Mahsulot kategoriyalari">
-      <h2>Menyu</h2>
-      <ul class="cat-list" id="catList"></ul>
-    </aside>
-    <section aria-live="polite">
-      <div class="cat-title"><h2 id="catName"></h2><span id="catCount"></span></div>
-      <div class="grid" id="grid"></div>
-    </section>
-  </div>
+<main class="page sami-menu-page">
+  <section class="sami-hero" id="menuHeroBar">
+    <div class="sami-hero-left" id="samiHeroHome">
+      <span class="sami-eyebrow">KULCHA BY DEYA</span>
+      <h1 class="sami-greeting" id="samiGreeting">Xayrli kun</h1>
+    </div>
+    <div class="sami-hero-left" id="samiHeroBack" hidden>
+      <button type="button" class="sami-back-btn" id="backToCatsBtn">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span id="backToCatsLabel">Bosh ekran</span>
+      </button>
+    </div>
+    <div class="sami-hero-right">
+      <div class="sami-lang-pills" id="samiLangPills" role="group" aria-label="Til tanlash">
+        <button type="button" class="sami-lp" data-lang-pill="uz">UZ</button>
+        <button type="button" class="sami-lp" data-lang-pill="ru">RU</button>
+        <button type="button" class="sami-lp" data-lang-pill="en">EN</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 1: SAMI-USLUBIDAGI VIZUAL KVADRAT KATEGORIYALAR -->
+  <section class="sami-cat-stage" id="catShowcase" aria-label="Menyu kategoriyalari">
+    <div class="sami-cat-grid" id="samiCatGrid"></div>
+  </section>
+
+  <!-- STAGE 2: TANLANGAN KATEGORIYA MAHSULOTLARI (ALOHIDA EKRAN, PILL CHIZIG'ISIZ) -->
+  <section class="sami-prod-stage" id="catProductsWrap" aria-live="polite" hidden>
+    <div class="sami-prod-head">
+      <h2 id="catName"></h2>
+      <span id="catCount"></span>
+    </div>
+    <div class="grid sami-prod-grid" id="grid"></div>
+  </section>
 </main>
 
 <div class="overlay" id="overlay"></div>
@@ -866,7 +1285,7 @@ const CONFIG = { telegramBot: "kulchauz_bot", theme: "kulcha-theme", cart: "kulc
 // Ma'lumotlar Laravel bazasidan keladi. ID larni stringga aylantiramiz,
 // chunki kategoriya filtri JavaScript ichida string ID bilan ishlaydi.
 let currentLang = "uz";
-try { const sl = localStorage.getItem("kulcha-lang"); if (sl === "ru" || sl === "en") currentLang = sl; } catch(e) {}
+try { localStorage.removeItem("kulcha-lang"); const sl = sessionStorage.getItem("kulcha-session-lang"); if (sl === "ru" || sl === "en") currentLang = sl; } catch(e) {}
 const I18N_CAT = {
   ru: {
     "Bosh sahifa": "Главная", "Mahsulotlar": "Продукция", "Galereya": "Галерея",
@@ -880,6 +1299,12 @@ const I18N_CAT = {
     "Qidirish": "Поиск", "Bekor qilish": "Отмена", "Shu joyni tanlash": "Выбрать это место",
     "ta mahsulot": "товаров", "Bu kategoriyada hozircha mahsulot yo'q.": "В этой категории пока нет товаров.",
     "Savat hozircha bo'sh": "Корзина пока пуста", "Katalogdan mahsulot tanlang": "Выберите товар из каталога",
+    "Xayrli tong": "Доброе утро",
+    "Xayrli kun": "Добрый день",
+    "Xayrli kech": "Добрый вечер",
+    "Kategoriyalar": "Категории",
+    "Bosh ekran": "Главный экран",
+    "ta": "шт",
     "savatga qo'shildi!": "добавлено в корзину!",
     "savatdan o'chirildi.": "удалено из корзины.",
     "Joylashuvga ruxsat berilmadi": "Доступ к геолокации запрещён",
@@ -1011,6 +1436,12 @@ const I18N_CAT = {
     "Qidirish": "Search", "Bekor qilish": "Cancel", "Shu joyni tanlash": "Select this location",
     "ta mahsulot": "items", "Bu kategoriyada hozircha mahsulot yo'q.": "No products in this category yet.",
     "Savat hozircha bo'sh": "Your cart is empty", "Katalogdan mahsulot tanlang": "Choose a product from catalog",
+    "Xayrli tong": "Good morning",
+    "Xayrli kun": "Good afternoon",
+    "Xayrli kech": "Good evening",
+    "Kategoriyalar": "Categories",
+    "Bosh ekran": "Home",
+    "ta": "items",
     "savatga qo'shildi!": "added to cart!",
     "savatdan o'chirildi.": "removed from cart.",
     "Joylashuvga ruxsat berilmadi": "Location permission denied",
@@ -1216,13 +1647,135 @@ const navbar = document.querySelector(".navbar");
 const onScroll = () => navbar.classList.toggle("is-scrolled", window.scrollY > 12);
 addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
-/* CATEGORIES */
+/* CATEGORIES & SAMI VISUAL MENU */
+const hasHashCat = CATEGORIES.some(c => "#" + c.id === location.hash);
 let activeCat = CATEGORIES.length
-  ? (CATEGORIES.some(c => "#" + c.id === location.hash) ? location.hash.slice(1) : CATEGORIES[0].id)
+  ? (hasHashCat ? location.hash.slice(1) : CATEGORIES[0].id)
   : "";
+let menuMode = hasHashCat ? "products" : "categories";
 const qtys = {};
 
+function updateSamiHero() {
+  const hr = new Date().getHours();
+  const baseGreeting = hr >= 5 && hr < 12 ? "Xayrli tong" : (hr >= 12 && hr < 18 ? "Xayrli kun" : "Xayrli kech");
+  const gEl = $("#samiGreeting");
+  if (gEl) gEl.textContent = tr(baseGreeting);
+  const bLbl = $("#backToCatsLabel");
+  if (bLbl) bLbl.textContent = tr("Bosh ekran");
+  $$("[data-lang-pill]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.langPill === currentLang);
+  });
+}
+
+function getCatPhoto(c) {
+  if (c && c.image) return c.image;
+  const firstProd = PRODUCTS.find(p => p.cat === c.id && p.image);
+  return firstProd ? firstProd.image : "/assets/images/galery1.jpg";
+}
+
+function setMenuMode(mode, catId) {
+  menuMode = mode;
+  if (catId) activeCat = catId;
+  const showcase = $("#catShowcase");
+  const prodWrap = $("#catProductsWrap");
+  const heroHome = $("#samiHeroHome");
+  const heroBack = $("#samiHeroBack");
+  if (mode === "products") {
+    if (showcase) showcase.hidden = true;
+    if (prodWrap) {
+      prodWrap.hidden = false;
+      prodWrap.style.animation = "none";
+      void prodWrap.offsetWidth;
+      prodWrap.style.animation = "";
+    }
+    if (heroHome) heroHome.hidden = true;
+    if (heroBack) heroBack.hidden = false;
+    updateSamiHero();
+    renderProducts();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    if (showcase) showcase.hidden = false;
+    if (prodWrap) prodWrap.hidden = true;
+    if (heroHome) heroHome.hidden = false;
+    if (heroBack) heroBack.hidden = true;
+    if (history.replaceState) history.replaceState(null, "", location.pathname);
+    renderSamiShowcase(true);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
+
+function renderSamiShowcase(forceRebuild = false) {
+  const grid = $("#samiCatGrid");
+  if (!grid) return;
+  updateSamiHero();
+  if (!CATEGORIES.length) {
+    grid.innerHTML = `<p style="color:var(--muted)">${tr("Hozircha kategoriyalar yo'q.")}</p>`;
+    return;
+  }
+  const existing = $$("#samiCatGrid [data-sami-cat]");
+  if (!forceRebuild && existing.length === CATEGORIES.length) {
+    existing.forEach((card, idx) => {
+      const c = CATEGORIES[idx];
+      if (!c) return;
+      const n = PRODUCTS.filter(p => p.cat === c.id).length;
+      const nameEl = card.querySelector(".sami-cat-name");
+      const badgeEl = card.querySelector(".sami-cat-badge");
+      const imgEl = card.querySelector("img");
+      const locName = locField(c, "name");
+      if (nameEl) nameEl.textContent = locName;
+      if (badgeEl) badgeEl.textContent = `${n} ${tr("ta")}`;
+      if (imgEl) imgEl.alt = locName;
+    });
+    return;
+  }
+  grid.innerHTML = CATEGORIES.map((c, idx) => {
+    const n = PRODUCTS.filter(p => p.cat === c.id).length;
+    const img = getCatPhoto(c);
+    return `<button type="button" class="sami-cat-card" data-sami-cat="${c.id}" style="animation-delay:${Math.min(idx, 12) * 65}ms">
+      <img src="${img}" alt="${locField(c, "name")}" loading="${idx < 4 ? "eager" : "lazy"}" fetchpriority="${idx < 4 ? "high" : "auto"}" decoding="async" onload="this.classList.add('is-loaded')">
+      <span class="sami-cat-label"><span class="sami-cat-name">${locField(c, "name")}</span></span>
+      <span class="sami-cat-badge">${n} ${tr("ta")}</span>
+    </button>`;
+  }).join("");
+  $$("#samiCatGrid img").forEach(img => {
+    if (img.complete && img.naturalWidth > 0) img.classList.add("is-loaded");
+    img.addEventListener("error", () => img.classList.add("is-loaded"), { once: true });
+  });
+}
+
+document.addEventListener("click", e => {
+  const card = e.target.closest("[data-sami-cat]");
+  if (card) {
+    const cid = card.dataset.samiCat;
+    if (history.replaceState) history.replaceState(null, "", "#" + cid);
+    setMenuMode("products", cid);
+    return;
+  }
+  const lp = e.target.closest("[data-lang-pill]");
+  if (lp) {
+    const lang = lp.dataset.langPill;
+    if (typeof window.setLang === "function") window.setLang(lang, true);
+    return;
+  }
+  if (e.target.closest("#backToCatsBtn")) {
+    setMenuMode("categories");
+  }
+});
+
+if (window.matchMedia("(hover: hover)").matches) {
+  document.addEventListener("pointermove", e => {
+    const card = e.target.closest(".sami-cat-card");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--gx", (((e.clientX - r.left) / Math.max(1, r.width)) * 100).toFixed(1) + "%");
+    card.style.setProperty("--gy", (((e.clientY - r.top) / Math.max(1, r.height)) * 100).toFixed(1) + "%");
+  }, { passive: true });
+}
+
 function renderCats() {
+  updateSamiHero();
+  if (menuMode === "categories") renderSamiShowcase();
+  if (!$("#catList")) return;
   if (!CATEGORIES.length) {
     $("#catList").innerHTML = `<li style="padding:12px;color:var(--muted)">Hozircha kategoriyalar yo'q.</li>`;
     return;
@@ -1246,22 +1799,38 @@ function renderCats() {
   }).join("");
 }
 
-function renderProducts() {
+function renderProducts(inPlaceOnly = false) {
   const cat = CATEGORIES.find(c => c.id === activeCat);
   if (!cat) {
-    $("#catName").textContent = "Mahsulotlar";
-    $("#catCount").textContent = PRODUCTS.length + " ta mahsulot";
-    $("#grid").innerHTML = `<p style="color:var(--muted)">Avval admin paneldan kategoriya yarating.</p>`;
+    $("#catName").textContent = tr("Mahsulotlar");
+    $("#catCount").textContent = PRODUCTS.length + " " + tr("ta mahsulot");
+    $("#grid").innerHTML = `<p style="color:var(--muted)">${tr("Avval admin paneldan kategoriya yarating.")}</p>`;
     return;
   }
   const items = PRODUCTS.filter(p => p.cat === activeCat);
   const isCake = String(cat.name || "").toLowerCase().includes("tort");
   $("#catName").textContent = locField(cat, "name");
   $("#catCount").textContent = items.length + " " + tr("ta mahsulot");
+  const existingCards = $$("#grid .card");
+  if (inPlaceOnly && existingCards.length === items.length && items.length > 0) {
+    existingCards.forEach((card, i) => {
+      const p = items[i];
+      if (!p) return;
+      const h3 = card.querySelector("h3");
+      const desc = card.querySelector(".card-body > p");
+      const priceEl = card.querySelector(".price");
+      const detailEl = card.querySelector(".btn-detail");
+      if (h3) h3.textContent = locField(p, "name");
+      if (desc) desc.textContent = locField(p, "description");
+      if (priceEl) priceEl.innerHTML = hasSale(p) ? `<s class="old-price">${fmt(p.price)}</s> ${fmt(p.promoPrice)}` : fmt(p.price);
+      if (detailEl) detailEl.textContent = tr("Batafsil");
+    });
+    return;
+  }
   $("#grid").innerHTML = items.length ? items.map((p, i) => `
     <article class="card${isCake ? " is-cake" : ""}" style="animation-delay:${Math.min(i, 12) * 70}ms">
       <div class="card-img">
-        <img src="${p.image}" alt="${p.name}" loading="lazy">
+        <img src="${p.image}" alt="${p.name}" loading="${i < 4 ? "eager" : "lazy"}" fetchpriority="${i < 4 ? "high" : "auto"}" decoding="async" onload="this.classList.add('is-loaded');this.parentElement&&this.parentElement.classList.add('img-ready')">
         ${p.label ? `<span class="label">${p.label}</span>` : ""}
         ${hasSale(p) ? `<span class="sale-flag">−${salePct(p)}%</span>` : ""}
       </div>
@@ -1280,11 +1849,14 @@ function renderProducts() {
         ${isCake ? `<a class="btn-detail" href="/mahsulotlar/${p.id}" style="margin-top:8px">${tr("Batafsil")}</a>` : ""}
       </div>
     </article>`).join("") : `<p style="color:var(--muted)">Bu kategoriyada hozircha mahsulot yo'q.</p>`;
-  document.querySelectorAll("#grid img").forEach(img => img.addEventListener("error", () => imgFallback(img), { once: true }));
+  document.querySelectorAll("#grid img").forEach(img => {
+    if (img.complete && img.naturalWidth > 0) { img.classList.add("is-loaded"); img.parentElement && img.parentElement.classList.add("img-ready"); }
+    img.addEventListener("error", () => { img.classList.add("is-loaded"); img.parentElement && img.parentElement.classList.add("img-ready"); imgFallback(img); }, { once: true });
+  });
 }
 
 let catSwitchTimer = null;
-$("#catList").addEventListener("click", e => {
+if ($("#catList")) $("#catList").addEventListener("click", e => {
   const b = e.target.closest("[data-cat]");
   if (!b || b.dataset.cat === activeCat) return;
   activeCat = b.dataset.cat;
@@ -1413,7 +1985,7 @@ $("#cartItems").addEventListener("click", e => {
 });
 
 /* KATALOGNI DARHOL CHIZISH (hech qanday pastki blok uni to'xtata olmasligi uchun) */
-try { renderCats(); renderProducts(); renderCart(); } catch (e) { console.error(e); }
+try { renderCats(); renderProducts(); renderCart(); setMenuMode(menuMode, activeCat); } catch (e) { console.error(e); }
 
     /* 10. BUYURTMA (saytdan) */
     const PROMO = { minOrder: {{ (int) ($siteSettings['min_order_amount'] ?? 30000) }}, deliveryFee: {{ (int) ($siteSettings['delivery_fee'] ?? 0) }}, freeDeliveryFrom: {{ (int) ($siteSettings['free_delivery_from'] ?? 200000) }} };
@@ -2262,45 +2834,24 @@ document.querySelectorAll("#catList img").forEach(img => img.addEventListener("e
     }
   }
 
-  const wrap = document.querySelector(".lang-wrap");
-  const toggle = document.getElementById("langToggle");
-  const menu = document.getElementById("langMenu");
-  if (wrap && toggle && menu) {
-    const items = menu.querySelectorAll(".lang-item");
-    const setLang = (code, save) => {
-      currentLang = (code === "ru" || code === "en") ? code : "uz";
-      items.forEach(item => {
-        const on = item.dataset.lang === currentLang;
-        item.classList.toggle("active", on);
-        if (on) item.setAttribute("aria-current", "true");
-        else item.removeAttribute("aria-current");
-      });
-      document.documentElement.lang = currentLang;
-      if (save) try { localStorage.setItem("kulcha-lang", currentLang); } catch(e) {}
-      translateDOM(document.body);
-      if (typeof renderCats === "function") renderCats();
-      if (typeof renderProducts === "function") renderProducts();
-      if (typeof renderCart === "function") renderCart();
-    };
-    toggle.addEventListener("click", e => {
-      e.stopPropagation();
-      const open = !menu.classList.contains("open");
-      menu.classList.toggle("open", open);
-      toggle.setAttribute("aria-expanded", String(open));
+  const setLang = (code, save) => {
+    currentLang = (code === "ru" || code === "en") ? code : "uz";
+    document.querySelectorAll("[data-lang-pill]").forEach(btn => {
+      const on = btn.dataset.langPill === currentLang;
+      btn.classList.toggle("active", on);
+      btn.setAttribute("aria-pressed", String(on));
     });
-    items.forEach(item => item.addEventListener("click", () => {
-      setLang(item.dataset.lang, true);
-      menu.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
-    }));
-    document.addEventListener("click", e => {
-      if (!wrap.contains(e.target)) {
-        menu.classList.remove("open");
-        toggle.setAttribute("aria-expanded", "false");
-      }
-    });
-    setLang(currentLang, false);
-  }
+    document.documentElement.lang = currentLang;
+    if (save) try { sessionStorage.setItem("kulcha-session-lang", currentLang); } catch(e) {}
+    translateDOM(document.body);
+    if (typeof updateSamiHero === "function") updateSamiHero();
+    if (typeof renderSamiShowcase === "function") renderSamiShowcase(false);
+    if (typeof renderCats === "function") renderCats();
+    if (typeof renderProducts === "function") renderProducts(true);
+    if (typeof renderCart === "function") renderCart();
+  };
+  window.setLang = setLang;
+  setLang(currentLang, false);
 
   // +998 avtomatik telefon formatlash
   function fmtUzPhone(val) {

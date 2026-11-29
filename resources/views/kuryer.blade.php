@@ -1035,7 +1035,7 @@
 
             <div class="card-head">
                 <h3 class="order-no">
-                    <small>Zakaz</small>
+                    <small>Buyurtma</small>
                     #{{ $order->order_number }}
                 </h3>
 
@@ -1264,7 +1264,7 @@
         <div class="empty">
             <div class="empty-ico">🧺</div>
             <h3>Hozircha buyurtmalar yo‘q</h3>
-            <p>Admin sizga zakaz biriktirganda shu yerda ko‘rinadi.</p>
+            <p>Admin sizga buyurtma biriktirganda shu yerda ko‘rinadi.</p>
         </div>
 
     @endforelse

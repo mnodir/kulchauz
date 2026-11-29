@@ -399,7 +399,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
 .sidebar-logout:hover{background:rgba(142,42,30,.28);color:#fff;border-color:rgba(229,72,77,.4)}
 .sidebar-logout svg{width:15px;height:15px}
 
-/* Zakazlar bo'limi */
+/* Buyurtmalar bo'limi */
 .ord-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}
 .ord-search{flex:1;min-width:210px;height:40px;padding:0 13px;border:1px solid var(--line);background:var(--surface);font-size:13.5px}
 .ord-select,.ord-date-input{height:40px;padding:0 12px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:600}
@@ -487,6 +487,184 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
 .crop-preview-row[hidden]{display:none!important}
 .crop-preview-row img{width:64px;height:64px;object-fit:cover;border:1px solid var(--line);background:#fff}
 .crop-recrop-btn{height:32px;padding:0 11px;border:1px solid var(--line);background:var(--amber-soft);color:var(--ink);font-size:12px;font-weight:700}
+
+/* ===== SENIOR LUXURY SAAS UPGRADE — KULCHA ADMIN ===== */
+:root{
+  --cream:#FAF6EE;
+  --bg:#FAF6EE;
+  --surface:#FFFFFF;
+  --line:rgba(107,74,50,.14);
+  --line-soft:rgba(107,74,50,.08);
+  --ink:#211610;
+  --text:#3B2C22;
+  --muted:#806D5E;
+  --amber:#C8923B;
+  --amber-soft:#F7EBD3;
+  --amber-deep:#8C5E18;
+  --brown:#4D2117;
+  --side:#1B120D;
+  --r-lg:20px;
+  --r-md:14px;
+  --r-sm:11px;
+  --shadow:0 14px 36px -14px rgba(45,24,12,.11), 0 2px 6px -2px rgba(45,24,12,.05);
+}
+body{
+  background:
+    radial-gradient(900px 520px at 14% -8%, rgba(212,163,83,.13), transparent 58%),
+    radial-gradient(760px 480px at 92% 4%, rgba(142,42,30,.05), transparent 55%),
+    var(--bg)!important;
+  -webkit-font-smoothing:antialiased;
+}
+/* Rich Espresso Sidebar */
+.sidebar{
+  background:linear-gradient(180deg,#21150F 0%,#150D09 100%)!important;
+  border-right:1px solid rgba(255,228,185,.08);
+  box-shadow:12px 0 38px -18px rgba(15,8,4,.42);
+}
+
+.nav-item{
+  border-radius:12px!important;
+  transition:background .24s ease,color .24s ease,transform .28s cubic-bezier(.22,1,.36,1)!important;
+}
+.nav-item:hover{
+  background:rgba(255,238,210,.08)!important;
+  transform:translateX(3px);
+}
+.nav-item.active{
+  background:linear-gradient(90deg,rgba(218,162,74,.24),rgba(218,162,74,.06))!important;
+  color:#FFD482!important;
+  box-shadow:inset 0 0 0 1px rgba(255,212,130,.18);
+}
+.nav-item.active::before{
+  width:3.5px!important;
+  background:linear-gradient(180deg,#FFD482,#C88A2E)!important;
+  box-shadow:0 0 12px rgba(255,212,130,.6);
+}
+.admin-card{
+  border-radius:15px!important;
+  background:rgba(255,238,210,.07)!important;
+  border:1px solid rgba(255,238,210,.09);
+}
+
+/* Frosted Glass Topbar */
+.topbar{
+  background:rgba(250,246,238,.82)!important;
+  backdrop-filter:blur(16px)!important;
+  -webkit-backdrop-filter:blur(16px)!important;
+  border-bottom:1px solid rgba(107,74,50,.11)!important;
+}
+.search{
+  border-radius:999px!important;
+  background:rgba(255,255,255,.92)!important;
+  box-shadow:0 2px 10px rgba(45,24,12,.04);
+  transition:border-color .22s ease,box-shadow .25s ease,transform .25s ease!important;
+}
+.search:focus-within{
+  border-color:var(--amber)!important;
+  box-shadow:0 0 0 4px rgba(200,146,59,.16), 0 8px 20px -10px rgba(45,24,12,.14)!important;
+}
+.top-icon,.menu-toggle,.date{
+  border-radius:12px!important;
+  box-shadow:0 2px 8px rgba(45,24,12,.04);
+  transition:transform .26s cubic-bezier(.22,1,.36,1),background .2s ease,box-shadow .25s ease!important;
+}
+.top-icon:hover,.menu-toggle:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px -8px rgba(45,24,12,.18);
+}
+
+/* KPI Stat Cards with Staggered Luxury Entrance */
+@keyframes admCardRise{
+  from{opacity:0;transform:translate3d(0,18px,0) scale(.985)}
+  to{opacity:1;transform:translate3d(0,0,0) scale(1)}
+}
+.stat{
+  position:relative;
+  overflow:hidden;
+  border-radius:20px!important;
+  border:1px solid rgba(107,74,50,.11)!important;
+  box-shadow:var(--shadow)!important;
+  animation:admCardRise .65s cubic-bezier(.16,1,.3,1) both;
+  transition:transform .34s cubic-bezier(.22,1,.36,1),box-shadow .34s cubic-bezier(.22,1,.36,1),border-color .28s ease!important;
+}
+.stats .stat:nth-child(2){animation-delay:.06s}
+.stats .stat:nth-child(3){animation-delay:.12s}
+.stats .stat:nth-child(4){animation-delay:.18s}
+.stat::before{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:0;height:2.5px;
+  background:linear-gradient(90deg,transparent,var(--amber),transparent);
+  opacity:0;
+  transition:opacity .32s ease;
+}
+.stat:hover{
+  transform:translateY(-4px);
+  border-color:rgba(200,146,59,.35)!important;
+  box-shadow:0 22px 44px -18px rgba(45,24,12,.18)!important;
+}
+.stat:hover::before{opacity:1}
+.stat-icon{
+  border-radius:14px!important;
+  transition:transform .34s cubic-bezier(.22,1,.36,1);
+}
+.stat:hover .stat-icon{transform:scale(1.08) rotate(-3deg)}
+.stat-number{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+
+/* Elevated Panels, Tables & Buttons */
+.panel,.card,.box,.modal-card,.order-box,.chart-card{
+  border-radius:20px!important;
+  border-color:rgba(107,74,50,.12)!important;
+  box-shadow:var(--shadow)!important;
+  animation:admCardRise .6s cubic-bezier(.16,1,.3,1) both;
+}
+table tr{transition:background .18s ease}
+tbody tr:hover{background:rgba(200,146,59,.07)!important}
+.primary-btn,.btn-primary,button.primary{
+  border-radius:12px!important;
+  background:linear-gradient(135deg,#4D2117,#7A2F1D)!important;
+  color:#FFF8EE!important;
+  border:0!important;
+  box-shadow:0 8px 20px -8px rgba(77,33,23,.48);
+  transition:transform .26s cubic-bezier(.22,1,.36,1),box-shadow .26s ease,filter .2s ease!important;
+}
+.primary-btn:hover,.btn-primary:hover,button.primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 14px 28px -10px rgba(77,33,23,.56);
+  filter:brightness(1.06);
+}
+.primary-btn:active,.btn-primary:active{transform:scale(.98)}
+.secondary-btn,.btn-secondary{
+  border-radius:12px!important;
+  transition:transform .24s ease,background .2s ease,border-color .2s ease!important;
+}
+.secondary-btn:hover,.btn-secondary:hover{transform:translateY(-1px)}
+input[type="text"],input[type="number"],input[type="email"],input[type="password"],input[type="tel"],select,textarea{
+  border-radius:12px!important;
+  transition:border-color .2s ease,box-shadow .22s ease!important;
+}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--amber)!important;
+  box-shadow:0 0 0 3px rgba(200,146,59,.15)!important;
+}
+.badge,.status,.pill,.tag{border-radius:999px!important}
+
+
+/* 1-klik Stop-list (Mavjud / Tugadi) tugmasi */
+.stock-toggle{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 12px;border-radius:999px!important;border:1px solid transparent;
+  font-size:12.5px;font-weight:700;cursor:pointer;
+  transition:background .22s ease,color .22s ease,border-color .22s ease,transform .2s ease!important;
+}
+.stock-toggle .st-dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.stock-toggle.is-on{background:#E6F4EA;color:#1E6B38;border-color:rgba(30,107,56,.22)}
+.stock-toggle.is-on:hover{background:#d4ecd9}
+.stock-toggle.is-off{background:#FDECEC;color:#A62626;border-color:rgba(166,38,38,.25)}
+.stock-toggle.is-off:hover{background:#fbdada}
+.stock-toggle:disabled{opacity:.6;cursor:wait}
+tr.is-stopped-row td:first-child{opacity:.52}
+
 </style>
 </head>
 <body>
@@ -501,7 +679,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
     <div class="nav-label">Asosiy</div>
     <button class="nav-item active" data-page="overview"><i data-lucide="layout-dashboard"></i> Bosh sahifa</button>
     <button class="nav-item" data-page="orders">
-        <i data-lucide="shopping-bag"></i> Zakazlar
+        <i data-lucide="shopping-bag"></i> Buyurtmalar
         <span class="nav-count">{{ $ordersCount ?? 0 }}</span>
     </button>
     <button class="nav-item" data-page="products"><i data-lucide="package"></i> Mahsulotlar</button>
@@ -546,10 +724,10 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
         <a href="{{ url('/') }}" target="_blank" class="top-site-btn" title="Asosiy saytni ochish">
             <i data-lucide="external-link"></i> <span>Saytga o‘tish</span>
         </a>
-        <button class="top-site-btn" id="soundToggleBtn" type="button" title="Yangi zakaz ovozli signali">
+        <button class="top-site-btn" id="soundToggleBtn" type="button" title="Yangi buyurtma ovozli signali">
             <i data-lucide="volume-2"></i> <span id="soundToggleLabel">Ovoz: Yoniq</span>
         </button>
-        <button class="top-icon" id="notifBell" type="button" title="Yangi zakazlar" aria-label="Yangi zakazlar">
+        <button class="top-icon" id="notifBell" type="button" title="Yangi buyurtmalar" aria-label="Yangi buyurtmalar">
             <i data-lucide="bell"></i>
             <span class="notif-badge" id="notifBadge" {{ ($newOrdersCount ?? 0) > 0 ? '' : 'hidden' }}>{{ $newOrdersCount ?? 0 }}</span>
         </button>
@@ -575,7 +753,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
             <div class="stat-bottom">Ro‘yxatdan o‘tgan mijozlar</div>
         </div>
         <div class="stat">
-            <div class="stat-top"><span class="stat-label">Jami zakazlar</span><div class="stat-icon"><i data-lucide="shopping-bag"></i></div></div>
+            <div class="stat-top"><span class="stat-label">Jami buyurtmalar</span><div class="stat-icon"><i data-lucide="shopping-bag"></i></div></div>
             <div class="stat-number">{{ number_format($ordersCount ?? 0) }}</div>
             <div class="stat-bottom">Barcha buyurtmalar</div>
         </div>
@@ -595,14 +773,14 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
         <div>
             <div class="panel">
                 <div class="panel-head">
-                    <div><h3>Zakazlar statistikasi</h3><p>Oxirgi 7 kunlik buyurtmalar</p></div>
+                    <div><h3>Buyurtmalar statistikasi</h3><p>Oxirgi 7 kunlik buyurtmalar</p></div>
                     <i data-lucide="bar-chart-3"></i>
                 </div>
                 <div class="chart">
                     @foreach(($weeklyOrders ?? [4,7,5,10,6,12,8]) as $index => $value)
                     <div class="chart-col">
                         <div class="chart-bar {{ $index == 6 ? 'current' : '' }}"
-                             title="{{ $value }} ta zakaz"
+                             title="{{ $value }} ta buyurtma"
                              style="height:{{ max(5, min(100, $value * 7)) }}%"></div>
                         <span>{{ ['Du','Se','Ch','Pa','Ju','Sh','Ya'][$index] ?? '' }}</span>
                     </div>
@@ -612,7 +790,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
 
             <div class="panel">
                 <div class="panel-head">
-                    <div><h3>So‘nggi zakazlar</h3><p>Yaqinda kelib tushgan buyurtmalar</p></div>
+                    <div><h3>So‘nggi buyurtmalar</h3><p>Yaqinda kelib tushgan buyurtmalar</p></div>
                     <button class="link-btn" data-goto="orders">Barchasi</button>
                 </div>
                 <div class="table-wrap">
@@ -649,7 +827,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
                         <td><span class="status {{ $stClass }}">{{ $stText }}</span></td>
                     </tr>
                     @empty
-                    <tr><td colspan="4" class="empty">Hozircha zakazlar yo‘q</td></tr>
+                    <tr><td colspan="4" class="empty">Hozircha buyurtmalar yo‘q</td></tr>
                     @endforelse
                     </tbody>
                 </table>
@@ -679,7 +857,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
                 <button class="primary-btn" style="width:100%;margin-bottom:10px" data-goto="add-product">
                     <i data-lucide="plus"></i> Mahsulot qo‘shish
                 </button>
-                <button class="secondary-btn" style="width:100%" data-goto="orders">Zakazlarni ko‘rish</button>
+                <button class="secondary-btn" style="width:100%" data-goto="orders">Buyurtmalarni ko‘rish</button>
             </div>
         </div>
     </div>
@@ -692,19 +870,19 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
 <section class="page" id="orders">
     <div class="section-heading">
         <div>
-            <h2>Zakazlar</h2>
+            <h2>Buyurtmalar</h2>
             <p>Bugungi tushum, kuryer biriktirish va istalgan sana bo‘yicha buyurtmalar tarixi</p>
         </div>
     </div>
 
     <div class="stats">
         <div class="stat">
-            <div class="stat-top"><span class="stat-label">Bugungi zakazlar</span><div class="stat-icon"><i data-lucide="calendar-check"></i></div></div>
+            <div class="stat-top"><span class="stat-label">Bugungi buyurtmalar</span><div class="stat-icon"><i data-lucide="calendar-check"></i></div></div>
             <div class="stat-number" id="statTodayCount">{{ $todayOrdersCount ?? 0 }}</div>
-            <div class="stat-bottom">Kecha: {{ $yesterdayOrdersCount ?? 0 }} ta zakaz</div>
+            <div class="stat-bottom">Kecha: {{ $yesterdayOrdersCount ?? 0 }} ta buyurtma</div>
         </div>
         <div class="stat">
-            <div class="stat-top"><span class="stat-label">Yangi zakazlar</span><div class="stat-icon"><i data-lucide="bell-ring"></i></div></div>
+            <div class="stat-top"><span class="stat-label">Yangi buyurtmalar</span><div class="stat-icon"><i data-lucide="bell-ring"></i></div></div>
             <div class="stat-number" id="statNewCount">{{ $newOrdersCount ?? 0 }}</div>
             <div class="stat-bottom">Tasdiqlash kutilmoqda</div>
         </div>
@@ -716,7 +894,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
         <div class="stat">
             <div class="stat-top"><span class="stat-label">Tanlangan davr</span><div class="stat-icon"><i data-lucide="trending-up"></i></div></div>
             <div class="stat-number" id="filteredRevenue">{{ number_format($orders->where('status', '!=', 'cancelled')->sum('total'), 0, '.', ' ') }} <small>so‘m</small></div>
-            <div class="stat-bottom" id="filteredCount">{{ $orders->count() }} ta zakaz ko‘rsatilmoqda</div>
+            <div class="stat-bottom" id="filteredCount">{{ $orders->count() }} ta buyurtma ko‘rsatilmoqda</div>
         </div>
     </div>
 
@@ -741,7 +919,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
 
         <div class="ord-toolbar">
             <input type="text" id="orderSearch" class="ord-search"
-                   placeholder="Zakaz #, mijoz ismi, telefon yoki manzil...">
+                   placeholder="Buyurtma #, mijoz ismi, telefon yoki manzil...">
 
             <select id="orderStatusFilter" class="ord-select">
                 <option value="">Barcha holatlar</option>
@@ -770,7 +948,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
             <table id="ordersTable">
                 <thead>
                     <tr>
-                        <th>Zakaz / Sana</th>
+                        <th>Buyurtma / Sana</th>
                         <th>Mijoz</th>
                         <th>Mahsulotlar</th>
                         <th>Summa</th>
@@ -831,12 +1009,12 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
                                 @if($order->latitude && $order->longitude)
                                     <a class="ord-map-mini" target="_blank" rel="noopener"
                                        href="https://yandex.com/maps/?pt={{ $order->longitude }},{{ $order->latitude }}&z=17&l=map">
-                                        📍 Xaritada ochish
+                                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Xaritada ochish
                                     </a>
                                 @endif
                                 @if($order->distance_km)
                                     <div style="font-size:11.5px;color:var(--green);font-weight:700;margin-top:3px">
-                                        🏪 {{ $order->branch_name ?? 'Filial' }} · {{ number_format((float) $order->distance_km, 2, '.', '') }} km · {{ number_format((float) ($order->courier_pay ?? 0), 0, '.', ' ') }} so‘m
+                                        <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px" aria-hidden="true"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>{{ $order->branch_name ?? 'Filial' }} · {{ number_format((float) $order->distance_km, 2, '.', '') }} km · {{ number_format((float) ($order->courier_pay ?? 0), 0, '.', ' ') }} so‘m
                                     </div>
                                 @endif
                             </td>
@@ -852,7 +1030,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
                                         {{ $order->delivery_type === 'delivery' ? 'Yetkazib berish' : 'Olib ketish' }}
                                     </span>
                                     @if($order->payment_method === 'click')
-                                        <span class="ord-tag" style="background:#E0F2FE;color:#0369A1;border-color:#7DD3FC">📱 Click / QR-kod orqali</span>
+                                        <span class="ord-tag" style="background:#E0F2FE;color:#0369A1;border-color:#7DD3FC"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-1M14 20h3M20 20h1"/></svg>QR-kod orqali</span>
                                     @elseif($order->payment_method === 'payme')
                                         <span class="ord-tag" style="background:#CCFBF1;color:#0F766E;border-color:#5EEAD4">💳 Payme / QR-kod orqali</span>
                                     @elseif($order->payment_method === 'card')
@@ -884,7 +1062,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
                                 @if($order->delivery_type === 'delivery')
                                     @if($order->courier)
                                         <span class="ord-tag" style="background:var(--green-soft);color:var(--green);border-color:#C6DFBA">
-                                            🛵 {{ $order->courier->name }}
+                                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:5px" aria-hidden="true"><circle cx="5.5" cy="17.5" r="2.5"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2Zm-3 11.5V14l-3-3 4-3 2 3h3"/></svg>{{ $order->courier->name }}
                                         </span>
                                     @else
                                         <span class="ord-tag">⏳ Kuryer kutilmoqda</span>
@@ -914,7 +1092,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
                         </tr>
                     @empty
                         <tr class="ord-empty-row">
-                            <td colspan="7" class="empty">Hozircha zakazlar yo‘q</td>
+                            <td colspan="7" class="empty">Hozircha buyurtmalar yo‘q</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -923,12 +1101,12 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
     </div>
 </section>
 
-<!-- ZAKAZ TAFSILOTI MODALI -->
+<!-- BUYURTMA TAFSILOTI MODALI -->
 <div class="od-modal" id="orderDetailModal" aria-hidden="true">
     <div class="od-card" role="dialog" aria-modal="true" aria-labelledby="odTitle">
         <div class="od-head">
             <div>
-                <h3 id="odTitle">Zakaz tafsiloti</h3>
+                <h3 id="odTitle">Buyurtma tafsiloti</h3>
                 <small id="odDate" style="color:var(--muted)"></small>
             </div>
             <div style="display:flex;align-items:center;gap:8px">
@@ -949,7 +1127,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
     </div>
 </div>
 
-<!-- YANGI ZAKAZ BILDIRISHNOMASI -->
+<!-- YANGI BUYURTMA BILDIRISHNOMASI -->
 <div class="live-toast" id="liveOrderToast" role="status" aria-live="polite">
     <span id="liveOrderMsg">Yangi buyurtma keldi!</span>
     <button type="button" onclick="location.hash='orders';location.reload()">Yangilash</button>
@@ -959,7 +1137,9 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
 
 <!-- PRODUCTS -->
 @php
+    \App\Http\Controllers\Admin\ProductController::autoResetDailyStopList();
     $allProducts = \App\Models\Product::with('category')->orderByDesc('id')->get();
+    $stoppedCount = $allProducts->filter(fn($item) => !((bool) ($item->is_active ?? true)))->count();
     $canEditProducts = \Illuminate\Support\Facades\Route::has('admin.products.update')
         && \Illuminate\Support\Facades\Route::has('admin.products.destroy');
     $allCategories = \App\Models\Category::orderBy('name')->get();
@@ -971,6 +1151,13 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
     </div>
 
     @if(session('product_success'))<div class="alert ok">{{ session('product_success') }}</div>@endif
+    <div id="stoplistBanner" style="{{ $stoppedCount > 0 ? 'display:flex' : 'display:none' }};align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border-radius:14px;background:#FFF4E5;border:1px solid rgba(180,95,20,.26);color:#6B3410">
+        <div style="font-size:13.5px;font-weight:600">
+            Stop-listda <strong id="stoplistCount">{{ $stoppedCount }}</strong> ta mahsulot vaqtincha yashirilgan
+            <span style="opacity:.75;font-weight:500"> · Har kuni ertalab 07:00 da avtomatik qayta yoqiladi</span>
+        </div>
+        <button type="button" id="restoreAllStockBtn" data-url="{{ route('admin.products.restore-all') }}" class="primary-btn" style="height:36px;padding:0 14px;font-size:12.5px">Barchasini yoqish</button>
+    </div>
     @if($errors->getBag('productEdit')->any())
         <div class="alert err">
             @foreach($errors->getBag('productEdit')->all() as $error)<div>{{ $error }}</div>@endforeach
@@ -990,8 +1177,9 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
             @php
                 $img = $p->image ? asset('storage/'.$p->image) : '';
                 $isPromo = $p->is_promo && (float) $p->promo_price > 0 && (float) $p->promo_price < (float) $p->price;
+                $isAvail = (bool) ($p->is_active ?? true);
             @endphp
-            <tr>
+            <tr class="{{ $isAvail ? '' : 'is-stopped-row' }}">
                 <td><div class="product-cell">
                     @if($img)<img class="product-img" src="{{ $img }}" alt="">@else<div class="product-img"></div>@endif
                     <div>
@@ -1008,7 +1196,18 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
                     @endif
                 </td>
                 <td>{{ $p->category->name ?? '—' }}</td>
-                <td>@if($isPromo)<span class="status pending">Chegirmada</span>@else<span class="status completed">Faol</span>@endif</td>
+                <td>
+                    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                        <button type="button"
+                                class="stock-toggle js-toggle-stock {{ $isAvail ? 'is-on' : 'is-off' }}"
+                                data-url="{{ route('admin.products.toggle-active', $p->id) }}"
+                                title="1 klik bilan menyuda ko‘rsatish yoki yashirish">
+                            <span class="st-dot"></span>
+                            <span class="st-lbl">{{ $isAvail ? 'Mavjud' : 'Tugadi' }}</span>
+                        </button>
+                        @if($isPromo)<span class="status pending">Chegirmada</span>@endif
+                    </div>
+                </td>
                 <td>
                     @if($canEditProducts)
                     <div class="row-actions">
@@ -1647,7 +1846,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
                     <input id="stCourierMinFee" name="courier_min_fee" type="number" min="0" step="500" value="{{ old('courier_min_fee', $siteCfg['courier_min_fee'] ?? 0) }}">
                 </div>
                 <div class="field">
-                    <label for="stCourierFee">GPS bo‘lmagan zakaz uchun standart haq (so‘m)</label>
+                    <label for="stCourierFee">GPS bo‘lmagan buyurtma uchun standart haq (so‘m)</label>
                     <input id="stCourierFee" name="courier_fee" type="number" min="0" step="1000" value="{{ old('courier_fee', $siteCfg['courier_fee'] ?? 10000) }}" required>
                 </div>
                 <div class="field">
@@ -1675,7 +1874,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
                     <input id="stPhone2" name="phone_secondary" type="text" value="{{ old('phone_secondary', $siteCfg['phone_secondary']) }}" placeholder="+998 90 490 50 90">
                 </div>
                 <div class="field">
-                    <label for="stDeletePin">Zakaz o‘chirish PIN-kodi (faqat egasi uchun)</label>
+                    <label for="stDeletePin">Buyurtma o‘chirish PIN-kodi (faqat egasi uchun)</label>
                     <input id="stDeletePin" name="delete_pin" type="password" minlength="4" maxlength="12" placeholder="O‘zgartirish uchun yangi PIN (standart: 1234)" autocomplete="new-password">
                 </div>
                 <div class="field full">
@@ -1707,7 +1906,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
                     <label for="stOrderSoundFile">O‘z ovozingiz / maxsus audio fayl yuklash (MP3, WAV, M4A, OGG)</label>
                     <input id="stOrderSoundFile" name="order_sound_file" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a">
                     <div style="margin-top:6px;font-size:12px;color:var(--muted)">
-                        Telefondan «Yangi buyurtma!» deb yozib olib shu yerga yuklasangiz, har safar zakaz kelganda aynan o‘sha ovoz chalinadi.
+                        Telefondan «Yangi buyurtma!» deb yozib olib shu yerga yuklasangiz, har safar buyurtma kelganda aynan o‘sha ovoz chalinadi.
                     </div>
                     @if(!empty($siteCfg['order_sound_file']))
                         @php
@@ -1735,7 +1934,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
     </div>
 
     <div class="panel" style="max-width:680px;margin-bottom:20px">
-        <div class="panel-head"><div><h3>Telegram zakaz bildirishnomasi</h3><p>Yangi buyurtma tushganda avtomatik Telegram guruhingizga yuboriladi</p></div></div>
+        <div class="panel-head"><div><h3>Telegram buyurtma bildirishnomasi</h3><p>Yangi buyurtma tushganda avtomatik Telegram guruhingizga yuboriladi</p></div></div>
         <form method="POST" action="{{ route('admin.settings.telegram') }}">
             @csrf
             <div class="form-grid">
@@ -1793,7 +1992,7 @@ if (window.lucide && typeof window.lucide.createIcons === 'function') {
 }
 
 const titles = {
- overview:'Bosh sahifa', orders:'Zakazlar', products:'Mahsulotlar', users:'Foydalanuvchilar', couriers:'Kuryerlar',
+ overview:'Bosh sahifa', orders:'Buyurtmalar', products:'Mahsulotlar', users:'Foydalanuvchilar', couriers:'Kuryerlar',
  categories:'Kategoriyalar', 'add-product':'Mahsulot qo‘shish', promos:'Chegirmalar', media:'Slayder / Galereya', settings:'Sozlamalar'
 };
 const sidebar = document.getElementById('sidebar');
@@ -1988,9 +2187,9 @@ function copyCourierCredentials(){
     }
 }
 
-// Zakaz o'chirishda egasining PIN-kodini so'rash
+// Buyurtma o'chirishda egasining PIN-kodini so'rash
 document.querySelectorAll('.js-delete-order').forEach(fm=>fm.addEventListener('submit',e=>{
-    const pin = prompt('Zakaz #'+fm.dataset.number+' ('+fm.dataset.name+') ni o‘chirish uchun egasining PIN-kodini kiriting:');
+    const pin = prompt('Buyurtma #'+fm.dataset.number+' ('+fm.dataset.name+') ni o‘chirish uchun egasining PIN-kodini kiriting:');
     if (pin === null || !pin.trim()) { e.preventDefault(); return; }
     let inp = fm.querySelector('input[name="pin"]');
     if (!inp) {
@@ -2002,7 +2201,7 @@ document.querySelectorAll('.js-delete-order').forEach(fm=>fm.addEventListener('s
     inp.value = pin.trim();
 }));
 document.querySelectorAll('.js-delete-courier').forEach(fm=>fm.addEventListener('submit',e=>{
-    if(!confirm('Kuryer “'+fm.dataset.name+'” o‘chirilsinmi?\nUning zakazlari saqlanadi, faqat kuryer biriktirilishi bekor bo‘ladi.')) e.preventDefault();
+    if(!confirm('Kuryer “'+fm.dataset.name+'” o‘chirilsinmi?\nUning buyurtmalari saqlanadi, faqat kuryer biriktirilishi bekor bo‘ladi.')) e.preventDefault();
 }));
 
 if (@json((bool) session('courier_credentials'))) {
@@ -2093,7 +2292,7 @@ if (@json((bool) session('courier_credentials'))) {
       sm.textContent = 'so‘m';
       revEl.appendChild(sm);
     }
-    if (cntEl) cntEl.textContent = visCount + ' ta zakaz ko‘rsatilmoqda';
+    if (cntEl) cntEl.textContent = visCount + ' ta buyurtma ko‘rsatilmoqda';
   }
 
   searchInp?.addEventListener('input', filterOrders);
@@ -2193,7 +2392,7 @@ if (@json((bool) session('courier_credentials'))) {
       a.rel = 'noopener';
       a.style.color = '#2563eb';
       a.style.fontSize = '12.5px';
-      a.textContent = '📍 Xaritada ochish';
+      a.textContent = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:3px" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Xaritada ochish';
       box.appendChild(br);
       box.appendChild(a);
     }
@@ -2204,7 +2403,7 @@ if (@json((bool) session('courier_credentials'))) {
   function openOrderModal(data) {
     if (!modal || !data) return;
     currentModalOrder = data;
-    odTitle.textContent = 'Zakaz #' + data.order_number;
+    odTitle.textContent = 'Buyurtma #' + data.order_number;
     odDate.textContent = data.created_at + ' · ' + statusLabel(data.status);
     odMeta.textContent = '';
     addBox('Mijoz', data.customer_name || '—');
@@ -2260,31 +2459,75 @@ if (@json((bool) session('courier_credentials'))) {
     if (!currentModalOrder) return;
     const d = currentModalOrder;
     const escH = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    const logoUrl = @json(asset('assets/images/kulcha-logo.png'));
+    const phoneStr = escH(@json($siteSettings['phone_primary'] ?? '+998 55 152 10 10'));
+    const payLabel = d.payment_method === 'cash' ? 'Naqd' : (d.payment_method === 'card' ? 'Karta' : ((d.payment_method === 'click' || d.payment_method === 'qr') ? 'QR-kod orqali' : escH(String(d.payment_method || ''))));
+    const delivLabel = d.delivery_type === 'delivery' ? 'Yetkazib berish' : 'Olib ketish';
     const rowsHtml = (d.items || []).map(it =>
-      '<tr><td>' + escH(it.name) + ' × ' + it.quantity + '</td><td style="text-align:right">' + fmtMoney(it.total) + '</td></tr>'
+      '<tr><td class="col-name">' + escH(it.name) + ' × ' + it.quantity + '</td><td class="col-sum">' + fmtMoney(it.total) + '</td></tr>'
     ).join('');
-    const w = window.open('', '_blank', 'width=380,height=640');
+    const w = window.open('', '_blank', 'width=420,height=740');
     if (!w) { window.print(); return; }
     w.document.write(
-      '<!doctype html><html><head><meta charset="utf-8"><title>Chek #' + escH(d.order_number) + '</title>' +
-      '<style>body{font-family:monospace;font-size:13px;color:#111;max-width:300px;margin:0 auto;padding:12px}h2{text-align:center;margin:0 0 4px}p.sub{text-align:center;margin:0 0 10px;font-size:12px}hr{border:0;border-top:1px dashed #333;margin:8px 0}table{width:100%;border-collapse:collapse}td{padding:3px 0;vertical-align:top}.tot{font-size:15px;font-weight:bold}</style></head><body>' +
-      '<h2>KULCHA</h2><p class="sub">Jizzax · ' + escH(@json($siteSettings['phone_primary'] ?? '+998 55 152 10 10')) + '</p><hr>' +
-      '<div><strong>Zakaz:</strong> #' + escH(d.order_number) + '</div>' +
-      '<div><strong>Sana:</strong> ' + escH(d.created_at) + '</div>' +
-      '<div><strong>Mijoz:</strong> ' + escH(d.customer_name) + '</div>' +
-      '<div><strong>Tel:</strong> ' + escH(d.customer_phone) + '</div>' +
-      (d.address ? '<div><strong>Manzil:</strong> ' + escH(d.address) + '</div>' : '') +
-      '<div><strong>Turi:</strong> ' + (d.delivery_type === 'delivery' ? 'Yetkazib berish' : 'Olib ketish') + ' (' + (d.payment_method === 'cash' ? 'Naqd' : escH(d.payment_method)) + ')</div>' +
-      (d.note ? '<div><strong>Izoh:</strong> ' + escH(d.note) + '</div>' : '') +
-      '<hr><table>' + rowsHtml + '</table><hr>' +
-      '<table><tr><td>Mahsulotlar:</td><td style="text-align:right">' + fmtMoney(d.subtotal) + ' so\'m</td></tr>' +
-      '<tr><td>Yetkazish:</td><td style="text-align:right">' + (d.delivery_fee > 0 ? fmtMoney(d.delivery_fee) + ' so\'m' : 'Bepul') + '</td></tr>' +
-      '<tr class="tot"><td>JAMI:</td><td style="text-align:right">' + fmtMoney(d.total) + ' so\'m</td></tr></table><hr>' +
-      '<p class="sub">Xaridingiz uchun rahmat!</p></body></html>'
+      '<!doctype html><html><head><meta charset="utf-8"><title>Chek #' + escH(d.order_number) + ' — Kulcha</title>' +
+      '<style>' +
+      '@page{size:80mm auto;margin:2mm 3mm}' +
+      '*{box-sizing:border-box;margin:0;padding:0}' +
+      'body{font-family:"Courier New",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;line-height:1.42;color:#000;background:#1f1916;min-height:100vh;padding:20px 12px 32px;display:flex;flex-direction:column;align-items:center}' +
+      '.no-print{display:flex;gap:8px;margin-bottom:14px}' +
+      '.no-print button{padding:9px 18px;border-radius:10px;border:0;font:700 13px/1 system-ui,sans-serif;cursor:pointer}' +
+      '.btn-p{background:#f5c976;color:#231309}.btn-c{background:rgba(255,255,255,.14);color:#fff}' +
+      '.paper{width:80mm;max-width:100%;background:#fff;color:#000;padding:14px 12px 18px;border-radius:6px;box-shadow:0 20px 50px rgba(0,0,0,.45)}' +
+      '.head{text-align:center;margin-bottom:10px}' +
+      '.head img{width:46px;height:46px;object-fit:contain;filter:grayscale(100%) brightness(0);margin:0 auto 5px;display:block}' +
+      '.head h1{font-size:19px;font-weight:900;letter-spacing:.12em;margin-bottom:2px}' +
+      '.head .sub{font-size:11.5px;letter-spacing:.03em}' +
+      '.order-badge{margin:10px 0;padding:7px 8px;background:#fff;color:#000;border:2px solid #000;outline:1px solid #000;outline-offset:2px;text-align:center;font-size:16px;font-weight:900;letter-spacing:.08em}' +
+      '.meta{font-size:12.5px;margin:8px 0}' +
+      '.meta-row{display:flex;justify-content:space-between;gap:8px;margin:3px 0}' +
+      '.meta-row b{flex:none}' +
+      '.meta-row span{text-align:right;word-break:break-word}' +
+      '.addr{margin-top:4px;padding-top:4px;border-top:1px dotted #444;font-size:12.5px}' +
+      '.dash{border:0;border-top:1.5px dashed #000;margin:9px 0}' +
+      'table.items{width:100%;border-collapse:collapse;font-size:12.5px}' +
+      'table.items th{font-size:11px;text-transform:uppercase;text-align:left;padding-bottom:5px;border-bottom:1px solid #000}' +
+      'table.items th.r,table.items td.col-sum{text-align:right;white-space:nowrap}' +
+      'table.items th.c,table.items td.col-qty{text-align:center;white-space:nowrap;padding:4px 6px}' +
+      'table.items td{padding:5px 0;vertical-align:top;border-bottom:1px dotted #aaa}' +
+      'table.items tr:last-child td{border-bottom:0}' +
+      'table.totals{width:100%;border-collapse:collapse;font-size:13px}' +
+      'table.totals td{padding:3px 0}' +
+      'table.totals td:last-child{text-align:right;white-space:nowrap}' +
+      '.grand{font-size:17px;font-weight:900;border-top:2px solid #000;border-bottom:2px solid #000}' +
+      '.grand td{padding:7px 0!important}' +
+      '.foot{text-align:center;margin-top:11px;font-size:11.5px}' +
+      '.foot strong{display:block;font-size:13px;margin-bottom:3px}' +
+      '@media print{body{background:#fff;padding:0;min-height:auto;display:block}.no-print{display:none!important}.paper{width:100%;max-width:76mm;margin:0;padding:0;border-radius:0;box-shadow:none}}' +
+      '</style></head><body>' +
+      '<div class="no-print"><button class="btn-p" onclick="window.print()">Chop etish</button><button class="btn-c" onclick="window.close()">Yopish</button></div>' +
+      '<div class="paper">' +
+      '<div class="head"><img src="' + escH(logoUrl) + '" alt="Kulcha"><h1>KULCHA BY DEYA</h1><div class="sub">Qandolat uyi &amp; Kafe · Jizzax</div><div class="sub">' + phoneStr + '</div></div>' +
+      '<div class="order-badge">BUYURTMA #' + escH(d.order_number) + '</div>' +
+      '<div class="meta">' +
+      '<div class="meta-row"><b>Sana:</b><span>' + escH(d.created_at) + '</span></div>' +
+      '<div class="meta-row"><b>Mijoz:</b><span>' + escH(d.customer_name) + '</span></div>' +
+      '<div class="meta-row"><b>Tel:</b><span>' + escH(d.customer_phone) + '</span></div>' +
+      '<div class="meta-row"><b>Turi:</b><span>' + delivLabel + '</span></div>' +
+      '<div class="meta-row"><b>To\'lov:</b><span>' + payLabel + '</span></div>' +
+      (d.address ? '<div class="addr"><b>Manzil:</b> ' + escH(d.address) + '</div>' : '') +
+      (d.note ? '<div class="addr"><b>Izoh:</b> ' + escH(d.note) + '</div>' : '') +
+      '</div><hr class="dash">' +
+      '<table class="items"><thead><tr><th>Mahsulot</th><th class="r">Summa</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
+      '<hr class="dash"><table class="totals">' +
+      '<tr><td>Mahsulotlar:</td><td>' + fmtMoney(d.subtotal) + ' so\'m</td></tr>' +
+      '<tr><td>Yetkazib berish:</td><td>' + (d.delivery_fee > 0 ? fmtMoney(d.delivery_fee) + ' so\'m' : 'Bepul') + '</td></tr>' +
+      '<tr class="grand"><td>JAMI:</td><td>' + fmtMoney(d.total) + ' so\'m</td></tr></table>' +
+      '<div class="foot"><strong>Xaridingiz uchun rahmat!</strong></div>' +
+      '</div></body></html>'
     );
     w.document.close();
     w.focus();
-    setTimeout(() => w.print(), 250);
+    setTimeout(() => w.print(), 350);
   });
   modal?.addEventListener('click', e => { if (e.target === modal) closeOd(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal?.classList.contains('open')) closeOd(); });
@@ -2364,8 +2607,8 @@ if (@json((bool) session('courier_credentials'))) {
 
   document.getElementById('exportOrdersCsv')?.addEventListener('click', () => {
     const visible = rows.filter(r => r.style.display !== 'none');
-    if (!visible.length) { alert('Yuklab olish uchun zakaz topilmadi.'); return; }
-    const header = ['Zakaz ID', 'Sana', 'Mijoz', 'Telefon', 'Manzil', 'Mahsulotlar', 'Yetkazish', 'Tolov', 'Summa', 'Holat', 'Kuryer'];
+    if (!visible.length) { alert('Yuklab olish uchun buyurtma topilmadi.'); return; }
+    const header = ['Buyurtma ID', 'Sana', 'Mijoz', 'Telefon', 'Manzil', 'Mahsulotlar', 'Yetkazish', 'Tolov', 'Summa', 'Holat', 'Kuryer'];
     const csvCell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
     const lines = [header.map(csvCell).join(',')];
     visible.forEach(r => {
@@ -2382,7 +2625,7 @@ if (@json((bool) session('courier_credentials'))) {
     const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'kulcha-zakazlar-' + ymd(new Date()) + '.csv';
+    a.download = 'kulcha-buyurtmalar-' + ymd(new Date()) + '.csv';
     a.click();
     URL.revokeObjectURL(a.href);
   });
@@ -2567,7 +2810,7 @@ if (@json((bool) session('courier_credentials'))) {
   // Sarlavha doim toza va sokin qoladi (qizil miltillash olib tashlangan)
   document.title = baseTitle;
 
-  // Qabul qilinmagan yangi zakaz bor ekan har 15 soniyada eslatma ovozi
+  // Qabul qilinmagan yangi buyurtma bor ekan har 15 soniyada eslatma ovozi
   setInterval(() => {
     if (currentNewCount > 0) {
       playChime();
@@ -2863,6 +3106,69 @@ document.querySelectorAll('.alert.ok').forEach(el => {
   el.addEventListener('click', hide);
   setTimeout(hide, 3500);
 });
+
+  // 1-klik Stop-list (Mavjud / Tugadi)
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('.js-toggle-stock');
+    if (!btn || btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+      const res = await fetch(btn.dataset.url, {
+        method: 'PATCH',
+        headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      const data = await res.json();
+      if (data && data.ok) {
+        const on = !!data.is_active;
+        btn.classList.toggle('is-on', on);
+        btn.classList.toggle('is-off', !on);
+        const lbl = btn.querySelector('.st-lbl');
+        if (lbl) lbl.textContent = on ? 'Mavjud' : 'Tugadi';
+        btn.closest('tr')?.classList.toggle('is-stopped-row', !on);
+        const stoppedNow = document.querySelectorAll('.js-toggle-stock.is-off').length;
+        const sb = document.getElementById('stoplistBanner');
+        const sc = document.getElementById('stoplistCount');
+        if (sc) sc.textContent = String(stoppedNow);
+        if (sb) sb.style.display = stoppedNow > 0 ? 'flex' : 'none';
+      }
+    } catch (err) {
+      alert('Holatni o‘zgartirib bo‘lmadi, qayta urinib ko‘ring.');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+
+  document.getElementById('restoreAllStockBtn')?.addEventListener('click', async function () {
+    const btn = this;
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const token = document.querySelector('meta[name="csrf-token"]')?.content || '';
+      const res = await fetch(btn.dataset.url, {
+        method: 'POST',
+        headers: { 'X-CSRF-TOKEN': token, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+      });
+      const data = await res.json();
+      if (data && data.ok) {
+        document.querySelectorAll('.js-toggle-stock.is-off').forEach(el => {
+          el.classList.remove('is-off');
+          el.classList.add('is-on');
+          const lbl = el.querySelector('.st-lbl');
+          if (lbl) lbl.textContent = 'Mavjud';
+          el.closest('tr')?.classList.remove('is-stopped-row');
+        });
+        const sb = document.getElementById('stoplistBanner');
+        if (sb) sb.style.display = 'none';
+      }
+    } catch (err) {
+      alert('Xatolik yuz berdi, qayta urinib ko‘ring.');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
 </script>
 </body>
 </html>

@@ -72,7 +72,7 @@ class PromoController extends Controller
     public static function promoProducts()
     {
         return Product::with('category')
-            ->where('is_promo', true)
+            ->where('is_active', true)->where('is_promo', true)
             ->whereNotNull('promo_price')
             ->get()
             ->map(fn ($p) => [

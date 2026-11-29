@@ -112,6 +112,25 @@ class ProductController extends Controller
             ->with('product_success', 'Mahsulot yangilandi.');
     }
 
+    public function toggleActive(Product $product, Request $request)
+    {
+        $product->is_active = ! (bool) ($product->is_active ?? true);
+        $product->save();
+        self::clearCatalogCache();
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json([
+                'ok' => true,
+                'is_active' => (bool) $product->is_active,
+                'message' => $product->is_active ? 'Mahsulot menyuga qaytarildi.' : 'Mahsulot vaqtincha yashirildi (Stop-list).',
+            ]);
+        }
+
+        return redirect()
+            ->to(route('dashboard') . '#products')
+            ->with('product_success', $product->is_active ? 'Mahsulot menyuga qaytarildi.' : 'Mahsulot vaqtincha yashirildi.');
+    }
+
     public function destroy(Product $product)
     {
         if ($product->image) {
@@ -124,6 +143,43 @@ class ProductController extends Controller
         return redirect()
             ->to(route('dashboard') . '#products')
             ->with('product_success', 'Mahsulot o‘chirildi.');
+    }
+
+    public function restoreAllActive(Request $request)
+    {
+        Product::where('is_active', false)->update(['is_active' => true]);
+        self::clearCatalogCache();
+
+        if ($request->expectsJson() || $request->ajax()) {
+            return response()->json(['ok' => true]);
+        }
+
+        return redirect()
+            ->to(route('dashboard') . '#products')
+            ->with('product_success', 'Barcha yashirilgan mahsulotlar menyuga qaytarildi!');
+    }
+
+    /** Har kuni ertalab 07:00 dan keyin stop-listdagi mahsulotlarni avtomatik qayta yoqish. */
+    public static function autoResetDailyStopList(): void
+    {
+        try {
+            $now = new \DateTimeImmutable('now', new \DateTimeZone('Asia/Tashkent'));
+            if ((int) $now->format('G') < 7) {
+                return;
+            }
+            $today = $now->format('Y-m-d');
+            $marker = storage_path('app/stoplist_reset_date.txt');
+            if (is_file($marker) && trim((string) @file_get_contents($marker)) === $today) {
+                return;
+            }
+            $updated = Product::where('is_active', false)->update(['is_active' => true]);
+            @file_put_contents($marker, $today);
+            if ($updated > 0) {
+                self::clearCatalogCache();
+            }
+        } catch (\Throwable $e) {
+            // xavfsiz e'tiborsiz qoldirish
+        }
     }
 
     public static function clearCatalogCache(): void

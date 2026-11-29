@@ -22,9 +22,11 @@ use App\Http\Controllers\CourierAuthController;
 // ========================================
 
 Route::get('/', function () {
+    AdminProductController::autoResetDailyStopList();
     [$dbPromos, $dbProducts] = Cache::remember('kulcha_home_catalog_v2', 30, function () {
         $promos = collect(PromoController::promoProducts())->values()->all();
         $products = Product::with('category')
+            ->where('is_active', true)
             ->get()
             ->map(function ($product) {
                 return [
@@ -127,6 +129,7 @@ Route::get('/media/video/{filename}', function (string $filename) {
 // ========================================
 
 Route::get('/mahsulotlar', function () {
+    AdminProductController::autoResetDailyStopList();
     [$products, $categories] = Cache::remember('kulcha_products_catalog_v2', 30, function () {
         $categoryRecords = Category::orderBy('name')->get();
 
@@ -145,6 +148,7 @@ Route::get('/mahsulotlar', function () {
         $defaultCategoryId = $categoryRecords->first()?->id;
 
         $prods = Product::with('category')
+            ->where('is_active', true)
             ->latest()
             ->get()
             ->map(function ($product) use ($defaultCategoryId) {
@@ -197,7 +201,7 @@ Route::get('/mahsulotlar/{product}', function (Product $product) {
     ];
 
     $allProducts = Cache::remember('kulcha_all_products_lite_v2', 30, function () {
-        return Product::get()->map(function ($p) {
+        return Product::where('is_active', true)->get()->map(function ($p) {
             return [
                 'id' => (int) $p->id,
                 'name' => $p->name,
@@ -270,6 +274,10 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
         Route::put('/products/{product}', [AdminProductController::class, 'update'])
             ->name('products.update');
 
+        Route::patch('/products/{product}/toggle-active', [AdminProductController::class, 'toggleActive'])
+            ->name('products.toggle-active');
+        Route::post('/products/restore-all', [AdminProductController::class, 'restoreAllActive'])
+            ->name('products.restore-all');
         Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])
             ->name('products.destroy');
 
