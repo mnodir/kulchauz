@@ -983,6 +983,8 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
   .sami-cat-badge{bottom:10px;font-size:10.5px;padding:3px 9px}
 }
 
+
+#ofPreorderWrap[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -1180,6 +1182,35 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
                         <a id="ofMapLink" class="of-map-link" href="#" target="_blank" rel="noopener" hidden>Xaritada joylashuvni ko'rish</a>
                         <div class="of-error" role="alert">Mana shu joyni to'ldirmadingiz — xaritadan yetkazib berish joyini belgilang</div>
                     </div>
+                    <div class="of-row" id="ofTimingRow">
+                        <button type="button" class="of-opt active" data-timing="now">Hozir</button>
+                        <button type="button" class="of-opt" data-timing="preorder">Oldindan buyurtma</button>
+                    </div>
+                    <div id="ofPreorderWrap" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border-radius:14px;background:rgba(200,146,59,.08);border:1px solid rgba(107,74,50,.14)">
+                        <label class="of-field" style="margin:0">Yetkazib berish sanasi
+                            <input id="ofPreDate" type="date">
+                        </label>
+                        <label class="of-field" style="margin:0">Vaqti
+                            <select id="ofPreTime" style="width:100%;height:42px;padding:0 12px;border-radius:10px;border:1px solid rgba(107,74,50,.2);background:var(--surface,#fff);color:inherit;font:inherit">
+                                <option value="09:00">09:00</option>
+                                <option value="10:00">10:00</option>
+                                <option value="11:00">11:00</option>
+                                <option value="12:00">12:00</option>
+                                <option value="13:00">13:00</option>
+                                <option value="14:00">14:00</option>
+                                <option value="15:00">15:00</option>
+                                <option value="16:00">16:00</option>
+                                <option value="17:00">17:00</option>
+                                <option value="18:00" selected>18:00</option>
+                                <option value="19:00">19:00</option>
+                                <option value="20:00">20:00</option>
+                                <option value="21:00">21:00</option>
+                                <option value="22:00">22:00</option>
+                                <option value="23:00">23:00</option>
+                            </select>
+                        </label>
+                        <div style="grid-column:1/-1;font-size:12px;color:var(--text-muted,#7A6D60)">Tortlar va bayram buyurtmalari uchun qulay sana hamda vaqtni belgilang.</div>
+                    </div>
                     <label class="of-field">Izoh (ixtiyoriy)
                         <input id="ofNote" type="text" placeholder="Qo'shimcha izoh">
                     </label>
@@ -1295,7 +1326,12 @@ const I18N_CAT = {
     "Buyurtma berish": "Заказать", "Buyurtmani rasmiylashtirish": "Оформить заказ",
     "Ismingiz": "Ваше имя", "Telefon": "Телефон", "Yetkazib berish": "Доставка", "Olib ketish": "Самовывоз",
     "Yetkazib berish manzili": "Адрес доставки", "Xaritadan joyni belgilash": "Указать на карте",
-    "Izoh (ixtiyoriy)": "Комментарий (необязательно)", "Borganda to'lanadi": "Оплата при получении",
+    "Izoh (ixtiyoriy)": "Комментарий (необязательно)",
+            "Hozir": "Сейчас",
+            "Oldindan buyurtma": "Предзаказ",
+            "Yetkazib berish sanasi": "Дата доставки",
+            "Vaqti": "Время",
+            "Tortlar va bayram buyurtmalari uchun qulay sana hamda vaqtni belgilang.": "Выберите удобную дату и время для тортов и праздничных заказов.", "Borganda to'lanadi": "Оплата при получении",
     "Qidirish": "Поиск", "Bekor qilish": "Отмена", "Shu joyni tanlash": "Выбрать это место",
     "ta mahsulot": "товаров", "Bu kategoriyada hozircha mahsulot yo'q.": "В этой категории пока нет товаров.",
     "Savat hozircha bo'sh": "Корзина пока пуста", "Katalogdan mahsulot tanlang": "Выберите товар из каталога",
@@ -1432,7 +1468,12 @@ const I18N_CAT = {
     "Buyurtma berish": "Place order", "Buyurtmani rasmiylashtirish": "Checkout",
     "Ismingiz": "Your name", "Telefon": "Phone", "Yetkazib berish": "Delivery", "Olib ketish": "Pickup",
     "Yetkazib berish manzili": "Delivery address", "Xaritadan joyni belgilash": "Pick on map",
-    "Izoh (ixtiyoriy)": "Note (optional)", "Borganda to'lanadi": "Pay on delivery",
+    "Izoh (ixtiyoriy)": "Note (optional)",
+            "Hozir": "Now",
+            "Oldindan buyurtma": "Pre-order",
+            "Yetkazib berish sanasi": "Delivery date",
+            "Vaqti": "Time",
+            "Tortlar va bayram buyurtmalari uchun qulay sana hamda vaqtni belgilang.": "Choose a convenient date and time for cakes and celebration orders.", "Borganda to'lanadi": "Pay on delivery",
     "Qidirish": "Search", "Bekor qilish": "Cancel", "Shu joyni tanlash": "Select this location",
     "ta mahsulot": "items", "Bu kategoriyada hozircha mahsulot yo'q.": "No products in this category yet.",
     "Savat hozircha bo'sh": "Your cart is empty", "Katalogdan mahsulot tanlang": "Choose a product from catalog",
@@ -2672,7 +2713,7 @@ try { renderCats(); renderProducts(); renderCart(); setMenuMode(menuMode, active
                     address: deliveryMode === "delivery" ? addr : null,
                     latitude: deliveryMode === "delivery" ? orderLatitude : null,
                     longitude: deliveryMode === "delivery" ? orderLongitude : null,
-                    note: ofNote.value.trim(),
+                    note: (typeof window.__kulchaComposeNote === "function" ? window.__kulchaComposeNote(ofNote.value) : ofNote.value.trim()),
                     delivery_type: deliveryMode,
                     payment_method: payMode,
                     items: items
@@ -2899,6 +2940,43 @@ document.querySelectorAll("#catList img").forEach(img => img.addEventListener("e
     }
   });
 })();
+
+    // Oldindan buyurtma (sana va vaqt tanlash)
+    (function () {
+        const timingRow = document.getElementById("ofTimingRow");
+        const preWrap = document.getElementById("ofPreorderWrap");
+        const preDate = document.getElementById("ofPreDate");
+        if (!timingRow || !preWrap) return;
+        const pad2 = n => String(n).padStart(2, "0");
+        const now = new Date();
+        const todayStr = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+        const tmr = new Date(now.getTime() + 86400000);
+        const tmrStr = `${tmr.getFullYear()}-${pad2(tmr.getMonth() + 1)}-${pad2(tmr.getDate())}`;
+        if (preDate) {
+            preDate.min = todayStr;
+            if (!preDate.value) preDate.value = tmrStr;
+        }
+        window.__kulchaTimingMode = "now";
+        timingRow.addEventListener("click", e => {
+            const btn = e.target.closest("[data-timing]");
+            if (!btn) return;
+            window.__kulchaTimingMode = btn.dataset.timing;
+            timingRow.querySelectorAll("[data-timing]").forEach(b => b.classList.toggle("active", b === btn));
+            preWrap.hidden = window.__kulchaTimingMode !== "preorder";
+        });
+        window.__kulchaComposeNote = function (rawNote) {
+            const clean = String(rawNote || "").trim();
+            if (window.__kulchaTimingMode !== "preorder") return clean;
+            const dVal = (document.getElementById("ofPreDate")?.value || "").trim();
+            const tVal = (document.getElementById("ofPreTime")?.value || "18:00").trim();
+            if (!dVal) return clean;
+            const parts = dVal.split("-");
+            const niceDate = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : dVal;
+            const prefix = `[Oldindan buyurtma: ${niceDate} · ${tVal}]`;
+            return clean ? `${prefix} ${clean}` : prefix;
+        };
+    })();
+
 </script>
 @include('partials.anti-inspect')
 </body>
