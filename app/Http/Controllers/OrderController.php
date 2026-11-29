@@ -14,6 +14,13 @@ class OrderController extends Controller
     /** Mijozdan buyurtma qabul qilish. */
     public function store(Request $request)
     {
+        // Botlarga qarshi yashirin honeypot himoyasi
+        if (trim((string) $request->input('website', '')) !== '') {
+            return response()->json([
+                'success' => false,
+                'message' => 'So‘rov rad etildi.',
+            ], 422);
+        }
         if (! auth()->check()) {
             return response()->json([
                 'success' => false,
@@ -55,6 +62,18 @@ class OrderController extends Controller
         foreach ($data['items'] as $item) {
             $preSubtotal += ((float) $item['price']) * ((int) $item['quantity']);
         }
+        // 20 soniyalik dublikat buyurtma himoyasi (bir xil telefon va summadan qayta tushmasligi uchun)
+        $recentDuplicate = Order::where('customer_phone', $data['customer_phone'])
+            ->where('subtotal', $preSubtotal)
+            ->where('created_at', '>=', now()->subSeconds(20))
+            ->exists();
+        if ($recentDuplicate) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Buyurtmangiz allaqachon qabul qilingan. Iltimos, biroz kuting.',
+            ], 429);
+        }
+
         if ($siteCfg['min_order_amount'] > 0 && $preSubtotal < $siteCfg['min_order_amount']) {
             return response()->json([
                 'success' => false,

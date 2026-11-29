@@ -224,6 +224,7 @@ Route::get('/mahsulotlar/{product}', function (Product $product) {
 // ========================================
 
 Route::post('/orders', [OrderController::class, 'store'])
+    ->middleware('throttle:5,1')
     ->name('orders.store');
 
 Route::get('/buyurtma-holati', [OrderController::class, 'trackPage'])

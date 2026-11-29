@@ -2119,6 +2119,24 @@
         // Sarlavha doim sokin va tartibli qoladi (miltillash olib tashlangan)
         document.title = baseTitle;
     })();
+
+  // Global double-click himoyasi (barcha formalarda 2 marta bosilishni bloklash)
+  document.addEventListener('submit', function (e) {
+    const form = e.target;
+    if (!form || form.tagName !== 'FORM' || e.defaultPrevented) return;
+    if (form.dataset.submitting === '1') {
+      e.preventDefault();
+      return;
+    }
+    form.dataset.submitting = '1';
+    const btns = form.querySelectorAll('button[type="submit"], input[type="submit"], button:not([type])');
+    btns.forEach(b => { b.disabled = true; b.style.opacity = '0.72'; });
+    setTimeout(() => {
+      form.dataset.submitting = '0';
+      btns.forEach(b => { b.disabled = false; b.style.opacity = ''; });
+    }, 6000);
+  });
+
 </script>
 
 </body>

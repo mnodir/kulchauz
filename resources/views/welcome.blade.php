@@ -4121,6 +4121,7 @@ body.solid-header .navbar {
                     <div class="of-card" id="ofPayNote">Buyurtma yetkazib berilganda tanlangan usulda to‘lov qilasiz. Oldindan to‘lash shart emas.</div>
                     <div class="of-summary" id="ofSummary"></div>
                     <div class="of-total"><span>Jami</span><b id="ofTotal">0 so'm</b></div>
+                    <input type="text" id="ofWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
                     <button class="btn btn-primary" id="ofSubmit" type="button">Buyurtma berish</button>
                     <p style="font-size:12px;color:var(--text-muted);text-align:center">Minimal buyurtma: {{ number_format($siteSettings['min_order_amount'] ?? 30000, 0, '.', ' ') }} so'm@if(($siteSettings['delivery_fee'] ?? 0) > 0) · Yetkazish: {{ number_format($siteSettings['delivery_fee'], 0, '.', ' ') }} so'm · {{ number_format($siteSettings['free_delivery_from'] ?? 200000, 0, '.', ' ') }} so'mdan yuqori buyurtmaga bepul@endif</p>
                 </div>
@@ -6202,6 +6203,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     });
 
     $("#ofSubmit").addEventListener("click", async () => {
+        if ($("#ofSubmit").disabled) return;
         const name = ofName.value.trim();
         const phone = ofPhone.value.trim();
         const addr = ofAddr.value.trim();
@@ -6274,6 +6276,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                     note: (typeof window.__kulchaComposeNote === "function" ? window.__kulchaComposeNote(ofNote.value) : ofNote.value.trim()),
                     delivery_type: deliveryMode,
                     payment_method: payMode,
+                    website: (document.getElementById("ofWebsite")?.value || ""),
                     items: items
                 })
             });
