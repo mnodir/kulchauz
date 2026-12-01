@@ -4,6 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#F6F0E4">
 
     <title>Kulcha — Kuryer kabineti</title>
@@ -297,10 +298,16 @@
 
         .status.pending,
         .status.accepted,
-        .status.processing,
         .status.new {
             background: var(--gold-light);
             color: #80601D;
+            border: 1px solid #E5D09F;
+        }
+
+        .status.processing {
+            background: #DBEAFE;
+            color: #1E40AF;
+            border: 1px solid #93C5FD;
         }
 
         .status.ready {
@@ -1115,13 +1122,53 @@
             position:sticky;
             top:0;
             z-index:20;
-            margin:0 -20px 22px;
-            padding:16px 20px!important;
-            background:rgba(250,246,238,.84);
+            margin:0 0 18px;
+            padding:14px 16px!important;
+            background:rgba(250,246,238,.92);
             backdrop-filter:blur(16px);
             -webkit-backdrop-filter:blur(16px);
             border-bottom:1px solid rgba(107,74,50,.11)!important;
-            border-radius:0 0 22px 22px;
+            border-radius:0 0 20px 20px;
+            flex-wrap:wrap;
+            gap:10px 14px!important;
+        }
+        .top-right{
+            display:flex;
+            align-items:center;
+            gap:8px!important;
+            flex-wrap:wrap;
+            flex-shrink:0;
+        }
+        .top-right form{margin:0}
+        @media(max-width:640px){
+            .topbar{
+                flex-direction:column;
+                align-items:stretch;
+                padding:12px 12px!important;
+                gap:10px!important;
+            }
+            .brand{
+                width:100%;
+            }
+            .top-right{
+                width:100%;
+                display:grid;
+                grid-template-columns:1fr auto auto;
+                gap:8px!important;
+                align-items:stretch;
+            }
+            .top-right .logout{
+                width:100%;
+                min-height:38px;
+                padding:0 12px;
+                font-size:12px;
+                display:inline-flex;
+                align-items:center;
+                justify-content:center;
+            }
+            .top-right form{
+                display:flex;
+            }
         }
         .brand-mark{
             border-radius:14px!important;
@@ -1226,12 +1273,12 @@
 
         <div class="stat">
             <div class="stat-label">Faol</div>
-            <div class="stat-number">{{ $activeCount }}</div>
+            <div class="stat-number" id="courierStatActive">{{ $activeCount }}</div>
         </div>
 
         <div class="stat">
             <div class="stat-label">Yetkazilgan</div>
-            <div class="stat-number">{{ $completedCount }}</div>
+            <div class="stat-number" id="courierStatDone">{{ $completedCount }}</div>
         </div>
     </section>
 
@@ -1388,7 +1435,7 @@
                     };
                 @endphp
 
-                <article class="order-card" data-day="{{ $dayBucket }}" data-panel="{{ $panelBucket }}">
+                <article class="order-card" data-order-id="{{ $order->id }}" data-order-number="#{{ $order->order_number ?? $order->id }}" data-status-url="{{ route('courier.orders.status', $order) }}" data-pay="{{ $order->payment_method ?? 'cash' }}" data-day="{{ $dayBucket }}" data-panel="{{ $panelBucket }}">
                     <div class="order-head">
                         <div>
                             <div class="order-number">
@@ -1400,9 +1447,19 @@
                         </div>
 
                         @if($order->courier_id === null && !in_array($status, ['completed', 'cancelled'], true))
-                            <span class="status ready" style="background:#FEF3C7;color:#92400E;border-color:#F59E0B">
-                                ⚡ Bo‘sh — qabul qiling
-                            </span>
+                            @if($status === 'ready')
+                                <span class="status ready">
+                                    ✓ Tayyor · Bo‘sh — qabul qiling
+                                </span>
+                            @elseif($status === 'processing')
+                                <span class="status processing">
+                                    👨‍🍳 Tayyorlanmoqda · Bo‘sh
+                                </span>
+                            @else
+                                <span class="status new" style="background:#FEF3C7;color:#92400E;border-color:#F59E0B">
+                                    ⚡ Bo‘sh · {{ $statusLabel }}
+                                </span>
+                            @endif
                         @elseif(!in_array($status, ['completed', 'cancelled'], true))
                             <span class="status {{ $status }}">
                                 ✓ Qabul qilingan · {{ $statusLabel }}
@@ -1608,6 +1665,7 @@
                                 @if(!in_array($status, ['completed', 'cancelled'], true))
                                     @if($order->courier_id === null)
                                         <form method="POST"
+                                              class="js-courier-status-form"
                                               action="{{ route('courier.orders.status', $order) }}">
                                             @csrf
                                             <input type="hidden" name="status" value="claim">
@@ -1617,13 +1675,13 @@
                                         </form>
                                     @elseif($status !== 'on_the_way')
                                         <form method="POST"
-                                              action="{{ route('courier.orders.status', $order) }}"
-                                              data-map-url="{{ $mapUrl ?? '' }}"
-                                              onsubmit="if(!confirm('Buyurtmani yetkazilmoqda deb belgilaysizmi?')) return false; if(this.dataset.mapUrl){ window.open(this.dataset.mapUrl, '_blank', 'noopener'); } return true;">
+                                              class="js-courier-status-form"
+                                              data-confirm="Buyurtmani yetkazilmoqda deb belgilaysizmi?"
+                                              action="{{ route('courier.orders.status', $order) }}">
                                             @csrf
                                             <input type="hidden" name="status" value="on_the_way">
                                             <button class="action-btn btn-start" type="submit">
-                                                → Yetkazilmoqda (+ Xarita)
+                                                → Yetkazilmoqda
                                             </button>
                                         </form>
                                     @else
@@ -1856,23 +1914,31 @@
             if (targetBtn) setTimeout(() => openReceiptFromBtn(targetBtn), 120);
         }
 
-        // Yetkazildi -> To'lov turini tanlash modali
+        // Yetkazildi -> To'lov turini tanlash modali (delegatsiya orqali dinamik tugmalarda ham ishlaydi)
         const compModal = document.getElementById('completeOrderModal');
         const compForm = document.getElementById('completeOrderForm');
         const compMeta = document.getElementById('completeOrderMeta');
         const compClose = document.getElementById('completeOrderClose');
+        let activeCompleteCard = null;
         function closeComp() { compModal?.classList.remove('open'); compModal?.setAttribute('aria-hidden', 'true'); }
-        document.querySelectorAll('.js-open-complete').forEach(btn => {
-            btn.addEventListener('click', () => {
-                if (!compModal || !compForm) return;
-                compForm.action = btn.dataset.action || '';
-                if (compMeta) {
-                    compMeta.innerHTML = 'Buyurtma <strong>' + esc(btn.dataset.order) + '</strong> · Jami: <strong>' + esc(btn.dataset.total) + '</strong>';
-                }
-                compModal.classList.add('open');
-                compModal.setAttribute('aria-hidden', 'false');
-            });
+        document.addEventListener('click', e => {
+            const btn = e.target.closest('.js-open-complete');
+            if (!btn || !compModal || !compForm) return;
+            activeCompleteCard = btn.closest('.order-card');
+            compForm.action = btn.dataset.action || '';
+            compForm.dataset.orderId = activeCompleteCard?.dataset.orderId || '';
+            if (compMeta) {
+                compMeta.innerHTML = 'Buyurtma <strong>' + esc(btn.dataset.order) + '</strong> · Jami: <strong>' + esc(btn.dataset.total) + '</strong>';
+            }
+            compModal.classList.add('open');
+            compModal.setAttribute('aria-hidden', 'false');
         });
+        window.kulchaOpenReceiptById = function (oid) {
+            const targetBtn = document.querySelector('.js-open-receipt[data-order-id="' + oid + '"]');
+            if (targetBtn) openReceiptFromBtn(targetBtn);
+        };
+        window.kulchaCloseCompleteModal = closeComp;
+        window.kulchaGetActiveCompleteCard = () => activeCompleteCard;
         compClose?.addEventListener('click', closeComp);
         compModal?.addEventListener('click', e => { if (e.target === compModal) closeComp(); });
         document.addEventListener('keydown', e => { if (e.key === 'Escape' && compModal?.classList.contains('open')) closeComp(); });
@@ -1921,18 +1987,189 @@
 </script>
 
 <script>
-    // Tugma bosilganda takroriy yuborishni oldini olish
-    document.querySelectorAll('.order-actions form').forEach(function (form) {
-        form.addEventListener('submit', function () {
-            const button = form.querySelector('button[type="submit"]');
+    // Reloadsiz (0-reload) AJAX orqali buyurtma holatini joyida yangilash
+    (function () {
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
+        let toastEl = null;
+        let toastTimer = null;
 
-            if (button) {
-                button.disabled = true;
-                button.style.opacity = '.65';
-                button.textContent = 'Yuborilmoqda...';
+        function showCourierToast(msg, isError) {
+            if (!toastEl) {
+                toastEl = document.createElement('div');
+                toastEl.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%) translateY(16px);z-index:10050;padding:11px 18px;border-radius:999px;font-size:13px;font-weight:700;box-shadow:0 14px 34px rgba(24,14,8,.28);opacity:0;transition:opacity .22s ease,transform .22s ease;pointer-events:none;max-width:calc(100vw - 28px);text-align:center';
+                document.body.appendChild(toastEl);
+            }
+            toastEl.textContent = msg;
+            toastEl.style.background = isError ? '#8E2A1E' : '#1E3A1E';
+            toastEl.style.color = '#FFFDF9';
+            requestAnimationFrame(() => {
+                toastEl.style.opacity = '1';
+                toastEl.style.transform = 'translateX(-50%) translateY(0)';
+            });
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.style.opacity = '0';
+                toastEl.style.transform = 'translateX(-50%) translateY(16px)';
+            }, 2800);
+        }
+
+        function escAttr(s) {
+            return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+        }
+
+        function renderFinishedHtml(payMethod) {
+            if (payMethod === 'click') {
+                return '<div class="finished">✓ Yetkazildi · <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3h-1M14 20h3M20 20h1"/></svg>QR-kod orqali to‘landi</div>';
+            }
+            if (payMethod === 'payme') return '<div class="finished">✓ Yetkazildi · 💳 Payme orqali to‘landi</div>';
+            if (payMethod === 'card') return '<div class="finished">✓ Yetkazildi · 💳 Karta orqali to‘landi</div>';
+            return '<div class="finished">✓ Yetkazildi · 💵 Naqd pul olindi</div>';
+        }
+
+        async function submitStatusAjax(url, payload, onBusy, onDone) {
+            onBusy?.();
+            try {
+                const res = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok || !data.ok) {
+                    showCourierToast(data.message || 'Xatolik yuz berdi, qayta urinib ko‘ring.', true);
+                    return null;
+                }
+                if (typeof window.kulchaSyncCourierSig === 'function') {
+                    window.kulchaSyncCourierSig();
+                }
+                showCourierToast(data.message || 'Holat yangilandi!', false);
+                return data;
+            } catch (_) {
+                showCourierToast('Server bilan bog‘lanib bo‘lmadi.', true);
+                return null;
+            } finally {
+                onDone?.();
+            }
+        }
+
+        // 1) Buyurtmani qabul qilish (claim) va Yetkazilmoqda (on_the_way) — 0-reload
+        document.addEventListener('submit', async function (e) {
+            const form = e.target.closest('.js-courier-status-form');
+            if (!form) return;
+            e.preventDefault();
+            if (form.dataset.busy === '1') return;
+
+            const confirmMsg = form.dataset.confirm;
+            if (confirmMsg && !confirm(confirmMsg)) return;
+
+            const card = form.closest('.order-card');
+            const btn = form.querySelector('button[type="submit"]');
+            const nextStatus = form.querySelector('input[name="status"]')?.value || '';
+            const origText = btn ? btn.textContent : '';
+
+            form.dataset.busy = '1';
+            const data = await submitStatusAjax(
+                form.action,
+                { status: nextStatus },
+                () => {
+                    if (btn) { btn.disabled = true; btn.style.opacity = '.65'; btn.textContent = 'Saqlanmoqda...'; }
+                },
+                () => {
+                    form.dataset.busy = '0';
+                    if (btn && btn.isConnected) { btn.disabled = false; btn.style.opacity = ''; btn.textContent = origText; }
+                }
+            );
+
+            if (!data || !card) return;
+            const badge = card.querySelector('.order-head .status');
+            const mainBox = card.querySelector('.order-actions-main');
+            const actionUrl = card.dataset.statusUrl || form.action;
+            const orderNum = card.dataset.orderNumber || '';
+            const orderTotal = card.querySelector('.total-value')?.textContent?.trim() || card.querySelector('.js-open-qr')?.dataset.total || '';
+            const payVal = card.dataset.pay || 'cash';
+
+            if (nextStatus === 'claim') {
+                if (badge) {
+                    badge.className = 'status ' + data.status;
+                    badge.removeAttribute('style');
+                    badge.textContent = '✓ Qabul qilingan · ' + (data.status_label || data.status);
+                }
+                card.dataset.panel = data.status;
+                if (mainBox) {
+                    mainBox.innerHTML =
+                        '<form method="POST" class="js-courier-status-form" data-confirm="Buyurtmani yetkazilmoqda deb belgilaysizmi?" action="' + escAttr(actionUrl) + '">' +
+                        '<input type="hidden" name="status" value="on_the_way">' +
+                        '<button class="action-btn btn-start" type="submit">→ Yetkazilmoqda</button>' +
+                        '</form>';
+                }
+            } else if (nextStatus === 'on_the_way') {
+                if (badge) {
+                    badge.className = 'status on_the_way';
+                    badge.removeAttribute('style');
+                    badge.textContent = '✓ Qabul qilingan · Yetkazilmoqda';
+                }
+                card.dataset.panel = 'on_the_way';
+                if (mainBox) {
+                    mainBox.innerHTML =
+                        '<button type="button" class="action-btn btn-done js-open-complete" ' +
+                        'data-action="' + escAttr(actionUrl) + '" ' +
+                        'data-order="' + escAttr(orderNum) + '" ' +
+                        'data-total="' + escAttr(orderTotal) + '" ' +
+                        'data-pay="' + escAttr(payVal) + '">' +
+                        '✓ Yetkazildi (To‘lovni belgilash)</button>';
+                }
             }
         });
-    });
+
+        // 2) Yetkazildi (To'lov turini belgilash modali) — 0-reload
+        const compForm = document.getElementById('completeOrderForm');
+        if (compForm) {
+            let chosenPay = 'cash';
+            compForm.querySelectorAll('button[name="payment_method"]').forEach(b => {
+                b.addEventListener('click', () => { chosenPay = b.value || 'cash'; });
+            });
+            compForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                if (compForm.dataset.busy === '1') return;
+                const payMethod = e.submitter?.value || chosenPay || 'cash';
+                const btns = compForm.querySelectorAll('button[type="submit"]');
+                compForm.dataset.busy = '1';
+                const data = await submitStatusAjax(
+                    compForm.action,
+                    { status: 'completed', payment_method: payMethod },
+                    () => { btns.forEach(b => { b.disabled = true; b.style.opacity = '.65'; }); },
+                    () => { compForm.dataset.busy = '0'; btns.forEach(b => { b.disabled = false; b.style.opacity = ''; }); }
+                );
+                if (!data) return;
+                if (typeof window.kulchaCloseCompleteModal === 'function') window.kulchaCloseCompleteModal();
+                const card = (typeof window.kulchaGetActiveCompleteCard === 'function' ? window.kulchaGetActiveCompleteCard() : null)
+                    || document.querySelector('.order-card[data-order-id="' + data.order_id + '"]');
+                if (card) {
+                    const badge = card.querySelector('.order-head .status');
+                    if (badge) {
+                        badge.className = 'status completed';
+                        badge.removeAttribute('style');
+                        badge.textContent = 'Yetkazildi';
+                    }
+                    card.dataset.panel = 'completed';
+                    const mainBox = card.querySelector('.order-actions-main');
+                    if (mainBox) mainBox.innerHTML = renderFinishedHtml(data.payment_method || payMethod);
+                }
+                const actEl = document.getElementById('courierStatActive');
+                const doneEl = document.getElementById('courierStatDone');
+                if (actEl) actEl.textContent = String(Math.max(0, (parseInt(actEl.textContent, 10) || 0) - 1));
+                if (doneEl) doneEl.textContent = String((parseInt(doneEl.textContent, 10) || 0) + 1);
+                if (typeof window.kulchaOpenReceiptById === 'function' && data.order_id) {
+                    setTimeout(() => window.kulchaOpenReceiptById(data.order_id), 150);
+                }
+            });
+        }
+    })();
 
     // Jonli avtomatik yangilanish (har 5 s), ovozli signal (har 15 s), miltillovchi sarlavha va Desktop xabar
     (function () {
@@ -2080,7 +2317,7 @@
             );
         }
 
-        async function check() {
+        async function check(silentSync) {
             try {
                 const res = await fetch(pollUrl, { headers: { 'Accept': 'application/json' } });
                 if (!res.ok) return;
@@ -2089,8 +2326,8 @@
                 readyCount = Number(d.ready_count || 0);
                 pendingCount = Number(d.pending_count || 0);
 
-                if (lastSig === null) {
-                    lastSig = d.signature;
+                if (silentSync || lastSig === null) {
+                    if (d.signature) lastSig = d.signature;
                 } else if (d.signature && d.signature !== lastSig) {
                     lastSig = d.signature;
                     playChime();
@@ -2106,8 +2343,10 @@
             } catch (_) {}
         }
 
-        check();
-        setInterval(check, 5000);
+        window.kulchaSyncCourierSig = () => check(true);
+
+        check(false);
+        setInterval(() => check(false), 5000);
 
         // Tayyor yoki kutilayotgan buyurtma bor paytda har 15 soniyada eslatma signali
         setInterval(() => {
@@ -2120,10 +2359,11 @@
         document.title = baseTitle;
     })();
 
-  // Global double-click himoyasi (barcha formalarda 2 marta bosilishni bloklash)
+  // Global double-click himoyasi (oddiy formalarda 2 marta bosilishni bloklash)
   document.addEventListener('submit', function (e) {
     const form = e.target;
     if (!form || form.tagName !== 'FORM' || e.defaultPrevented) return;
+    if (form.classList.contains('js-courier-status-form') || form.id === 'completeOrderForm') return;
     if (form.dataset.submitting === '1') {
       e.preventDefault();
       return;

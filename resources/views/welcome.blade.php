@@ -2759,6 +2759,325 @@ main > section{ overflow: visible; }
         html.js-reveal-ready #about .story-visual.reveal,
         html.js-reveal-ready #about .story-copy.reveal{transition-duration:.75s!important}
         html.js-reveal-ready #about .story-copy.reveal > *{transition-duration:.65s!important}
+        
+        /* ===== SENIOR LUXURY FULL-PAGE PROFILE & ORDERS (DESKTOP + MOBILE) ===== */
+        .prof-desk-backdrop{display:none!important}
+        .prof-desk-back{
+            display:none;
+            align-items:center;
+            gap:6px;
+            height:38px;
+            padding:0 15px;
+            border-radius:999px;
+            border:1px solid rgba(90,38,16,.16);
+            background:#fff;
+            color:#3a1e10;
+            font-size:13px;
+            font-weight:700;
+            cursor:pointer;
+            box-shadow:0 4px 14px -6px rgba(42,18,8,.16);
+            transition:transform .24s cubic-bezier(.22,1,.36,1),background .2s ease,color .2s ease,border-color .2s ease;
+        }
+        .prof-desk-back:hover{background:#3a1e10;border-color:#3a1e10;color:#fff8ee;transform:translateX(-2px)}
+        @keyframes profPageIn{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+
+        /* Shared luxury styling for #profile & #orders (works on ALL screen sizes!) */
+        #profile .prof-head,#orders .orders-head{
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:12px;
+            margin-bottom:22px;
+        }
+        #profile .prof-head h2,#orders .orders-head h2{
+            margin:0;
+            font-family:"Playfair Display",Georgia,serif!important;
+            font-size:clamp(26px,3.2vw,36px)!important;
+            font-weight:600!important;
+            color:#26160D!important;
+            letter-spacing:-.015em;
+        }
+        #profile .prof-pill{
+            padding:6px 13px;
+            border-radius:999px;
+            border:1px solid rgba(90,38,16,.16);
+            background:rgba(255,255,255,.78);
+            color:#6D5342;
+            font-size:11px;
+            font-weight:700;
+            letter-spacing:.12em;
+            text-transform:uppercase;
+        }
+        #profile .prof-hero{
+            position:relative;
+            overflow:hidden;
+            padding:24px!important;
+            margin-bottom:18px;
+            border-radius:24px!important;
+            background:
+                radial-gradient(360px circle at 92% 10%, rgba(245,195,112,.22), transparent 60%),
+                linear-gradient(135deg,#3A170E 0%,#5A2517 58%,#41190F 100%)!important;
+            color:#FFF8EE!important;
+            border:1px solid rgba(255,222,170,.16)!important;
+            box-shadow:0 22px 48px -20px rgba(42,16,8,.48)!important;
+            animation:profPageIn .5s cubic-bezier(.16,1,.3,1) both;
+        }
+        #profile .prof-user{
+            display:flex;
+            align-items:center;
+            gap:16px;
+        }
+        #profile .prof-avatar{
+            width:62px!important;
+            height:62px!important;
+            border-radius:50%!important;
+            flex:none;
+            overflow:hidden;
+            display:grid;
+            place-items:center;
+            background:linear-gradient(135deg,#F7DFBA,#E5B567)!important;
+            color:#341509!important;
+            font-family:"Playfair Display",Georgia,serif;
+            font-size:24px;
+            font-weight:700;
+            border:2px solid rgba(255,235,198,.55)!important;
+            box-shadow:0 10px 24px -8px rgba(0,0,0,.35)!important;
+        }
+        #profile .prof-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+        #profile .prof-user-meta{min-width:0;flex:1}
+        #profile .prof-user-meta h3{
+            margin:0 0 3px;
+            font-family:"Playfair Display",Georgia,serif;
+            font-size:22px;
+            font-weight:600;
+            color:#FFF9F0;
+            white-space:nowrap;
+            overflow:hidden;
+            text-overflow:ellipsis;
+        }
+        #profile .prof-user-meta p{
+            margin:0;
+            font-size:13.5px;
+            color:rgba(255,240,218,.74);
+            font-variant-numeric:tabular-nums;
+        }
+        #profile .prof-edit-chip{
+            flex:none;
+            padding:9px 16px!important;
+            border-radius:999px!important;
+            border:1px solid rgba(255,228,185,.34)!important;
+            background:rgba(255,244,225,.12)!important;
+            color:#FFF6E8!important;
+            font-size:12.5px!important;
+            font-weight:700!important;
+            text-decoration:none;
+            cursor:pointer;
+            backdrop-filter:blur(8px);
+            -webkit-backdrop-filter:blur(8px);
+            transition:background .22s ease,color .22s ease,transform .22s ease,border-color .22s ease;
+        }
+        #profile .prof-edit-chip:hover{
+            background:#F5CA7A!important;
+            border-color:#F5CA7A!important;
+            color:#2B1308!important;
+            transform:translateY(-1px);
+        }
+        #profile .prof-guest-title{font-family:"Playfair Display",Georgia,serif;font-size:22px;font-weight:600;margin-bottom:6px;color:#FFF8EE}
+        #profile .prof-guest-sub{font-size:13.5px;color:rgba(255,240,218,.76);margin:0 0 16px;line-height:1.5}
+        #profile .prof-guest-actions{display:flex;gap:10px;flex-wrap:wrap}
+        #profile .prof-guest-btn{padding:10px 18px;border-radius:12px!important;font-size:13.5px!important;font-weight:700;text-decoration:none;transition:transform .22s ease}
+        #profile .prof-guest-btn.primary{background:#F5CA7A!important;color:#2B1308!important}
+        #profile .prof-guest-btn.ghost{border:1px solid rgba(255,228,185,.38)!important;color:#FFF8EE!important}
+
+        /* Quick 2-column action cards */
+        #profile .prof-quick{
+            display:grid;
+            grid-template-columns:repeat(2,minmax(0,1fr));
+            gap:14px;
+            margin-bottom:20px;
+            animation:profPageIn .55s .06s cubic-bezier(.16,1,.3,1) both;
+        }
+        #profile .prof-qcard{
+            display:flex;
+            align-items:center;
+            gap:14px;
+            padding:16px 18px!important;
+            border-radius:20px!important;
+            background:#FFFFFF!important;
+            border:1px solid rgba(107,74,50,.12)!important;
+            box-shadow:0 12px 30px -16px rgba(45,24,12,.14)!important;
+            text-decoration:none;
+            color:#26160D;
+            transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .24s ease;
+        }
+        #profile .prof-qcard:hover{
+            transform:translateY(-3px);
+            border-color:rgba(200,146,59,.42)!important;
+            box-shadow:0 20px 38px -18px rgba(45,24,12,.22)!important;
+        }
+        #profile .prof-qic{
+            width:46px!important;
+            height:46px!important;
+            border-radius:14px!important;
+            flex:none;
+            display:grid;
+            place-items:center;
+            background:#F7EBD3!important;
+            color:#7A4414!important;
+            transition:transform .28s cubic-bezier(.22,1,.36,1);
+        }
+        #profile .prof-qic.blue{background:#E8F2FC!important;color:#1D5FA7!important}
+        #profile .prof-qcard:hover .prof-qic{transform:scale(1.07)}
+        #profile .prof-qic svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+        #profile .prof-qcard b,#profile .prof-qcard strong{display:block;font-size:15px;font-weight:700;color:#26160D}
+        #profile .prof-qcard span:not(.prof-qic){display:block;font-size:12.5px;color:#7D6A5B;margin-top:2px}
+
+        /* Grouped Settings List */
+        #profile .prof-sec-title{
+            font-size:11.5px;
+            font-weight:800;
+            letter-spacing:.14em;
+            text-transform:uppercase;
+            color:#8A7463;
+            margin:0 0 10px 4px;
+        }
+        #profile .prof-list{
+            border-radius:22px!important;
+            background:#FFFFFF!important;
+            border:1px solid rgba(107,74,50,.12)!important;
+            box-shadow:0 14px 34px -16px rgba(45,24,12,.13)!important;
+            overflow:hidden;
+            margin-bottom:18px;
+            animation:profPageIn .58s .12s cubic-bezier(.16,1,.3,1) both;
+        }
+        #profile .prof-row{
+            width:100%;
+            display:flex;
+            align-items:center;
+            gap:14px;
+            padding:15px 18px!important;
+            border:0;
+            border-bottom:1px solid rgba(107,74,50,.08);
+            background:transparent;
+            text-align:left;
+            text-decoration:none;
+            color:#26160D;
+            cursor:pointer;
+            transition:background .2s ease;
+        }
+        #profile .prof-row:last-child{border-bottom:0}
+        #profile .prof-row:hover{background:rgba(200,146,59,.07)}
+        #profile .pr-ic{
+            width:42px!important;
+            height:42px!important;
+            border-radius:13px!important;
+            flex:none;
+            display:grid;
+            place-items:center;
+            background:#F6EFE4!important;
+            color:#4D2117!important;
+        }
+        #profile .pr-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+        #profile .pr-txt{min-width:0;flex:1}
+        #profile .pr-txt b,#profile .pr-txt strong{display:block;font-size:14.5px;font-weight:700;color:#26160D}
+        #profile .pr-txt span{display:block;font-size:12.5px;color:#7D6A5B;margin-top:2px}
+        #profile .pr-arr{
+            color:#9E8A7A;
+            font-size:19px;
+            line-height:1;
+            transition:transform .24s cubic-bezier(.22,1,.36,1),color .2s ease;
+        }
+        #profile .prof-row:hover .pr-arr{transform:translateX(4px);color:#4D2117}
+
+        /* Sign-out bar */
+        #profile .prof-logout-bar{animation:profPageIn .6s .18s cubic-bezier(.16,1,.3,1) both}
+        #profile .prof-logout-bar button{
+            width:100%;
+            height:48px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            gap:8px;
+            border-radius:16px!important;
+            border:1px solid rgba(142,27,18,.24)!important;
+            background:rgba(142,27,18,.04)!important;
+            color:#9B241A!important;
+            font-size:14px;
+            font-weight:700;
+            cursor:pointer;
+            transition:background .22s ease,color .22s ease,border-color .22s ease,transform .2s ease;
+        }
+        #profile .prof-logout-bar button:hover{
+            background:#9B241A!important;
+            border-color:#9B241A!important;
+            color:#fff!important;
+            transform:translateY(-1px);
+        }
+
+        /* Orders Full Page (#orders) */
+        #orders .ord-back{
+            display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:999px;
+            border:1px solid rgba(90,38,16,.16);background:#fff;color:#3a1e10;font-size:13px;font-weight:700;cursor:pointer;
+            transition:background .2s ease,color .2s ease,transform .2s ease;
+        }
+        #orders .ord-back:hover{background:#3a1e10;color:#fff;transform:translateX(-2px)}
+        #orders .ord-tabs{
+            display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;border-radius:16px;
+            background:rgba(77,33,23,.07);margin-bottom:18px;
+        }
+        #orders .ord-tabs button{
+            height:40px;border:0;border-radius:12px;background:transparent;color:#5A3B28;font-size:13.5px;font-weight:700;cursor:pointer;
+            transition:background .24s ease,color .24s ease,box-shadow .24s ease;
+        }
+        #orders .ord-tabs button.active{
+            background:linear-gradient(135deg,#4D2117,#752C1B);color:#FFF8EE;
+            box-shadow:0 8px 18px -8px rgba(77,33,23,.48);
+        }
+        #orders .ord-card,#orders .ord-empty{
+            padding:20px;border-radius:20px;background:#fff;border:1px solid rgba(107,74,50,.12);
+            box-shadow:0 12px 30px -16px rgba(45,24,12,.14);margin-bottom:14px;
+        }
+        #orders .ord-empty{text-align:center;padding:42px 24px}
+        #orders .ord-empty .big{width:54px;height:54px;margin:0 auto 14px;border-radius:16px;background:#F7EBD3;color:#7A4414;display:grid;place-items:center}
+        #orders .ord-empty .big svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8}
+        #orders .ord-empty b{display:block;font-size:16px;color:#26160D;margin-bottom:6px}
+        #orders .ord-empty span{font-size:13.5px;color:#7D6A5B}
+        #orders .ord-top,#orders .ord-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
+        #orders .ord-items{margin:10px 0;font-size:13.5px;color:#5A4537}
+        #orders .ord-again{margin-top:12px;width:100%;height:40px;border:0;border-radius:12px;background:#F7EBD3;color:#4D2117;font-weight:700;cursor:pointer}
+
+        @media (min-width:901px){
+            body.desk-prof-open main > section:not(#profile),
+            body.desk-prof-open .footer,
+            body.desk-orders-open main > section:not(#orders),
+            body.desk-orders-open .footer{
+                display:none!important;
+            }
+            body.desk-prof-open header,
+            body.desk-orders-open header{
+                background:rgba(44,22,12,.92)!important;
+                backdrop-filter:blur(14px)!important;
+                -webkit-backdrop-filter:blur(14px)!important;
+            }
+            body.desk-prof-open,
+            body.desk-orders-open{
+                background:
+                    radial-gradient(880px 520px at 14% 0%, rgba(212,163,83,.14), transparent 58%),
+                    radial-gradient(700px 440px at 90% 10%, rgba(142,42,30,.06), transparent 55%),
+                    #FAF6EE!important;
+            }
+            body.desk-prof-open #profile,
+            body.desk-orders-open #orders{
+                display:block!important;
+                max-width:660px!important;
+                min-height:calc(100vh - 78px)!important;
+                margin:0 auto!important;
+                padding:112px 24px 72px!important;
+            }
+            body.desk-prof-open #profile .prof-desk-back{display:inline-flex!important}
+            .profile-modal{z-index:2100!important}
+        }
+
         /* ===== SENIOR EDITORIAL EXPANDING CINEMA GALLERY ===== */
         #gallery .gallery-stage{position:relative;margin-top:6px}
         #gallery .gallery-grid{
@@ -3917,8 +4236,9 @@ body.solid-header .navbar {
         </section>
 
         <!-- PROFIL -->
+        <div class="prof-desk-backdrop" id="profDeskBackdrop" aria-hidden="true"></div>
         <section class="section container only-app app-hidden" id="profile">
-            <div class="prof-head"><h2>Profil</h2><span class="prof-pill">Kulcha · Jizzax</span></div>
+            <div class="prof-head"><div style="display:flex;align-items:center;gap:12px"><button type="button" class="prof-desk-back" id="profDesktopClose" aria-label="Bosh sahifaga qaytish"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Bosh sahifa</span></button><h2>Profil</h2></div><span class="prof-pill">Kulcha · Jizzax</span></div>
 
             <div class="prof-hero">
                 @auth
@@ -7020,7 +7340,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
 
 <script>
 (() => {
-    const openButtons = document.querySelectorAll('#profileOpen, [data-profile-open]');
+    const openButtons = document.querySelectorAll('[data-profile-open]');
     const modal = document.getElementById('profileModal');
     if (!openButtons.length || !modal) return;
 
@@ -7780,6 +8100,76 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             const prefix = `[Oldindan buyurtma: ${niceDate} · ${tVal}]`;
             return clean ? `${prefix} ${clean}` : prefix;
         };
+    })();
+
+
+    // Kompyuter versiyasida profil tugmasi telefon versiyasidagi to'liq #profile hubni ochadi
+    (function () {
+        const isDesktop = () => window.innerWidth > 900;
+        const backdrop = document.getElementById("profDeskBackdrop");
+        const closeBtn = document.getElementById("profDesktopClose");
+        const openBtn = document.getElementById("profileOpen");
+
+        function closeDesktopProfile() {
+            document.body.classList.remove("desk-prof-open", "desk-orders-open");
+            if (location.hash === "#profile" || location.hash === "#orders") {
+                if (history.replaceState) history.replaceState(null, "", location.pathname);
+            }
+        }
+        function openDesktopProfile() {
+            document.body.classList.remove("desk-orders-open");
+            document.body.classList.add("desk-prof-open");
+            if (history.replaceState) history.replaceState(null, "", "#profile");
+            window.scrollTo({ top: 0, behavior: "auto" });
+        }
+        function openDesktopOrders() {
+            document.body.classList.remove("desk-prof-open");
+            document.body.classList.add("desk-orders-open");
+            if (history.replaceState) history.replaceState(null, "", "#orders");
+            if (window.renderOrdersPage) window.renderOrdersPage();
+            window.scrollTo({ top: 0, behavior: "auto" });
+        }
+
+        if (openBtn) {
+            openBtn.addEventListener("click", (e) => {
+                e.preventDefault();
+                if (isDesktop()) {
+                    openDesktopProfile();
+                } else {
+                    const mobP = document.querySelector('.mob-nav a[href="#profile"]');
+                    if (mobP) mobP.click();
+                    else openDesktopProfile();
+                }
+            });
+        }
+        if (backdrop) backdrop.addEventListener("click", closeDesktopProfile);
+        if (closeBtn) closeBtn.addEventListener("click", closeDesktopProfile);
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && (document.body.classList.contains("desk-prof-open") || document.body.classList.contains("desk-orders-open"))) {
+                closeDesktopProfile();
+            }
+        });
+        document.addEventListener("click", (e) => {
+            if (!isDesktop()) return;
+            if (e.target.closest('#profile a[href="#orders"]')) {
+                e.preventDefault();
+                openDesktopOrders();
+                return;
+            }
+            if (e.target.closest("#ordersBack") && document.body.classList.contains("desk-orders-open")) {
+                e.preventDefault();
+                openDesktopProfile();
+                return;
+            }
+            if (e.target.closest('#profile a[href="#contact"], header a[href^="#"]')) {
+                closeDesktopProfile();
+            }
+        });
+        if (isDesktop() && location.hash === "#profile") {
+            openDesktopProfile();
+        } else if (isDesktop() && location.hash === "#orders") {
+            openDesktopOrders();
+        }
     })();
 
 </script>

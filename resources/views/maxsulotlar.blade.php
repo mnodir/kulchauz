@@ -997,8 +997,8 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
     </div>
     <ul class="nav-links" id="navLinks">
       <li><a href="/">Bosh sahifa</a></li>
-      <li><a href="/mahsulotlar" class="active">Mahsulotlar</a></li>
-      <li><a href="/#promo">Chegirmalar</a></li>
+      <li><a href="/mahsulotlar" data-nav-catalog class="{{ ($initialMode ?? '') === 'promo' ? '' : 'active' }}">Mahsulotlar</a></li>
+      <li><a href="/chegirmalar" data-nav-promo class="{{ ($initialMode ?? '') === 'promo' ? 'active' : '' }}">Chegirmalar</a></li>
       <li><a href="/#gallery">Galereya</a></li>
       <li><a href="/#about">Biz haqimizda</a></li>
       <li><a href="/#contact">Aloqa</a></li>
@@ -1038,7 +1038,7 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
         <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
         <span>Asosiy</span>
     </a>
-    <a href="/mahsulotlar" class="active" aria-current="page" aria-label="Katalog">
+    <a href="/mahsulotlar" data-nav-catalog class="{{ ($initialMode ?? '') === 'promo' ? '' : 'active' }}" aria-label="Katalog">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.6 13.11 5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11Z"/><path d="m10.5 9.5-1-2.29C9.2 6.48 8.8 6 8 6H4.5C2.79 6 2 6.5 2 8.5a7.71 7.71 0 0 0 2 4.83"/><path d="M8 6c0-1.55.24-4-2-4-2 0-2.5 2.17-2.5 4"/><path d="m14.5 13.5 2.29 1c.73.3 1.21.7 1.21 1.5v3.5c0 1.71-.5 2.5-2.5 2.5a7.71 7.71 0 0 1-4.83-2"/><path d="M18 16c1.55 0 4-.24 4 2 0 2-2.17 2.5-4 2.5"/></svg>
         <span>Katalog</span>
     </a>
@@ -1046,7 +1046,7 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
         <span class="mob-cart-count" id="mobCartCount" hidden>0</span>
     </button>
-    <a href="/#promo" aria-label="Chegirmalar">
+    <a href="/chegirmalar" data-nav-promo class="{{ ($initialMode ?? '') === 'promo' ? 'active' : '' }}" aria-label="Chegirmalar">
         <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a1.2 1.2 0 0 1 0 1.8Z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>
         <span>Chegirmalar</span>
     </a>
@@ -1341,6 +1341,7 @@ const I18N_CAT = {
     "Xayrli kech": "Добрый вечер",
     "Kategoriyalar": "Категории",
     "Bosh ekran": "Главный экран",
+    "Hozircha chegirmadagi mahsulotlar yo'q.": "Сейчас нет товаров со скидкой.",
     "ta": "шт",
     "savatga qo'shildi!": "добавлено в корзину!",
     "savatdan o'chirildi.": "удалено из корзины.",
@@ -1483,6 +1484,7 @@ const I18N_CAT = {
     "Xayrli kech": "Good evening",
     "Kategoriyalar": "Categories",
     "Bosh ekran": "Home",
+    "Hozircha chegirmadagi mahsulotlar yo'q.": "No discounted products right now.",
     "ta": "items",
     "savatga qo'shildi!": "added to cart!",
     "savatdan o'chirildi.": "removed from cart.",
@@ -1644,7 +1646,8 @@ function isPromoWindow() {
   return m >= 18 * 60 && m < 24 * 60;
 }
 // Chegirma faqat 18:00 — 00:00 (Toshkent vaqti) oralig'ida amal qiladi
-const hasSale = p => isPromoWindow() && p.promoPrice > 0 && p.promoPrice < p.price;
+const isPromoProduct = p => p.promoPrice > 0 && p.promoPrice < p.price;
+const hasSale = p => isPromoWindow() && isPromoProduct(p);
 const priceOf = p => hasSale(p) ? p.promoPrice : p.price;
 const salePct = p => Math.max(1, Math.round((1 - p.promoPrice / p.price) * 100));
 let _lastPromoWin = isPromoWindow();
@@ -1694,7 +1697,8 @@ const hasHashCat = CATEGORIES.some(c => "#" + c.id === location.hash);
 let activeCat = CATEGORIES.length
   ? (hasHashCat ? location.hash.slice(1) : CATEGORIES[0].id)
   : "";
-let menuMode = hasHashCat ? "products" : "categories";
+const INITIAL_MODE = @json($initialMode ?? "");
+let menuMode = (INITIAL_MODE === "promo" || location.pathname === "/chegirmalar") ? "promo" : (hasHashCat ? "products" : "categories");
 const qtys = {};
 
 function updateSamiHero() {
@@ -1715,6 +1719,11 @@ function getCatPhoto(c) {
   return firstProd ? firstProd.image : "/assets/images/galery1.jpg";
 }
 
+function syncPromoNavActive(isPromo) {
+  $$("[data-nav-promo]").forEach(el => el.classList.toggle("active", !!isPromo));
+  $$("[data-nav-catalog]").forEach(el => el.classList.toggle("active", !isPromo));
+}
+
 function setMenuMode(mode, catId) {
   menuMode = mode;
   if (catId) activeCat = catId;
@@ -1722,7 +1731,8 @@ function setMenuMode(mode, catId) {
   const prodWrap = $("#catProductsWrap");
   const heroHome = $("#samiHeroHome");
   const heroBack = $("#samiHeroBack");
-  if (mode === "products") {
+  syncPromoNavActive(mode === "promo");
+  if (mode === "products" || mode === "promo") {
     if (showcase) showcase.hidden = true;
     if (prodWrap) {
       prodWrap.hidden = false;
@@ -1732,15 +1742,18 @@ function setMenuMode(mode, catId) {
     }
     if (heroHome) heroHome.hidden = true;
     if (heroBack) heroBack.hidden = false;
+    if (mode === "promo" && history.replaceState) {
+      history.replaceState(null, "", "/chegirmalar");
+    }
     updateSamiHero();
-    renderProducts();
+    renderProducts(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
   } else {
     if (showcase) showcase.hidden = false;
     if (prodWrap) prodWrap.hidden = true;
     if (heroHome) heroHome.hidden = false;
     if (heroBack) heroBack.hidden = true;
-    if (history.replaceState) history.replaceState(null, "", location.pathname);
+    if (history.replaceState) history.replaceState(null, "", "/mahsulotlar");
     renderSamiShowcase(true);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1801,6 +1814,17 @@ document.addEventListener("click", e => {
   }
   if (e.target.closest("#backToCatsBtn")) {
     setMenuMode("categories");
+    return;
+  }
+  if (e.target.closest("[data-nav-promo]")) {
+    e.preventDefault();
+    setMenuMode("promo");
+    return;
+  }
+  if (e.target.closest("[data-nav-catalog]")) {
+    e.preventDefault();
+    setMenuMode("categories");
+    return;
   }
 });
 
@@ -1842,16 +1866,17 @@ function renderCats() {
 }
 
 function renderProducts(inPlaceOnly = false) {
-  const cat = CATEGORIES.find(c => c.id === activeCat);
-  if (!cat) {
+  const isPromoMode = menuMode === "promo";
+  const cat = isPromoMode ? null : CATEGORIES.find(c => c.id === activeCat);
+  if (!isPromoMode && !cat) {
     $("#catName").textContent = tr("Mahsulotlar");
     $("#catCount").textContent = PRODUCTS.length + " " + tr("ta mahsulot");
     $("#grid").innerHTML = `<p style="color:var(--muted)">${tr("Avval admin paneldan kategoriya yarating.")}</p>`;
     return;
   }
-  const items = PRODUCTS.filter(p => p.cat === activeCat);
-  const isCake = String(cat.name || "").toLowerCase().includes("tort");
-  $("#catName").textContent = locField(cat, "name");
+  const items = isPromoMode ? PRODUCTS.filter(p => isPromoProduct(p)) : PRODUCTS.filter(p => p.cat === activeCat);
+  const isCake = !isPromoMode && String(cat.name || "").toLowerCase().includes("tort");
+  $("#catName").textContent = isPromoMode ? tr("Chegirmalar") : locField(cat, "name");
   $("#catCount").textContent = items.length + " " + tr("ta mahsulot");
   const existingCards = $$("#grid .card");
   if (inPlaceOnly && existingCards.length === items.length && items.length > 0) {
@@ -1864,7 +1889,8 @@ function renderProducts(inPlaceOnly = false) {
       const detailEl = card.querySelector(".btn-detail");
       if (h3) h3.textContent = locField(p, "name");
       if (desc) desc.textContent = locField(p, "description");
-      if (priceEl) priceEl.innerHTML = hasSale(p) ? `<s class="old-price">${fmt(p.price)}</s> ${fmt(p.promoPrice)}` : fmt(p.price);
+      const showSale = isPromoMode ? isPromoProduct(p) : hasSale(p);
+      if (priceEl) priceEl.innerHTML = showSale ? `<s class="old-price">${fmt(p.price)}</s> ${fmt(p.promoPrice)}` : fmt(p.price);
       if (detailEl) detailEl.textContent = tr("Batafsil");
     });
     return;
@@ -1874,12 +1900,12 @@ function renderProducts(inPlaceOnly = false) {
       <div class="card-img">
         <img src="${p.image}" alt="${p.name}" loading="${i < 4 ? "eager" : "lazy"}" fetchpriority="${i < 4 ? "high" : "auto"}" decoding="async" onload="this.classList.add('is-loaded');this.parentElement&&this.parentElement.classList.add('img-ready')">
         ${p.label ? `<span class="label">${p.label}</span>` : ""}
-        ${hasSale(p) ? `<span class="sale-flag">−${salePct(p)}%</span>` : ""}
+        ${(isPromoMode ? isPromoProduct(p) : hasSale(p)) ? `<span class="sale-flag">−${salePct(p)}%</span>` : ""}
       </div>
       <div class="card-body">
         <h3>${locField(p, "name")}</h3>
         ${isCake ? "" : `<p>${locField(p, "description")}</p>`}
-        <div class="price">${hasSale(p) ? `<s class="old-price">${fmt(p.price)}</s> ${fmt(p.promoPrice)}` : fmt(p.price)}</div>
+        <div class="price">${(isPromoMode ? isPromoProduct(p) : hasSale(p)) ? `<s class="old-price">${fmt(p.price)}</s> ${fmt(p.promoPrice)}` : fmt(p.price)}</div>
         <div class="card-foot">
           <div class="qty">
             <button type="button" data-act="dec" data-id="${p.id}" aria-label="Kamaytirish">−</button>
@@ -1890,7 +1916,7 @@ function renderProducts(inPlaceOnly = false) {
         </div>
         ${isCake ? `<a class="btn-detail" href="/mahsulotlar/${p.id}" style="margin-top:8px">${tr("Batafsil")}</a>` : ""}
       </div>
-    </article>`).join("") : `<p style="color:var(--muted)">Bu kategoriyada hozircha mahsulot yo'q.</p>`;
+    </article>`).join("") : `<p style="color:var(--muted)">${isPromoMode ? tr("Hozircha chegirmadagi mahsulotlar yo'q.") : tr("Bu kategoriyada hozircha mahsulot yo'q.")}</p>`;
   document.querySelectorAll("#grid img").forEach(img => {
     if (img.complete && img.naturalWidth > 0) { img.classList.add("is-loaded"); img.parentElement && img.parentElement.classList.add("img-ready"); }
     img.addEventListener("error", () => { img.classList.add("is-loaded"); img.parentElement && img.parentElement.classList.add("img-ready"); imgFallback(img); }, { once: true });
@@ -2782,7 +2808,7 @@ try { renderCats(); renderProducts(); renderCart(); setMenuMode(menuMode, active
 
 /* PROFIL (tahrirlash oynasi) */
 (() => {
-  const openButtons = document.querySelectorAll('#profileOpen, [data-profile-open]');
+  const openButtons = document.querySelectorAll('[data-profile-open]');
   const modal = document.getElementById('profileModal');
   if (!openButtons.length || !modal) return;
   const form = document.getElementById('profileForm');
@@ -2979,6 +3005,12 @@ document.querySelectorAll("#catList img").forEach(img => img.addEventListener("e
             return clean ? `${prefix} ${clean}` : prefix;
         };
     })();
+
+
+  document.getElementById("profileOpen")?.addEventListener("click", function (e) {
+    e.preventDefault();
+    window.location.href = "/#profile";
+  });
 
 </script>
 @include('partials.anti-inspect')

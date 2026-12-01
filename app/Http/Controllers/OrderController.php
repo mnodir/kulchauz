@@ -148,9 +148,6 @@ class OrderController extends Controller
 
         $order->load('items');
         $this->notifyTelegramNewOrder($order);
-        if ($order->delivery_type === 'delivery') {
-            self::notifyCourierTelegram($order, 'new');
-        }
 
         return response()->json([
             'success' => true,
@@ -298,13 +295,19 @@ class OrderController extends Controller
             ->selectRaw("SUM(CASE WHEN created_at >= ? AND status != 'cancelled' THEN total ELSE 0 END) as today_revenue", [$todayStart])
             ->first();
 
+        $recentOrders = Order::with('courier:id,name')
+            ->latest('id')
+            ->limit(200)
+            ->get(['id', 'status', 'courier_id']);
+
         return response()->json([
             'count' => (int) ($stats->total_count ?? 0),
             'latest_id' => (int) ($stats->latest_id ?? 0),
             'new_count' => (int) ($stats->new_count ?? 0),
             'today_count' => (int) ($stats->today_count ?? 0),
             'today_revenue' => (float) ($stats->today_revenue ?? 0),
-            'statuses' => Order::query()->latest('id')->limit(200)->pluck('status', 'id'),
+            'statuses' => $recentOrders->pluck('status', 'id'),
+            'couriers' => $recentOrders->mapWithKeys(fn ($o) => [$o->id => $o->courier?->name ?? '']),
         ]);
     }
 
@@ -857,6 +860,7 @@ class OrderController extends Controller
         $envToken = trim((string) env('TELEGRAM_BOT_TOKEN', ''));
         $envChat = trim((string) env('TELEGRAM_CHAT_ID', ''));
         $envUser = ltrim(trim((string) env('TELEGRAM_BOT_USERNAME', 'kulchauz_bot')), '@') ?: 'kulchauz_bot';
+        $envSecret = trim((string) env('TELEGRAM_WEBHOOK_SECRET', ''));
 
         $path = storage_path('app/telegram_settings.json');
         if (! is_file($path)) {
@@ -865,11 +869,13 @@ class OrderController extends Controller
                 'bot_token' => $envToken,
                 'chat_id' => $envChat,
                 'bot_username' => $envUser,
+                'webhook_secret' => $envSecret,
             ];
         }
         $json = json_decode((string) @file_get_contents($path), true);
         $token = trim((string) ($json['bot_token'] ?? '')) ?: $envToken;
         $chat = trim((string) ($json['chat_id'] ?? '')) ?: $envChat;
+        $secret = trim((string) ($json['webhook_secret'] ?? '')) ?: $envSecret;
         $enabled = array_key_exists('enabled', (array) $json)
             ? (bool) $json['enabled']
             : ($token !== '' && $chat !== '');
@@ -879,6 +885,7 @@ class OrderController extends Controller
             'bot_token' => $token,
             'chat_id' => $chat,
             'bot_username' => ltrim(trim((string) ($json['bot_username'] ?? $envUser)), '@') ?: $envUser,
+            'webhook_secret' => $secret,
         ];
     }
 
@@ -1011,6 +1018,14 @@ class OrderController extends Controller
         if (! $cfg['bot_token']) {
             return response()->json(['ok' => true]);
         }
+        // Telegram maxfiy tokenini tekshirish (soxta so'rovlarni bloklash)
+        $expectedSecret = (string) ($cfg['webhook_secret'] ?? '');
+        if ($expectedSecret !== '') {
+            $givenSecret = (string) $request->header('X-Telegram-Bot-Api-Secret-Token', '');
+            if (! hash_equals($expectedSecret, $givenSecret)) {
+                return response()->json(['message' => 'Unauthorized webhook.'], 403);
+            }
+        }
         $this->handleTelegramUpdate($request->all(), $cfg);
         return response()->json(['ok' => true]);
     }
@@ -1029,7 +1044,18 @@ class OrderController extends Controller
                 ->with('settings_error', 'Webhook faqat HTTPS domen (hosting) da ishlaydi. Lokalda tekshirish uchun «Bot xabarlarini tekshirish» tugmasidan foydalaning.');
         }
         try {
-            $res = Http::withoutVerifying()->timeout(6)->post("https://api.telegram.org/bot{$cfg['bot_token']}/setWebhook", ['url' => $url]);
+            $secret = (string) ($cfg['webhook_secret'] ?? '');
+            if ($secret === '') {
+                $secret = Str::random(48);
+                $path = storage_path('app/telegram_settings.json');
+                $existing = is_file($path) ? (json_decode((string) @file_get_contents($path), true) ?: []) : [];
+                $existing['webhook_secret'] = $secret;
+                file_put_contents($path, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+            }
+            $res = Http::withoutVerifying()->timeout(6)->post("https://api.telegram.org/bot{$cfg['bot_token']}/setWebhook", [
+                'url' => $url,
+                'secret_token' => $secret,
+            ]);
             $ok = $res->successful() && (bool) $res->json('ok');
             if ($ok) {
                 Http::withoutVerifying()->timeout(6)->post("https://api.telegram.org/bot{$cfg['bot_token']}/setChatMenuButton", [
@@ -1310,7 +1336,7 @@ class OrderController extends Controller
                                 ->orWhere(function ($q2) {
                                     $q2->whereNull('courier_id')
                                         ->where('delivery_type', 'delivery')
-                                        ->whereIn('status', ['new', 'processing', 'ready']);
+                                        ->where('status', 'ready');
                                 });
                         })
                         ->whereNotIn('status', ['completed', 'cancelled'])
@@ -1368,7 +1394,7 @@ class OrderController extends Controller
                         ->orWhere(function ($q2) {
                             $q2->whereNull('courier_id')
                                 ->where('delivery_type', 'delivery')
-                                ->whereIn('status', ['new', 'processing', 'ready']);
+                                ->where('status', 'ready');
                         });
                 })
                 ->whereNotIn('status', ['completed', 'cancelled'])

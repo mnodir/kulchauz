@@ -1,9 +1,27 @@
+ServerSignature Off
+Options -Indexes
+
+# Maxfiy fayllar va zaxira nusxalarini to'g'ridan-to'g'ri yuklab olishni bloklash
+<FilesMatch "(^\.|composer\.(json|lock)|package(-lock)?\.json|artisan|\.(env|sqlite|sqlite3|sql|log|bak|zip|tar|gz|sh|ini|yml|yaml))$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes
     </IfModule>
 
     RewriteEngine On
+
+    # Saytni klon qiluvchi va zararli skaner botlarni bloklash
+    RewriteCond %{HTTP_USER_AGENT} (HTTrack|WebCopier|SiteSucker|Offline\ Explorer|Teleport|WebZIP|Wget|Scrapy|sqlmap|nikto|wpscan|acunetix|masscan) [NC]
+    RewriteRule ^ - [F,L]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
@@ -25,6 +43,11 @@
 </IfModule>
 
 <IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+
     <FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|ico|woff2|glb)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>

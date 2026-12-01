@@ -18,7 +18,7 @@ class CourierController extends Controller
                     ->orWhere(function ($q2) {
                         $q2->whereNull('courier_id')
                             ->where('delivery_type', 'delivery')
-                            ->whereIn('status', ['new', 'processing', 'ready']);
+                            ->where('status', 'ready');
                     });
             })
             ->latest()
@@ -51,7 +51,7 @@ class CourierController extends Controller
                     ->orWhere(function ($q2) {
                         $q2->whereNull('courier_id')
                             ->where('delivery_type', 'delivery')
-                            ->whereIn('status', ['new', 'processing', 'ready']);
+                            ->where('status', 'ready');
                     });
             })
             ->orderByDesc('id')
@@ -63,7 +63,7 @@ class CourierController extends Controller
             'signature' => md5($sig),
             'available_count' => $orders->whereNull('courier_id')->count(),
             'ready_count' => $orders->where('status', 'ready')->count(),
-            'pending_count' => $orders->whereIn('status', ['new', 'processing', 'ready'])->count(),
+            'pending_count' => $orders->where('status', 'ready')->count(),
             'active_count' => $orders->whereNotIn('status', ['completed', 'cancelled'])->count(),
         ]);
     }
@@ -78,21 +78,37 @@ class CourierController extends Controller
             'payment_method' => ['nullable', 'in:cash,card,payme,click'],
         ]);
 
+        $wantsJson = $request->expectsJson() || $request->ajax();
+        $statusLabels = [
+            'new' => 'Yangi buyurtma',
+            'pending' => 'Yangi buyurtma',
+            'accepted' => 'Qabul qilingan',
+            'processing' => 'Tayyorlanmoqda',
+            'ready' => '✓ Tayyor — kassadan oling',
+            'on_the_way' => 'Yetkazilmoqda',
+            'completed' => 'Yetkazildi',
+            'cancelled' => 'Bekor qilingan',
+        ];
+
+        $fail = function (string $msg) use ($wantsJson) {
+            if ($wantsJson) {
+                return response()->json(['ok' => false, 'message' => $msg], 422);
+            }
+            return back()->with('error', $msg);
+        };
+
         if (in_array($order->status, ['completed', 'cancelled'], true)) {
-            return back()->with(
-                'error',
-                'Bu buyurtma allaqachon yakunlangan yoki bekor qilingan.'
-            );
+            return $fail('Bu buyurtma allaqachon yakunlangan yoki bekor qilingan.');
         }
 
-        // 1) Bo'sh buyurtmani birinchi bo'lib qabul qilish (atomar tekshiruv — 2 kuryer bir vaqtda ololmaydi)
+        // 1) Faqat admin "Tayyor" (ready) qilgan bo'sh buyurtmani birinchi bo'lib qabul qilish
         if ($data['status'] === 'claim') {
-            $nextStatus = $order->status === 'new' ? 'processing' : $order->status;
+            $nextStatus = 'ready';
             $claimed = Order::query()
                 ->whereKey($order->id)
                 ->whereNull('courier_id')
                 ->where('delivery_type', 'delivery')
-                ->whereIn('status', ['new', 'processing', 'ready'])
+                ->where('status', 'ready')
                 ->update([
                     'courier_id' => auth()->id(),
                     'status' => $nextStatus,
@@ -100,15 +116,23 @@ class CourierController extends Controller
                 ]);
 
             if (! $claimed) {
-                return back()->with(
-                    'error',
-                    'Bu buyurtmani boshqa kuryer allaqachon qabul qilib oldi.'
-                );
+                return $fail('Bu buyurtma hali tayyor emas yoki boshqa kuryer allaqachon qabul qilib oldi.');
             }
 
             $fresh = $order->fresh();
             if ($fresh) {
                 OrderController::notifyCustomerTelegramStatus($fresh);
+            }
+
+            if ($wantsJson) {
+                return response()->json([
+                    'ok' => true,
+                    'order_id' => $order->id,
+                    'status' => $nextStatus,
+                    'status_label' => $statusLabels[$nextStatus] ?? $nextStatus,
+                    'courier_id' => auth()->id(),
+                    'message' => 'Buyurtma sizga qabul qilindi!',
+                ]);
             }
 
             return back()
@@ -117,20 +141,14 @@ class CourierController extends Controller
 
         // 2) Yetkazilmoqda / Yetkazildi — faqat buyurtmani qabul qilgan kuryer bajara oladi
         if ((int) $order->courier_id !== (int) auth()->id()) {
-            return back()->with(
-                'error',
-                'Bu buyurtmani avval qabul qiling yoki u boshqa kuryerga biriktirilgan.'
-            );
+            return $fail('Bu buyurtmani avval qabul qiling yoki u boshqa kuryerga biriktirilgan.');
         }
 
         if (
             $data['status'] === 'completed'
             && $order->status !== 'on_the_way'
         ) {
-            return back()->with(
-                'error',
-                'Avval buyurtmani yetkazilmoqda deb belgilang.'
-            );
+            return $fail('Avval buyurtmani yetkazilmoqda deb belgilang.');
         }
 
         $updates = ['status' => $data['status']];
@@ -142,18 +160,28 @@ class CourierController extends Controller
         OrderController::notifyCustomerTelegramStatus($order);
 
         $payMsg = match ($order->payment_method) {
-            'click' => ' (Click / QR-kod orqali to‘landi)',
-            'payme' => ' (Payme / QR-kod orqali to‘landi)',
-            'card' => ' (Karta / QR-kod orqali to‘landi)',
+            'click' => ' (QR-kod orqali to‘landi)',
+            'payme' => ' (Payme orqali to‘landi)',
+            'card' => ' (Karta orqali to‘landi)',
             default => ' (Naqd pul olindi)',
         };
 
-        $resp = back()->with(
-            'success',
-            $data['status'] === 'completed'
-                ? 'Buyurtma yetkazildi' . $payMsg . '.'
-                : 'Buyurtma yetkazilmoqda deb belgilandi.'
-        );
+        $successMsg = $data['status'] === 'completed'
+            ? 'Buyurtma yetkazildi' . $payMsg . '.'
+            : 'Buyurtma yetkazilmoqda deb belgilandi.';
+
+        if ($wantsJson) {
+            return response()->json([
+                'ok' => true,
+                'order_id' => $order->id,
+                'status' => $order->status,
+                'status_label' => $statusLabels[$order->status] ?? $order->status,
+                'payment_method' => $order->payment_method ?? 'cash',
+                'message' => $successMsg,
+            ]);
+        }
+
+        $resp = back()->with('success', $successMsg);
 
         if ($data['status'] === 'completed') {
             $resp->with('completed_order_id', $order->id);
