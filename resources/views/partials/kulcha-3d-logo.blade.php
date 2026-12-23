@@ -3,11 +3,14 @@
 <style>
 .kulcha-3d-footer-badge {
     position: relative;
-    flex: 0 0 84px;
-    width: 84px;
-    height: 84px;
+    flex: 0 0 96px;
+    width: 96px;
+    height: 96px;
     cursor: grab;
-    touch-action: pan-y;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
     display: grid;
     place-items: center;
     overflow: visible;
@@ -33,13 +36,15 @@
     width: 100% !important;
     height: 100% !important;
     display: block;
+    touch-action: none;
+    pointer-events: none;
     filter: drop-shadow(0 0 7px rgba(255, 154, 18, 0.45)) drop-shadow(0 0 16px rgba(238, 104, 8, 0.22));
 }
 @media (max-width: 600px) {
     .kulcha-3d-footer-badge {
-        flex-basis: 62px;
-        width: 62px;
-        height: 62px;
+        flex-basis: 88px;
+        width: 88px;
+        height: 88px;
     }
     .kulcha-3d-footer-badge::before {
         inset: -8%;
@@ -47,9 +52,9 @@
 }
 @media (max-width: 420px) {
     .kulcha-3d-footer-badge {
-        flex-basis: 56px;
-        width: 56px;
-        height: 56px;
+        flex-basis: 84px;
+        width: 84px;
+        height: 84px;
     }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -371,26 +376,42 @@
         let windX = 0;
         let pulseGlow = 0;
         let extraSpin = 0;
+        let dragHoldY = null;
+        let latestTargetY = 0;
+
+        function stopLogoDrag() {
+            if (isDragging && dragHoldY !== null) {
+                extraSpin += dragHoldY - latestTargetY;
+            }
+            isDragging = false;
+            dragHoldY = null;
+        }
 
         wrap.addEventListener('pointerdown', (e) => {
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
             isDragging = true;
             hasMoved = false;
             prevX = e.clientX;
             prevY = e.clientY;
-            wrap.setPointerCapture(e.pointerId);
-        });
+            dragHoldY = latestTargetY;
+            velY = 0;
+            velX = 0;
+            try { wrap.setPointerCapture(e.pointerId); } catch (err) {}
+            if (e.cancelable) e.preventDefault();
+        }, { passive: false });
         wrap.addEventListener('pointermove', (e) => {
             const rect = wrap.getBoundingClientRect();
             const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
             const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
             if (isDragging) {
+                if (e.cancelable) e.preventDefault();
                 const dx = e.clientX - prevX;
                 const dy = e.clientY - prevY;
-                if (Math.abs(dx) + Math.abs(dy) > 3) hasMoved = true;
-                velY = dx * 0.018;
-                velX = dy * 0.014;
-                extraSpin += dx * 0.022;
-                rotX = Math.max(-0.65, Math.min(0.65, rotX + dy * 0.016));
+                if (Math.abs(dx) + Math.abs(dy) > 2) hasMoved = true;
+                velY = dx * 0.02;
+                velX = dy * 0.016;
+                extraSpin += dx * 0.028;
+                rotX = Math.max(-0.72, Math.min(0.72, rotX + dy * 0.02));
                 windX = Math.max(-0.45, Math.min(0.45, dx * 0.025));
                 prevX = e.clientX;
                 prevY = e.clientY;
@@ -399,18 +420,22 @@
                 hoverTiltX = Math.max(-0.32, Math.min(0.32, ny * 0.26));
                 windX += (nx * 0.14 - windX) * 0.12;
             }
-        });
+        }, { passive: false });
         wrap.addEventListener('pointerup', () => {
-            if (isDragging && !hasMoved) {
+            const spun = isDragging && !hasMoved;
+            stopLogoDrag();
+            if (spun) {
                 extraSpin += Math.PI * 2;
                 pulseGlow = 1.0;
             }
-            isDragging = false;
         });
+        wrap.addEventListener('pointercancel', stopLogoDrag);
+        wrap.addEventListener('lostpointercapture', stopLogoDrag);
         wrap.addEventListener('pointerleave', () => {
-            isDragging = false;
-            hoverTiltX = 0;
-            hoverTiltY = 0;
+            if (!isDragging) {
+                hoverTiltX = 0;
+                hoverTiltY = 0;
+            }
         });
 
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -447,6 +472,7 @@
                 targetX = 0.07 + Math.sin(t * 0.9) * 0.14;
                 targetZ = Math.sin(t * 0.55) * 0.065;
             }
+            latestTargetY = targetY;
 
             if (!isDragging) {
                 extraSpin += velY;
@@ -456,8 +482,14 @@
             }
             pulseGlow *= 0.94;
 
-            rotY += ((targetY + extraSpin + hoverTiltY) - rotY) * 0.085;
-            rotX += ((targetX + hoverTiltX + velX) - rotX) * 0.09;
+            const followY = (isDragging && dragHoldY !== null ? dragHoldY : targetY) + extraSpin + (isDragging ? 0 : hoverTiltY);
+            if (isDragging) {
+                rotY = followY;
+                rotX = Math.max(-0.72, Math.min(0.72, rotX));
+            } else {
+                rotY += (followY - rotY) * 0.085;
+                rotX += ((targetX + hoverTiltX + velX) - rotX) * 0.09;
+            }
             rotZ += (targetZ - rotZ) * 0.08;
 
             const floatX = reducedMotion ? 0 : Math.sin(t * 0.85) * 0.032;

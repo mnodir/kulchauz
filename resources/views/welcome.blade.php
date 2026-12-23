@@ -1368,6 +1368,7 @@
           .fmin-social a{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border:1px solid rgba(243,223,193,.22);border-radius:999px;color:#FFF9F0;font-size:13px;font-weight:600;transition:background .2s,border-color .2s}
           .fmin-social a:hover{background:rgba(243,223,193,.12);border-color:rgba(243,223,193,.55)}
           .fmin-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:22px;font-size:12.5px;color:rgba(248,239,228,.62)}
+          .fmin-bottom>span{line-height:1.45}
           .fmin-links{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
           .fmin-links a{color:rgba(248,239,228,.72);transition:color .2s}
           .fmin-links a:hover{color:#F3DFC1}
@@ -3799,6 +3800,18 @@ body.solid-header .navbar {
     border-color:#FFF8F0!important;
     box-shadow:0 0 0 2px rgba(245,163,26,.9)!important;
 }
+@media (max-width:760px){
+    #kulchaShowcase.section.kulcha-showcase{
+        padding-top:26px;
+        padding-bottom:44px;
+    }
+}
+@media (max-width:600px){
+    .hero-screen .hs-text,
+    .hero-screen .hs-slide:nth-child(3) .hs-text{
+        bottom:96px;
+    }
+}
 </style>
 </head>
 <body>
@@ -3938,11 +3951,6 @@ body.solid-header .navbar {
                         </article>
                     @endif
                 @endforeach
-
-                <div class="hs-controls">
-                    <button class="hs-arrow" id="prevSlide" aria-label="Oldingi">←</button>
-                    <button class="hs-arrow" id="nextSlide" aria-label="Keyingi">→</button>
-                </div>
 
                 <div class="hs-thumbs" aria-label="Slaydlar">
                     <div class="hs-thumb-window">
@@ -4381,7 +4389,7 @@ body.solid-header .navbar {
                 </div>
             </div>
             <div class="fmin-bottom">
-                <span>© <span id="currentYear">2026</span> Kulcha by Deya · Jizzax</span>
+                <span>© <span id="currentYear">2026</span> Kulcha by Deya · Jizzax · <span>Barcha huquqlar himoyalangan</span></span>
                 <div class="fmin-links">
                     <a href="/mahsulotlar">Mahsulotlar</a>
                     <a href="#gallery">Galereya</a>
@@ -5016,6 +5024,7 @@ body.solid-header .navbar {
             "↑ Tepaga": "↑ Наверх",
             "Buyurtma holati": "Статус заказа",
             "Kulcha by Deya · Jizzax": "Kulcha by Deya · Джизак",
+            "Barcha huquqlar himoyalangan": "Все права защищены",
             "Kichik quvonchlar. Har kuni.": "Маленькие радости. Каждый день.",
             "An'anaviy kulcha": "Традиционная кульча",
             "Milliy uslubdagi mazali kulcha.": "Вкусная кульча в национальном стиле.",
@@ -5234,6 +5243,7 @@ body.solid-header .navbar {
             "↑ Tepaga": "↑ Top",
             "Buyurtma holati": "Order status",
             "Kulcha by Deya · Jizzax": "Kulcha by Deya · Jizzakh",
+            "Barcha huquqlar himoyalangan": "All rights reserved",
             "Kichik quvonchlar. Har kuni.": "Little joys. Every day.",
             "An'anaviy kulcha": "Traditional kulcha",
             "Milliy uslubdagi mazali kulcha.": "Tasty kulcha in the national style.",
@@ -5758,8 +5768,6 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         heroTimer = setTimeout(() => showHero(heroIndex + 1), isVideo ? 120000 : HERO_DELAY);
     }
 
-    $("#nextSlide").addEventListener("click", e => { showHero(heroIndex + 1, e.currentTarget); e.currentTarget.blur(); });
-    $("#prevSlide").addEventListener("click", e => { showHero(heroIndex - 1, e.currentTarget); e.currentTarget.blur(); });
     if (heroThumbTrack) {
         heroThumbTrack.addEventListener("click", e => {
             const t = e.target.closest(".hs-thumb");
@@ -5784,18 +5792,28 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     window.addEventListener("resize", () => updateHeroThumbWindow(true), { passive: true });
     requestAnimationFrame(() => updateHeroThumbWindow(true));
 
-    let hsTouchX = 0;
-    heroSlider.addEventListener("touchstart", e => {
-        hsTouchX = e.changedTouches[0].clientX;
-    }, {
-        passive: true
+    let hsSwipeX = 0;
+    let hsSwipeY = 0;
+    let hsSwipeOn = false;
+    heroSlider.addEventListener("pointerdown", e => {
+        if (e.target.closest(".hs-thumbs, button, a"))
+            return;
+        hsSwipeOn = true;
+        hsSwipeX = e.clientX;
+        hsSwipeY = e.clientY;
+        try { heroSlider.setPointerCapture(e.pointerId); } catch (err) {}
     });
-    heroSlider.addEventListener("touchend", e => {
-        const d = e.changedTouches[0].clientX - hsTouchX;
-        if (Math.abs(d) > 50)
-            showHero(heroIndex + (d < 0 ? 1 : -1));
-    }, {
-        passive: true
+    heroSlider.addEventListener("pointerup", e => {
+        if (!hsSwipeOn)
+            return;
+        hsSwipeOn = false;
+        const dx = e.clientX - hsSwipeX;
+        const dy = e.clientY - hsSwipeY;
+        if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy))
+            showHero(heroIndex + (dx < 0 ? 1 : -1));
+    });
+    heroSlider.addEventListener("pointercancel", () => {
+        hsSwipeOn = false;
     });
 
     document.addEventListener("keydown", e => {
@@ -6754,7 +6772,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                     obs.unobserve(entry.target);
                 }
             });
-        }, { threshold: 0.22, rootMargin: "0px 0px -30% 0px" })
+        }, { threshold: 0.06, rootMargin: "0px 0px -8% 0px" })
         : null;
     function observeReveal(el) {
         if (!el) return;
@@ -6770,7 +6788,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         $$(".reveal:not(.visible)").forEach(el => {
             const r = el.getBoundingClientRect();
             if (r.width === 0 && r.height === 0) return;
-            if (r.top < vh * 0.68 && r.bottom > 60) el.classList.add("visible");
+            if (r.top < vh * 0.92 && r.bottom > 40) el.classList.add("visible");
         });
     };
     requestAnimationFrame(revealFallback);
@@ -7891,7 +7909,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             document.querySelectorAll(".reveal:not(.visible)").forEach(el => {
                 const r = el.getBoundingClientRect();
                 if (r.width === 0 && r.height === 0) return;
-                if (r.top < vh * 0.68 && r.bottom > 60) {
+                if (r.top < vh * 0.92 && r.bottom > 40) {
                     el.classList.add("visible");
                 }
             });
@@ -7904,7 +7922,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                         obs.unobserve(entry.target);
                     }
                 });
-            }, { threshold: 0.22, rootMargin: "0px 0px -30% 0px" });
+            }, { threshold: 0.06, rootMargin: "0px 0px -8% 0px" });
             document.querySelectorAll(".reveal").forEach(el => io.observe(el));
         } else {
             document.querySelectorAll(".reveal").forEach(el => el.classList.add("visible"));
