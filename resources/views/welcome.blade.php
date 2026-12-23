@@ -42,8 +42,8 @@
             html[data-app-page="profile"] #profile,
             html[data-app-page="orders"] #orders{display:block!important}
             html[data-app-page="promo"] body,
-            html[data-app-page="profile"] body,
             html[data-app-page="orders"] body{background:#FFF6E5}
+            html[data-app-page="profile"] body{background:#F6F3EF}
             html[data-app-page="promo"] main,
             html[data-app-page="orders"] main{padding-top:64px}
             html[data-app-page="profile"] header,
@@ -57,7 +57,7 @@
     <meta name="apple-mobile-web-app-title" content="Kulcha">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="description" content="Kulcha — Jizzaxning mazali milliy kulchalari. Tandirdan yangi uzilgan, mehr bilan tayyorlangan non mahsulotlari.">
-    <title>Kulcha — Jizzaxning haqiqiy ta'mi</title>
+    <title>kulchauz</title>
     <link rel="icon" type="image/png" href="{{ asset('kulcha-favicon.png') }}?v=4">
     <link rel="shortcut icon" href="{{ asset('kulcha-favicon.png') }}?v=4">
     <link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}?v=4">
@@ -2592,6 +2592,13 @@ main > section{ overflow: visible; }
 .profile-field span{display:block;margin-bottom:6px;font-size:12.5px;font-weight:700;color:#5C4638}
 .profile-field input{box-sizing:border-box;width:100%;height:44px;padding:0 13px;border:1px solid rgba(90,38,16,.2);border-radius:10px;background:#fff;color:#2E1B12;font:inherit;font-size:14.5px;outline:none}
 .profile-field input:focus{border-color:#4D2117;box-shadow:0 0 0 3px rgba(77,33,23,.1)}
+.profile-photo-field{display:flex;align-items:center;gap:12px;margin:2px 0 8px}
+.profile-photo-preview-wrap{position:relative;width:64px;height:64px;flex:0 0 64px;border-radius:50%;overflow:hidden;background:#F3E6D4;border:1px solid rgba(90,38,16,.14);display:grid;place-items:center;color:#4D2117;font-size:22px;font-weight:800}
+.profile-photo-preview{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.profile-photo-preview.is-empty{display:none}
+.profile-photo-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:10px;background:rgba(77,33,23,.08);color:#4D2117;font-size:13px;font-weight:700;cursor:pointer}
+.profile-photo-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+button.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;font:inherit;color:inherit}
 .profile-form-message{min-height:18px;margin:8px 0;color:#991B1B;font-size:13px;font-weight:600}
 .profile-form-message.success{color:#166534}
 .profile-save-btn{width:100%;height:44px;border:0;border-radius:10px;background:#4D2117;color:#FFF9F0;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s ease}
@@ -4040,6 +4047,190 @@ body.solid-header .navbar {
     color:#8A6A52;
     font-size:18px;
 }
+/* Profile settings layout */
+body.profile-page-open{background:#F6F3EF!important}
+#profile .prof-head{
+    position:relative;
+    justify-content:center!important;
+    margin:4px 0 18px!important;
+}
+#profile .prof-head>div{width:100%;justify-content:center}
+#profile .prof-head h2{
+    font-family:"DM Sans","Nunito",sans-serif!important;
+    font-size:17px!important;
+    font-weight:700!important;
+    letter-spacing:-.01em!important;
+    color:#24140E!important;
+    text-align:center;
+}
+#profile .prof-pill{display:none!important}
+#profile .prof-desk-back{position:absolute;left:0;top:50%;transform:translateY(-50%)}
+#profile .prof-hero,
+#profile .prof-hero::before{
+    background:#fff!important;
+    color:#24140E!important;
+    border:1px solid rgba(36,20,14,.06)!important;
+    box-shadow:0 8px 24px -18px rgba(36,20,14,.28)!important;
+    border-radius:18px!important;
+    padding:16px!important;
+    margin-bottom:22px!important;
+}
+#profile .prof-hero::before{display:none!important}
+#profile .prof-user{gap:14px!important}
+#profile .prof-avatar-wrap{
+    padding:0!important;
+    background:none!important;
+    box-shadow:none!important;
+}
+#profile .prof-avatar{
+    width:58px!important;
+    height:58px!important;
+    background:#F3E6D4!important;
+    color:#4D2117!important;
+    font-family:"DM Sans","Nunito",sans-serif!important;
+    font-size:22px!important;
+    font-weight:700!important;
+    border:0!important;
+    box-shadow:none!important;
+}
+#profile .prof-kicker{display:none!important}
+#profile .prof-user-meta h3{
+    font-family:"DM Sans","Nunito",sans-serif!important;
+    font-size:16px!important;
+    font-weight:700!important;
+    letter-spacing:-.01em!important;
+    color:#24140E!important;
+}
+#profile .prof-user-meta p{
+    margin-top:3px!important;
+    font-size:13px!important;
+    letter-spacing:0!important;
+    color:#8A7568!important;
+}
+#profile .prof-guest-title{
+    font-family:"DM Sans","Nunito",sans-serif!important;
+    font-size:18px!important;
+    font-weight:700!important;
+    color:#24140E!important;
+}
+#profile .prof-guest-sub{color:#8A7568!important}
+#profile .prof-guest-btn.primary{background:#4D2117!important;color:#FFF9F0!important}
+#profile .prof-guest-btn.ghost{
+    border:1px solid rgba(77,33,23,.18)!important;
+    color:#4D2117!important;
+    background:#fff!important;
+}
+#profile .prof-quick{display:none!important}
+#profile .prof-section-lbl{
+    margin:0 0 8px 4px!important;
+    font-family:"DM Sans","Nunito",sans-serif!important;
+    font-size:13px!important;
+    font-weight:600!important;
+    letter-spacing:0!important;
+    text-transform:none!important;
+    color:#8E8E93!important;
+}
+#profile .prof-list{
+    border-radius:16px!important;
+    background:#fff!important;
+    border:1px solid rgba(36,20,14,.05)!important;
+    box-shadow:none!important;
+    margin-bottom:18px!important;
+}
+#profile .prof-row{
+    gap:12px!important;
+    padding:14px 14px!important;
+    border-bottom:1px solid rgba(36,20,14,.06)!important;
+    min-height:52px;
+}
+#profile .prof-row:hover,
+#profile .prof-row:active{background:#FAF7F4!important}
+#profile .pr-ic,
+#profile .pr-ic.green,
+#profile .pr-ic.rose,
+#profile .pr-ic.slate,
+#profile .pr-ic.blue{
+    width:22px!important;
+    height:22px!important;
+    border-radius:0!important;
+    background:transparent!important;
+    color:#3A2418!important;
+}
+#profile .pr-ic svg{
+    width:22px!important;
+    height:22px!important;
+    fill:none!important;
+    stroke:currentColor!important;
+    stroke-width:1.8!important;
+    stroke-linecap:round!important;
+    stroke-linejoin:round!important;
+}
+#profile .pr-ic.prof-tg-logo svg{fill:currentColor!important;stroke:none!important}
+#profile .pr-text strong{
+    font-family:"DM Sans","Nunito",sans-serif!important;
+    font-size:15px!important;
+    font-weight:600!important;
+    color:#24140E!important;
+}
+#profile .pr-text small{display:none!important}
+#profile .pr-val{
+    margin-left:auto;
+    color:#8E8E93;
+    font-size:14px;
+    font-weight:500;
+}
+#profile .pr-ar{
+    width:auto!important;
+    height:auto!important;
+    margin-left:0;
+    border-radius:0!important;
+    background:transparent!important;
+    color:#C4B8AE!important;
+    font-size:18px;
+}
+#profile .pr-val+.pr-ar{margin-left:2px}
+#profile .pr-ar svg{width:16px;height:16px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#profile .prof-lang{position:relative}
+#profile .prof-lang-menu{
+    display:none;
+    margin:-8px 0 18px;
+    padding:6px;
+    border-radius:14px;
+    background:#fff;
+    border:1px solid rgba(36,20,14,.06);
+}
+#profile .prof-lang-menu.open{display:grid;gap:4px}
+#profile .prof-lang-menu button{
+    border:0;
+    background:transparent;
+    text-align:left;
+    padding:11px 12px;
+    border-radius:10px;
+    font:inherit;
+    font-size:14px;
+    font-weight:600;
+    color:#24140E;
+}
+#profile .prof-lang-menu button.active{background:#F6F3EF}
+#profile .prof-logout-bar{margin-top:4px!important}
+#profile .prof-logout-bar button{
+    height:48px!important;
+    border-radius:16px!important;
+    border:1px solid rgba(36,20,14,.06)!important;
+    background:#fff!important;
+    color:#B42318!important;
+    font-weight:650!important;
+}
+#profile .prof-logout-bar button:hover{
+    background:#fff!important;
+    color:#B42318!important;
+    border-color:rgba(180,35,24,.2)!important;
+    transform:none!important;
+}
+@media(max-width:900px){
+    body.profile-page-open #profile{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
+    #profile .prof-logout-bar{margin-bottom:8px!important}
+}
 </style>
 </head>
 <body>
@@ -4521,25 +4712,32 @@ body.solid-header .navbar {
             <div class="prof-hero">
                 @auth
                     <div class="prof-user">
-                        <div class="prof-avatar-wrap">
-                            <div class="prof-avatar">
-                                @if(auth()->user()->profile_photo)
-                                    <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}">
-                                @else
-                                    {{ strtoupper(mb_substr(auth()->user()->name ?: 'K', 0, 1)) }}
-                                @endif
+                        @if(auth()->user()->is_admin)
+                            <div class="prof-avatar-wrap">
+                                <div class="prof-avatar">
+                                    @if(auth()->user()->profile_photo)
+                                        <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}">
+                                    @else
+                                        {{ strtoupper(mb_substr(auth()->user()->name ?: 'K', 0, 1)) }}
+                                    @endif
+                                </div>
                             </div>
-                        </div>
+                        @else
+                            <button type="button" class="prof-avatar-wrap" data-profile-open aria-label="Profil rasmini qo‘yish">
+                                <div class="prof-avatar">
+                                    @if(auth()->user()->profile_photo)
+                                        <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}">
+                                    @else
+                                        {{ strtoupper(mb_substr(auth()->user()->name ?: 'K', 0, 1)) }}
+                                    @endif
+                                </div>
+                            </button>
+                        @endif
                         <div class="prof-user-meta">
                             <span class="prof-kicker">Kulcha a’zosi</span>
                             <h3>{{ auth()->user()->name }}</h3>
                             <p>{{ auth()->user()->phone ?: auth()->user()->email }}</p>
                         </div>
-                        @if(auth()->user()->is_admin)
-                            <a class="prof-edit-chip" href="{{ route('dashboard') }}">Admin</a>
-                        @else
-                            <button class="prof-edit-chip" type="button" data-profile-open>Tahrirlash</button>
-                        @endif
                     </div>
                 @else
                     <div class="prof-guest-title">Kulcha hisobiga kiring</div>
@@ -4551,31 +4749,36 @@ body.solid-header .navbar {
                 @endauth
             </div>
 
-            <div class="prof-quick">
-                <a class="prof-qcard" href="#orders">
-                    <span class="prof-qic amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg></span>
-                    <span class="prof-qcopy"><strong>Buyurtmalar</strong><small>Tarix va holat</small></span>
-                </a>
-                <a class="prof-qcard prof-qcard-tg" href="{{ route('orders.telegram') }}" target="_blank" rel="noopener noreferrer">
-                    <span class="prof-qic blue prof-tg-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.8 4.2 18.7 19.1c-.23 1.05-.84 1.3-1.7.81l-4.7-3.46-2.27 2.18c-.25.25-.46.46-.94.46l.34-4.78 8.7-7.86c.38-.34-.08-.52-.59-.19L6.98 12.7 2.4 11.27c-1-.31-1.02-.99.21-1.47L20.2 3.5c.83-.3 1.56.2 1.6.7Z"/></svg></span>
-                    <span class="prof-qcopy"><strong>Telegram</strong><small>Buyurtmani shu yerda kuzating</small><em>@kulchauz_bot</em></span>
-                </a>
-            </div>
-
-            <div class="prof-section-lbl">Sozlamalar va yordam</div>
+            <div class="prof-section-lbl">Hisob</div>
             <div class="prof-list">
                 @auth
                     @if(auth()->user()->is_admin)
-                        <a class="prof-row" href="{{ route('dashboard') }}"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong><small>Admin panelni ochish</small></span><span class="pr-ar">›</span></a>
+                        <a class="prof-row" href="{{ route('dashboard') }}"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
                     @else
-                        <button class="prof-row" type="button" data-profile-open><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong><small>Ism, telefon va profil rasmi</small></span><span class="pr-ar">›</span></button>
+                        <button class="prof-row" type="button" data-profile-open><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
                     @endif
                 @else
-                    <a class="prof-row" href="{{ route('login') }}"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong><small>Hisobga kirish yoki ro‘yxatdan o‘tish</small></span><span class="pr-ar">›</span></a>
+                    <a class="prof-row" href="{{ route('login') }}"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
                 @endauth
-                <button class="prof-row" type="button" data-addresses-open><span class="pr-ic rose"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="pr-text"><strong>Mening manzillarim</strong><small>Saqlangan yetkazib berish manzillari</small></span><span class="pr-ar">›</span></button>
-                <a class="prof-row" href="#contact"><span class="pr-ic green"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 18a19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 3.2 2 2 0 0 1 4.1 1h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></span><span class="pr-text"><strong>Biz bilan bog‘lanish</strong><small>Filiallar, xarita va telefon</small></span><span class="pr-ar">›</span></a>
-                <button class="prof-row" type="button" data-info-open><span class="pr-ic slate"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span><span class="pr-text"><strong>Ma’lumot</strong><small>Ish vaqti va yetkazib berish shartlari</small></span><span class="pr-ar">›</span></button>
+                <button class="prof-row" type="button" data-addresses-open><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="pr-text"><strong>Mening manzillarim</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
+                <a class="prof-row" href="#orders"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg></span><span class="pr-text"><strong>Buyurtmalar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
+            </div>
+
+            <div class="prof-section-lbl">Sozlamalar</div>
+            <div class="prof-list prof-lang">
+                <button class="prof-row" type="button" id="profLangToggle" aria-expanded="false" aria-controls="profLangMenu"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span class="pr-text"><strong>Til</strong></span><span class="pr-val" id="profLangValue">O'zbekcha</span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
+            </div>
+            <div class="prof-lang-menu" id="profLangMenu" hidden>
+                <button type="button" data-prof-lang="uz">O'zbekcha</button>
+                <button type="button" data-prof-lang="ru">Русский</button>
+                <button type="button" data-prof-lang="en">English</button>
+            </div>
+
+            <div class="prof-section-lbl">Yordam</div>
+            <div class="prof-list">
+                <a class="prof-row" href="{{ route('orders.telegram') }}" target="_blank" rel="noopener noreferrer"><span class="pr-ic prof-tg-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 4.2 18.7 19.1c-.23 1.05-.84 1.3-1.7.81l-4.7-3.46-2.27 2.18c-.25.25-.46.46-.94.46l.34-4.78 8.7-7.86c.38-.34-.08-.52-.59-.19L6.98 12.7 2.4 11.27c-1-.31-1.02-.99.21-1.47L20.2 3.5c.83-.3 1.56.2 1.6.7Z"/></svg></span><span class="pr-text"><strong>Telegram</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
+                <a class="prof-row" href="#contact"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 18a19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 3.2 2 2 0 0 1 4.1 1h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></span><span class="pr-text"><strong>Biz bilan bog‘lanish</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
+                <button class="prof-row" type="button" data-info-open><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span><span class="pr-text"><strong>Ma’lumot</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
             </div>
 
             @auth
@@ -4826,6 +5029,17 @@ body.solid-header .navbar {
 
                 <form id="profileForm" autocomplete="off">
                     @csrf
+                    <div class="profile-photo-field">
+                        <div class="profile-photo-preview-wrap">
+                            <span aria-hidden="true">{{ strtoupper(mb_substr(auth()->user()->name ?: 'K', 0, 1)) }}</span>
+                            <img id="profilePreview"
+                                 class="profile-photo-preview{{ auth()->user()->profile_photo ? '' : ' is-empty' }}"
+                                 src="{{ auth()->user()->profile_photo ? asset('storage/' . auth()->user()->profile_photo) : '' }}"
+                                 alt="Profil rasmi">
+                        </div>
+                        <label class="profile-photo-btn" for="profilePhotoInput">Rasm qo‘yish</label>
+                        <input id="profilePhotoInput" class="profile-photo-input" type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp">
+                    </div>
                     <label class="profile-field">
                         <span>Ism</span>
                         <input type="text" name="name" value="{{ auth()->user()->name }}" maxlength="255" autocomplete="off" required>
@@ -4991,9 +5205,9 @@ body.solid-header .navbar {
     /* 00. TARJIMALAR (uz / ru / en) */
     let currentLang = "uz";
     const PAGE_TITLES = {
-        uz: "Kulcha — Jizzaxning haqiqiy ta'mi",
-        ru: "Kulcha — настоящий вкус Джизака",
-        en: "Kulcha — the real taste of Jizzax"
+        uz: "kulchauz",
+        ru: "kulchauz",
+        en: "kulchauz"
     };
     const CURRENCY = {
         uz: ["uz-UZ", " so'm"],
@@ -5107,6 +5321,10 @@ body.solid-header .navbar {
             "Tarix va holat": "История и статус",
             "Telegram bot": "Telegram-бот",
             "Sozlamalar va yordam": "Настройки и помощь",
+            "Hisob": "Аккаунт",
+            "Sozlamalar": "Настройки",
+            "Yordam": "Помощь",
+            "Til": "Язык",
             "Shaxsiy ma’lumotlar": "Личные данные",
             "Admin panelni ochish": "Открыть админ-панель",
             "Ism, telefon va profil rasmi": "Имя, телефон и фото профиля",
@@ -5164,6 +5382,7 @@ body.solid-header .navbar {
             "Shaxsiy ma’lumotlaringizni yangilang": "Обновите ваши личные данные",
             "Ism": "Имя",
             "Telefon raqami": "Номер телефона",
+            "Rasm qo‘yish": "Загрузить фото",
             "O‘zgarishlarni saqlash": "Сохранить изменения",
             "Saqlangan manzillar buyurtma berishda avtomatik to‘ldiriladi": "Сохранённые адреса заполняются автоматически при заказе",
             "Manzil nomi": "Название адреса",
@@ -5326,6 +5545,10 @@ body.solid-header .navbar {
             "Tarix va holat": "History & status",
             "Telegram bot": "Telegram bot",
             "Sozlamalar va yordam": "Settings & help",
+            "Hisob": "Account",
+            "Sozlamalar": "Settings",
+            "Yordam": "Support",
+            "Til": "Language",
             "Shaxsiy ma’lumotlar": "Personal details",
             "Admin panelni ochish": "Open admin panel",
             "Ism, telefon va profil rasmi": "Name, phone & profile photo",
@@ -5383,6 +5606,7 @@ body.solid-header .navbar {
             "Shaxsiy ma’lumotlaringizni yangilang": "Update your personal details",
             "Ism": "Name",
             "Telefon raqami": "Phone number",
+            "Rasm qo‘yish": "Add photo",
             "O‘zgarishlarni saqlash": "Save changes",
             "Saqlangan manzillar buyurtma berishda avtomatik to‘ldiriladi": "Saved addresses auto-fill during checkout",
             "Manzil nomi": "Address label",
@@ -7344,6 +7568,13 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 safeStorageSet(KEY, currentLang);
 
             try { translateDOM(document.body); } catch (e) { console.error(e); }
+            const profLangValue = document.getElementById("profLangValue");
+            if (profLangValue) {
+                profLangValue.textContent = currentLang === "ru" ? "Русский" : (currentLang === "en" ? "English" : "O'zbekcha");
+            }
+            document.querySelectorAll("[data-prof-lang]").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.profLang === currentLang);
+            });
             try { if (typeof refreshOpenStatus === "function") refreshOpenStatus(); } catch (_) {}
             try { if (typeof applyFilial === "function") applyFilial(); } catch (_) {}
             try { if (typeof renderProducts === "function") renderProducts(typeof productSearch !== "undefined" && productSearch ? productSearch.value : ""); } catch (_) {}
@@ -7381,6 +7612,30 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
 
         const savedLang = safeStorageGet(KEY);
         setLang(savedLang === "ru" || savedLang === "en" ? savedLang : "uz", false);
+
+        const profLangToggle = document.getElementById("profLangToggle");
+        const profLangMenu = document.getElementById("profLangMenu");
+        if (profLangToggle && profLangMenu) {
+            const closeProfLang = () => {
+                profLangMenu.classList.remove("open");
+                profLangMenu.hidden = true;
+                profLangToggle.setAttribute("aria-expanded", "false");
+            };
+            profLangToggle.addEventListener("click", () => {
+                const open = !profLangMenu.classList.contains("open");
+                profLangMenu.classList.toggle("open", open);
+                profLangMenu.hidden = !open;
+                profLangToggle.setAttribute("aria-expanded", open ? "true" : "false");
+            });
+            profLangMenu.querySelectorAll("[data-prof-lang]").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const langItem = document.querySelector('.lang-item[data-lang="' + btn.dataset.profLang + '"]');
+                    if (langItem) langItem.click();
+                    else setLang(btn.dataset.profLang, true);
+                    closeProfLang();
+                });
+            });
+        }
     })();
 
     /* 13. FOOTER */
@@ -7879,9 +8134,17 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             message.textContent = result.message || 'Profil saqlandi.';
             message.classList.add('success');
 
-            if (result.user && result.user.profile_photo_url) {
+            if (preview && result.user && result.user.profile_photo_url) {
                 preview.src = result.user.profile_photo_url;
                 preview.classList.remove('is-empty');
+            }
+
+            const profileAvatar = document.querySelector('#profile .prof-avatar');
+            if (profileAvatar && result.user && result.user.profile_photo_url) {
+                const profileImage = document.createElement('img');
+                profileImage.src = result.user.profile_photo_url;
+                profileImage.alt = result.user.name || 'Profil rasmi';
+                profileAvatar.replaceChildren(profileImage);
             }
 
             const avatarButton = document.getElementById('profileOpen');
