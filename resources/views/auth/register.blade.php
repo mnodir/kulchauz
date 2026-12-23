@@ -42,7 +42,7 @@
                 placeholder="+998 90 123 45 67"
                 :value="old('phone', '+998 ')"
                 required
-                autocomplete="tel"
+                autocomplete="username"
             />
             <x-input-error :messages="$errors->get('phone')" class="mt-2" />
         </div>
@@ -57,7 +57,7 @@
                 name="email"
                 placeholder="Ixtiyoriy (bo‘sh qoldirishingiz mumkin)"
                 :value="old('email')"
-                autocomplete="username"
+                autocomplete="email"
             />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
@@ -126,7 +126,8 @@
                 if (d.length > 7) out += ' ' + d.slice(7, 9);
                 return d.length ? out : '+998 ';
             }
-            inp.value = fmt(inp.value);
+            let typed = false;
+            if (!inp.value || inp.value.trim() === '+998') inp.value = fmt(inp.value);
             function moveCaretAfterPrefix(toEnd) {
                 setTimeout(() => {
                     if (document.activeElement !== inp) return;
@@ -143,16 +144,24 @@
                 }, 0);
             }
             inp.addEventListener('focus', () => {
+                if (!typed && inp.value && inp.value !== '+998 ' && inp.value.trim() !== '+998') return;
                 if (!inp.value.startsWith('+998')) inp.value = '+998 ';
                 moveCaretAfterPrefix(inp.value.trim() === '+998');
             });
             inp.addEventListener('click', () => moveCaretAfterPrefix(false));
             inp.addEventListener('keydown', (e) => {
+                typed = true;
                 if (e.key === 'Backspace' && inp.value.startsWith('+998 ') && inp.selectionStart <= 5 && inp.selectionEnd <= 5) {
                     e.preventDefault();
                 }
             });
-            inp.addEventListener('input', () => { inp.value = fmt(inp.value); });
+            inp.addEventListener('paste', () => { typed = true; });
+            inp.addEventListener('input', (e) => {
+                const manual = typed || e.inputType === 'insertText' || e.inputType === 'deleteContentBackward' || e.inputType === 'deleteContentForward' || e.inputType === 'insertFromPaste';
+                if (!manual) return;
+                const next = fmt(inp.value);
+                if (next !== inp.value) inp.value = next;
+            });
         })();
         (function () {
             const cb = document.getElementById('show_password_register');

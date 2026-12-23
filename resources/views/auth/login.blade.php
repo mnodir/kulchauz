@@ -11,7 +11,7 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
+    <form method="POST" action="{{ route('login') }}" autocomplete="on">
         @csrf
         @if($isCheckoutFlow)
             <input type="hidden" name="checkout" value="1">
@@ -21,7 +21,7 @@
         <!-- Email or Phone -->
         <div>
             <x-input-label for="email" value="Telefon raqam yoki Email" />
-            <x-text-input id="email" class="block mt-1 w-full" type="text" name="email" :value="old('email', '+998 ')" required autofocus autocomplete="username" placeholder="+998 90 123 45 67 yoki email" />
+            <x-text-input id="email" class="block mt-1 w-full" type="text" name="email" :value="old('email', '+998 ')" required autofocus autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="+998 90 123 45 67 yoki email" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
@@ -44,6 +44,11 @@
                 <span class="ms-2 text-sm text-gray-600">Parolni ko‘rsatish</span>
             </label>
         </div>
+
+        <label for="remember" class="mt-4 inline-flex items-center cursor-pointer select-none">
+            <input id="remember" type="checkbox" name="remember" value="1" class="rounded border-gray-300 text-indigo-600 shadow-sm focus:ring-indigo-500" @checked(old('remember', true))>
+            <span class="ms-2 text-sm text-gray-600">Meni eslab qol</span>
+        </label>
 
         <div class="flex items-center justify-end mt-4">
             @if (Route::has('password.request'))
@@ -96,13 +101,21 @@
                     }
                 }, 0);
             }
+            let typed = false;
             if (!inp.value || inp.value.trim() === '+998') inp.value = '+998 ';
-            inp.focus();
             moveCaretAfterPrefix(true);
-            inp.addEventListener('focus', () => moveCaretAfterPrefix(inp.value.trim() === '+998'));
+            inp.addEventListener('keydown', () => { typed = true; });
+            inp.addEventListener('paste', () => { typed = true; });
+            inp.addEventListener('focus', () => {
+                if (!typed && inp.value && inp.value !== '+998 ' && inp.value.trim() !== '+998') return;
+                moveCaretAfterPrefix(inp.value.trim() === '+998');
+            });
             inp.addEventListener('click', () => moveCaretAfterPrefix(false));
-            inp.addEventListener('input', () => {
+            inp.addEventListener('input', (e) => {
                 const v = inp.value;
+                const manual = typed || e.inputType === 'insertText' || e.inputType === 'deleteContentBackward' || e.inputType === 'deleteContentForward' || e.inputType === 'insertFromPaste';
+                // Brauzer saqlangan loginni qo‘yganda qiymatni qayta yozmaymiz — aks holda eski parol o‘chib ketadi.
+                if (!manual) return;
                 if (!v || v.trim() === '') return;
                 if (/[a-zA-Z@]/.test(v)) {
                     if (v.startsWith('+998 ')) inp.value = v.slice(5);
@@ -113,7 +126,8 @@
                     return;
                 }
                 if (v.startsWith('+998') || /^\d+$/.test(v.trim())) {
-                    inp.value = fmt(v);
+                    const next = fmt(v);
+                    if (next !== v) inp.value = next;
                 }
             });
         })();
