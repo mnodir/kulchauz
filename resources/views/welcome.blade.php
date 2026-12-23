@@ -4,7 +4,52 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light only">
-    <script>(function(){var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];var isReload=(n&&n.type==="reload")||(performance.navigation&&performance.navigation.type===1);var instantTop=function(){var h=document.documentElement;var prev=h.style.scrollBehavior;h.style.scrollBehavior="auto";window.scrollTo(0,0);h.scrollTop=0;if(document.body)document.body.scrollTop=0;setTimeout(function(){h.style.scrollBehavior=prev;},60);};if(isReload){if(location.hash&&location.hash!=="#profile"&&location.hash!=="#orders"&&history.replaceState){history.replaceState(null,"",location.pathname+location.search);}if("scrollRestoration"in history)history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});window.addEventListener("load",function(){instantTop();setTimeout(instantTop,50);},{once:true});window.addEventListener("pageshow",instantTop,{once:true});}else if("scrollRestoration"in history&&(!location.hash||location.hash==="#home")){history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});}})();</script>
+    <script>(function(){var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];var isReload=(n&&n.type==="reload")||(performance.navigation&&performance.navigation.type===1);var instantTop=function(){var h=document.documentElement;var prev=h.style.scrollBehavior;h.style.scrollBehavior="auto";window.scrollTo(0,0);h.scrollTop=0;if(document.body)document.body.scrollTop=0;setTimeout(function(){h.style.scrollBehavior=prev;},60);};var keepHash=location.hash==="#profile"||location.hash==="#orders"||location.hash==="#promo"||location.hash==="#home"||location.hash==="#gallery"||location.hash==="#about"||location.hash==="#contact";if(isReload){if(location.hash&&!keepHash&&history.replaceState){history.replaceState(null,"",location.pathname+location.search);}if("scrollRestoration"in history)history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});window.addEventListener("load",function(){instantTop();setTimeout(instantTop,50);},{once:true});window.addEventListener("pageshow",instantTop,{once:true});}else if("scrollRestoration"in history&&(!location.hash||location.hash==="#home")){history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});}})();</script>
+    <script>(function(){if(window.innerWidth>900)return;var page=(location.hash||"").replace("#","");if(page!=="promo"&&page!=="profile"&&page!=="orders")return;document.documentElement.setAttribute("data-app-page",page);})();</script>
+    <style>
+        @media (max-width:900px){
+            html[data-app-page="promo"] #home,
+            html[data-app-page="promo"] #kulchaShowcase,
+            html[data-app-page="promo"] #kulchaStrip,
+            html[data-app-page="promo"] #gallery,
+            html[data-app-page="promo"] #about,
+            html[data-app-page="promo"] #atmosphere,
+            html[data-app-page="promo"] #contact,
+            html[data-app-page="promo"] #profile,
+            html[data-app-page="promo"] #orders,
+            html[data-app-page="promo"] .footer,
+            html[data-app-page="profile"] #home,
+            html[data-app-page="profile"] #kulchaShowcase,
+            html[data-app-page="profile"] #kulchaStrip,
+            html[data-app-page="profile"] #promo,
+            html[data-app-page="profile"] #gallery,
+            html[data-app-page="profile"] #about,
+            html[data-app-page="profile"] #atmosphere,
+            html[data-app-page="profile"] #contact,
+            html[data-app-page="profile"] #orders,
+            html[data-app-page="profile"] .footer,
+            html[data-app-page="orders"] #home,
+            html[data-app-page="orders"] #kulchaShowcase,
+            html[data-app-page="orders"] #kulchaStrip,
+            html[data-app-page="orders"] #promo,
+            html[data-app-page="orders"] #gallery,
+            html[data-app-page="orders"] #about,
+            html[data-app-page="orders"] #atmosphere,
+            html[data-app-page="orders"] #contact,
+            html[data-app-page="orders"] #profile,
+            html[data-app-page="orders"] .footer{display:none!important}
+            html[data-app-page="promo"] #promo{display:block!important}
+            html[data-app-page="profile"] #profile,
+            html[data-app-page="orders"] #orders{display:block!important}
+            html[data-app-page="promo"] body,
+            html[data-app-page="profile"] body,
+            html[data-app-page="orders"] body{background:#FFF6E5}
+            html[data-app-page="promo"] main,
+            html[data-app-page="orders"] main{padding-top:64px}
+            html[data-app-page="profile"] header,
+            html[data-app-page="orders"] header{display:none!important}
+        }
+    </style>
 <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#FFF6E5">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -3998,6 +4043,7 @@ body.solid-header .navbar {
 </style>
 </head>
 <body>
+    <script>(function(){var page=document.documentElement.getAttribute("data-app-page");if(!page||!document.body)return;document.body.classList.add("app-mode");if(page!=="home")document.body.classList.add("solid-header");if(page==="profile"||page==="orders")document.body.classList.add("profile-page-open");})();</script>
 
     <div class="ambient" aria-hidden="true">
         <div class="orb one"></div>
@@ -7509,12 +7555,15 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             if (!MAP[page]) page = "home";
             document.body.classList.toggle("app-mode", isMobile());
             if (!isMobile()) {
+                document.documentElement.removeAttribute("data-app-page");
                 sections.forEach(sec => sec.classList.remove("app-hidden"));
                 const f2 = document.querySelector(".footer");
                 if (f2) f2.classList.remove("app-hidden");
                 document.body.classList.remove("solid-header");
+                document.body.classList.remove("profile-page-open");
                 return;
             }
+            document.documentElement.setAttribute("data-app-page", (page === "promo" || page === "profile" || page === "orders") ? page : "home");
             const keep = MAP[page];
             sections.forEach(sec => {
                 sec.classList.toggle("app-hidden", !keep.includes(sec.id));
@@ -7580,8 +7629,31 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             show((active && (active.getAttribute("href") || "").replace("#", "")) || "home", false);
         });
 
+        function pageFromHash(){
+            const hash = (location.hash || "").replace("#", "");
+            if (hash === "gallery" || hash === "about") return "home";
+            return MAP[hash] ? hash : "home";
+        }
+
+        function syncFromHash(doScroll){
+            if (!isMobile()) return;
+            const hash = (location.hash || "").replace("#", "");
+            const startPage = pageFromHash();
+            links.forEach(x => x.classList.toggle("active", startPage === "orders" ? x.getAttribute("href") === "#profile" : x.getAttribute("href") === "#" + startPage));
+            show(startPage, doScroll);
+            if (hash === "gallery" || hash === "about") {
+                const target = document.getElementById(hash);
+                if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+            }
+        }
+
+        window.addEventListener("hashchange", () => syncFromHash(true));
+        window.addEventListener("pageshow", (event) => {
+            if (event.persisted) syncFromHash(false);
+        });
+
         const initHash = (location.hash || "").replace("#", "");
-        const startPage = MAP[initHash] ? initHash : "home";
+        const startPage = pageFromHash();
         if (isMobile()) {
             links.forEach(x => x.classList.toggle("active", startPage === "orders" ? x.getAttribute("href") === "#profile" : x.getAttribute("href") === "#" + startPage));
             show(startPage, false);
