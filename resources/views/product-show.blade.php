@@ -26,6 +26,7 @@
 <link rel="icon" type="image/png" href="{{ asset('kulcha-favicon.png') }}?v=4">
 <link rel="shortcut icon" href="{{ asset('kulcha-favicon.png') }}?v=4">
 <link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}?v=4">
+<link rel="preload" as="image" href="{{ asset('assets/images/kulcha-logo.png') }}?v=4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
@@ -154,7 +155,7 @@ header{position:sticky;top:0;z-index:1000}
 <header>
   <nav class="navbar" aria-label="Asosiy navigatsiya">
     <div class="nav-left">
-      <a href="/" class="brand" aria-label="Kulcha bosh sahifa"><img src="{{ asset('favicon.ico') }}" onerror="this.style.display='none'" alt="Kulcha"></a>
+      <a href="/" class="brand" aria-label="Kulcha bosh sahifa"><img src="{{ asset('assets/images/kulcha-logo.png') }}?v=4" alt="Kulcha" width="42" height="42" decoding="sync" fetchpriority="high"></a>
       <a href="/" class="brand-title">Kulcha</a>
     </div>
     <ul class="nav-links">
@@ -408,11 +409,62 @@ const openCart = () => {
   renderCartDrawer();
   panel.classList.add("open"); overlay.classList.add("open");
 };
-const closeCart = () => { panel.classList.remove("open"); overlay.classList.remove("open"); };
+const closeCart = () => {
+  panel.classList.remove("open"); overlay.classList.remove("open");
+  panel.style.transition = ""; panel.style.transform = "";
+};
 document.getElementById("cartBtn").addEventListener("click", openCart);
 document.getElementById("mobCartBtn")?.addEventListener("click", openCart);
 document.getElementById("cartClose").addEventListener("click", closeCart);
 overlay.addEventListener("click", closeCart);
+(function () {
+  let startX = 0, startY = 0, dx = 0, tracking = false, dragging = false;
+  const reset = () => { tracking = false; dragging = false; dx = 0; panel.style.transition = ""; panel.style.transform = ""; };
+  panel.addEventListener("touchstart", e => {
+    if (!panel.classList.contains("open")) return;
+    startX = e.touches[0].clientX; startY = e.touches[0].clientY; dx = 0; tracking = true; dragging = false;
+  }, { passive: true });
+  panel.addEventListener("touchmove", e => {
+    if (!tracking) return;
+    const mx = e.touches[0].clientX - startX;
+    const my = e.touches[0].clientY - startY;
+    if (!dragging) {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      if (Math.abs(my) > Math.abs(mx) || mx < 0) { tracking = false; return; }
+      dragging = true;
+      panel.style.transition = "none";
+    }
+    dx = Math.max(0, mx);
+    panel.style.transform = "translateX(" + dx + "px)";
+    if (e.cancelable) e.preventDefault();
+  }, { passive: false });
+  const endDrag = () => {
+    if (!dragging) { tracking = false; return; }
+    const shouldClose = dx > 72;
+    reset();
+    if (shouldClose) closeCart();
+  };
+  panel.addEventListener("touchend", endDrag);
+  panel.addEventListener("touchcancel", endDrag);
+  panel.addEventListener("pointerdown", e => {
+    if (e.pointerType === "touch" || !panel.classList.contains("open")) return;
+    startX = e.clientX; startY = e.clientY; dx = 0; tracking = true; dragging = false;
+  });
+  panel.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch" || !tracking) return;
+    const mx = e.clientX - startX;
+    const my = e.clientY - startY;
+    if (!dragging) {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      if (Math.abs(my) > Math.abs(mx) || mx < 0) { tracking = false; return; }
+      dragging = true;
+      panel.style.transition = "none";
+    }
+    dx = Math.max(0, mx);
+    panel.style.transform = "translateX(" + dx + "px)";
+  });
+  panel.addEventListener("pointerup", e => { if (e.pointerType !== "touch") endDrag(); });
+})();
 </script>
 @include('partials.anti-inspect')
 </body>

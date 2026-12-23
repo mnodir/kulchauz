@@ -171,6 +171,7 @@
 
         const gl = canvas.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
         if (!gl) return;
+        const glbPromise = fetch("{{ asset('models/kulcha-logo.glb') }}?v=winter2").then((res) => res.arrayBuffer());
 
         function compile(type, src) {
             const s = gl.createShader(type);
@@ -320,8 +321,7 @@
 
         let drawables = [];
         try {
-            const res = await fetch("{{ asset('models/kulcha-logo.glb') }}?v=winter2");
-            const buf = await res.arrayBuffer();
+            const buf = await glbPromise;
             const parts = parseGLB(buf);
             drawables = parts.map((p) => {
                 const posBuf = gl.createBuffer();
@@ -439,7 +439,9 @@
         });
 
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const startTime = performance.now();
+        let animElapsed = 0;
+        let lastFrame = 0;
+        let snapPose = true;
 
         function easeOutExpo(x) {
             return x >= 1 ? 1 : 1 - Math.pow(2, -10 * x);
@@ -447,9 +449,16 @@
 
         function render(now) {
             requestAnimationFrame(render);
-            if (!isVisible || !drawables.length) return;
+            if (!isVisible || !drawables.length) {
+                lastFrame = 0;
+                snapPose = true;
+                return;
+            }
+            if (!lastFrame) lastFrame = now;
+            animElapsed += Math.min(40, now - lastFrame);
+            lastFrame = now;
 
-            const t = (now - startTime) * 0.001;
+            const t = animElapsed * 0.001;
 
             // Sculptural gyroscopic showcase: figure-8 levitation + periodic silky 360° glint flourish
             let targetY = 0;
@@ -486,6 +495,10 @@
             if (isDragging) {
                 rotY = followY;
                 rotX = Math.max(-0.72, Math.min(0.72, rotX));
+            } else if (snapPose) {
+                rotY = followY;
+                rotX = targetX + hoverTiltX;
+                snapPose = false;
             } else {
                 rotY += (followY - rotY) * 0.085;
                 rotX += ((targetX + hoverTiltX + velX) - rotX) * 0.09;
@@ -562,12 +575,12 @@
         requestAnimationFrame(render);
     }
 
+    initKulcha3D();
     const obs = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             isVisible = entry.isIntersecting;
-            if (isVisible && !initialized) initKulcha3D();
         });
-    }, { rootMargin: '250px' });
+    }, { rootMargin: '180px' });
     obs.observe(wrap);
 })();
 </script>
