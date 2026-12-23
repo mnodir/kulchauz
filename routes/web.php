@@ -1,21 +1,21 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\AdminCourierController;
+use App\Http\Controllers\AdminDashboardController;
+use App\Http\Controllers\CourierAuthController;
+use App\Http\Controllers\CourierController;
+use App\Http\Controllers\CustomerOrderController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\PromoController;
+use App\Http\Controllers\UserController;
+use App\Models\Category;
+use App\Models\Product;
+use App\ProductSetCatalog;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
-use App\Models\Product;
-use App\Models\Category;
-
-use App\Http\Controllers\ProfileController;
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\AdminDashboardController;
-use App\Http\Controllers\Admin\ProductController as AdminProductController;
-use App\Http\Controllers\Admin\CategoryController;
-use App\Http\Controllers\PromoController;
-use App\Http\Controllers\OrderController;
-use App\Http\Controllers\CourierController;
-use App\Http\Controllers\AdminCourierController;
-use App\Http\Controllers\CourierAuthController;
-
 
 // ========================================
 // BOSH SAHIFA
@@ -42,30 +42,33 @@ Route::get('/', function () {
                     'promo_price' => (int) ($product->promo_price ?? 0),
                     'is_promo' => (bool) $product->is_promo,
                     'image' => $product->image
-                        ? asset('storage/' . $product->image)
+                        ? asset('storage/'.$product->image)
                         : 'images/pizza1.jpg',
                     'category' => $product->category?->name ?? ($product->label ?: 'Mahsulot'),
                     'category_ru' => $product->category?->name_ru ?: ($product->category?->name ?? 'Товар'),
                     'category_en' => $product->category?->name_en ?: ($product->category?->name ?? 'Product'),
                 ];
             })->values()->all();
+
         return [$promos, $products];
     });
 
-    return view('welcome', compact('dbPromos', 'dbProducts'));
+    $dbSets = ProductSetCatalog::published();
+
+    return view('welcome', compact('dbPromos', 'dbProducts', 'dbSets'));
 })->name('home');
 
 // Safari uchun HTTP 206 Partial Content (Range) bilan video uzatish
 Route::get('/media/video/{filename}', function (string $filename) {
     $safeName = basename($filename);
-    if (!preg_match('/^[a-zA-Z0-9._-]+\.(mp4|webm|mov)$/i', $safeName)) {
+    if (! preg_match('/^[a-zA-Z0-9._-]+\.(mp4|webm|mov)$/i', $safeName)) {
         abort(404);
     }
 
     $candidates = [
-        public_path('assets/video/' . $safeName),
-        storage_path('app/public/hero/' . $safeName),
-        storage_path('app/public/' . $safeName),
+        public_path('assets/video/'.$safeName),
+        storage_path('app/public/hero/'.$safeName),
+        storage_path('app/public/'.$safeName),
     ];
 
     $path = null;
@@ -76,7 +79,7 @@ Route::get('/media/video/{filename}', function (string $filename) {
         }
     }
 
-    if (!$path) {
+    if (! $path) {
         abort(404);
     }
 
@@ -92,7 +95,6 @@ Route::get('/media/video/{filename}', function (string $filename) {
         'Cache-Control' => 'public, max-age=31536000, immutable',
     ]);
 })->name('media.video');
-
 
 // ========================================
 // MAHSULOTLAR SAHIFASI
@@ -110,7 +112,7 @@ Route::get('/mahsulotlar', function () {
                 'name_ru' => $category->name_ru ?: $category->name,
                 'name_en' => $category->name_en ?: $category->name,
                 'image' => $category->image
-                    ? asset('storage/' . $category->image)
+                    ? asset('storage/'.$category->image)
                     : '',
             ];
         })->values()->all();
@@ -135,7 +137,7 @@ Route::get('/mahsulotlar', function () {
                     'promo_price' => $product->promo_price,
                     'is_promo' => (bool) $product->is_promo,
                     'image' => $product->image
-                        ? asset('storage/' . $product->image)
+                        ? asset('storage/'.$product->image)
                         : '',
                     'label' => $product->label ?? '',
                 ];
@@ -144,7 +146,9 @@ Route::get('/mahsulotlar', function () {
         return [$prods, $cats];
     });
 
-    return view('maxsulotlar', compact('products', 'categories'));
+    $sets = ProductSetCatalog::published();
+
+    return view('maxsulotlar', compact('products', 'categories', 'sets'));
 
 })->name('maxsulotlar');
 
@@ -170,7 +174,7 @@ Route::get('/mahsulotlar/{product}', function (Product $product) {
         'price' => (float) $product->price,
         'promo_price' => $product->promo_price,
         'is_promo' => (bool) $product->is_promo,
-        'image' => $product->image ? asset('storage/' . $product->image) : '',
+        'image' => $product->image ? asset('storage/'.$product->image) : '',
         'label' => $product->label ?? '',
     ];
 
@@ -184,14 +188,13 @@ Route::get('/mahsulotlar/{product}', function (Product $product) {
                 'price' => (float) $p->price,
                 'promo_price' => (int) ($p->promo_price ?? 0),
                 'is_promo' => (bool) $p->is_promo,
-                'image' => $p->image ? asset('storage/' . $p->image) : '',
+                'image' => $p->image ? asset('storage/'.$p->image) : '',
             ];
         })->values()->all();
     });
 
     return view('product-show', ['product' => $productData, 'allProducts' => $allProducts]);
 })->name('product.show');
-
 
 // ========================================
 // BUYURTMALAR — MIJOZLAR
@@ -217,7 +220,6 @@ Route::post('/api/telegram/webhook', [OrderController::class, 'telegramWebhook']
     ->middleware('throttle:60,1')
     ->name('telegram.webhook');
 
-
 // ========================================
 // ADMIN PANEL
 // ========================================
@@ -228,14 +230,12 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     Route::get('/dashboard', [AdminDashboardController::class, 'index'])
         ->name('dashboard');
 
-
     // ========================================
     // FOYDALANUVCHILAR
     // ========================================
 
     Route::delete('/users/{user}', [UserController::class, 'destroy'])
         ->name('users.destroy');
-
 
     // ========================================
     // ADMIN MARSHRUTLARI
@@ -260,14 +260,12 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
         Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])
             ->name('products.destroy');
 
-
         // CHEGIRMALAR
         Route::post('/promos', [PromoController::class, 'update'])
             ->name('promos.update');
 
         Route::delete('/promos/{product}', [PromoController::class, 'destroy'])
             ->name('promos.destroy');
-
 
         // BUYURTMALAR
         Route::get('/orders/poll', [OrderController::class, 'poll'])
@@ -307,14 +305,12 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
         Route::post('/settings/telegram/webhook', [OrderController::class, 'registerTelegramWebhook'])
             ->name('settings.telegram.webhook');
 
-
         // KURYERLAR
         Route::post('/couriers', [AdminCourierController::class, 'store'])
             ->name('couriers.store');
 
         Route::delete('/couriers/{courier}', [AdminCourierController::class, 'destroy'])
             ->name('couriers.destroy');
-
 
         // KATEGORIYALAR
         Route::get('/categories', [CategoryController::class, 'index'])
@@ -333,7 +329,6 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
 
 });
 
-
 // ========================================
 // KURYER LOGIN
 // ========================================
@@ -344,7 +339,6 @@ Route::get('/courier/login', [CourierAuthController::class, 'create'])
 Route::post('/courier/login', [CourierAuthController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('courier.login.submit');
-
 
 // ========================================
 // KURYER KABINETI
@@ -367,18 +361,30 @@ Route::middleware('courier')
         Route::post('/orders/{order}/status', [CourierController::class, 'updateStatus'])
             ->name('orders.status');
 
+        Route::post('/location', [CourierController::class, 'updateLocation'])
+            ->middleware('throttle:30,1')
+            ->name('location');
+
         // Kuryer tizimdan chiqishi
         Route::post('/logout', [CourierAuthController::class, 'destroy'])
             ->name('logout');
 
     });
 
-
 // ========================================
 // PROFIL
 // ========================================
 
 Route::middleware('auth')->group(function () {
+
+    Route::get('/api/my-orders', [CustomerOrderController::class, 'index'])
+        ->name('orders.mine');
+
+    Route::post('/api/my-orders/{order}/cancel', [CustomerOrderController::class, 'cancel'])
+        ->name('orders.cancel');
+
+    Route::post('/api/my-orders/{order}/review', [CustomerOrderController::class, 'review'])
+        ->name('orders.review');
 
     Route::get('/profile', [ProfileController::class, 'edit'])
         ->name('profile.edit');
@@ -391,9 +397,8 @@ Route::middleware('auth')->group(function () {
 
 });
 
-
 // ========================================
 // AUTHENTICATION ROUTES
 // ========================================
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

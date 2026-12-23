@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\Product;
+use App\Models\ProductSet;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -10,6 +12,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
@@ -40,11 +43,14 @@ class OrderController extends Controller
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'delivery_type' => ['required', 'in:delivery,pickup'],
+            'pickup_branch' => ['nullable', 'in:oratepalik,orom_bozor'],
             'payment_method' => ['required', 'in:cash,card,payme,click'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.name' => ['required', 'string', 'max:255'],
             'items.*.price' => ['required', 'numeric', 'min:0'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:99'],
+            'items.*.product_id' => ['nullable', 'integer'],
+            'items.*.set_id' => ['nullable', 'integer'],
         ]);
 
         if ($data['delivery_type'] === 'delivery' && empty($data['address'])) {
@@ -57,12 +63,33 @@ class OrderController extends Controller
         if ($data['delivery_type'] === 'pickup') {
             $data['latitude'] = null;
             $data['longitude'] = null;
+            $branch = collect(self::branches())->firstWhere('key', $data['pickup_branch'] ?? '');
+            if (! $branch) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Olib ketish uchun filialni tanlang.',
+                ], 422);
+            }
+            $data['address'] = $branch['name'];
+            $data['branch_name'] = $branch['name'];
         }
 
         $siteCfg = self::siteSettings();
         $preSubtotal = 0;
         foreach ($data['items'] as $item) {
-            $preSubtotal += ((float) $item['price']) * ((int) $item['quantity']);
+            $price = (float) $item['price'];
+            $setId = isset($item['set_id']) ? (int) $item['set_id'] : 0;
+            if ($setId > 0) {
+                $set = ProductSet::query()->where('is_active', true)->find($setId);
+                if (! $set) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Tanlangan to‘plam topilmadi.',
+                    ], 422);
+                }
+                $price = (float) $set->price;
+            }
+            $preSubtotal += $price * ((int) $item['quantity']);
         }
         // 20 soniyalik dublikat buyurtma himoyasi (bir xil telefon va summadan qayta tushmasligi uchun)
         $recentDuplicate = Order::where('customer_phone', $data['customer_phone'])
@@ -79,7 +106,7 @@ class OrderController extends Controller
         if ($siteCfg['min_order_amount'] > 0 && $preSubtotal < $siteCfg['min_order_amount']) {
             return response()->json([
                 'success' => false,
-                'message' => 'Minimal buyurtma summasi ' . number_format($siteCfg['min_order_amount'], 0, '.', ' ') . " so'm.",
+                'message' => 'Minimal buyurtma summasi '.number_format($siteCfg['min_order_amount'], 0, '.', ' ')." so'm.",
             ], 422);
         }
 
@@ -88,14 +115,38 @@ class OrderController extends Controller
             $items = [];
 
             foreach ($data['items'] as $item) {
-                $price = (float) $item['price'];
                 $quantity = (int) $item['quantity'];
+                $setId = isset($item['set_id']) ? (int) $item['set_id'] : 0;
+                $productId = isset($item['product_id']) ? (int) $item['product_id'] : null;
+                $name = (string) $item['name'];
+                $price = (float) $item['price'];
+
+                if ($setId > 0) {
+                    $set = ProductSet::query()->where('is_active', true)->find($setId);
+                    if (! $set) {
+                        throw ValidationException::withMessages([
+                            'items' => 'Tanlangan to‘plam topilmadi.',
+                        ]);
+                    }
+                    $name = $set->name;
+                    $price = (float) $set->price;
+                    $productId = null;
+                } elseif ($productId) {
+                    $product = Product::query()->find($productId);
+                    if ($product) {
+                        $name = $product->name;
+                    } else {
+                        $productId = null;
+                    }
+                }
+
                 $lineTotal = $price * $quantity;
                 $subtotal += $lineTotal;
 
                 $items[] = [
-                    'product_id' => null,
-                    'product_name' => $item['name'],
+                    'product_id' => $productId ?: null,
+                    'product_set_id' => $setId > 0 ? $setId : null,
+                    'product_name' => $name,
                     'price' => $price,
                     'quantity' => $quantity,
                     'total' => $lineTotal,
@@ -125,6 +176,7 @@ class OrderController extends Controller
             }
 
             $order = Order::create([
+                'user_id' => auth()->id(),
                 'order_number' => $orderNumber,
                 'customer_name' => $data['customer_name'],
                 'customer_phone' => $data['customer_phone'],
@@ -132,7 +184,8 @@ class OrderController extends Controller
                 'note' => $data['note'] ?? null,
                 'latitude' => $data['latitude'] ?? null,
                 'longitude' => $data['longitude'] ?? null,
-                'branch_name' => $routeInfo['branch_name'] ?? null,
+                'branch_name' => $data['branch_name'] ?? ($routeInfo['branch_name'] ?? null),
+                'pickup_branch' => $data['pickup_branch'] ?? null,
                 'distance_km' => $routeInfo['distance_km'] ?? null,
                 'courier_pay' => $routeInfo['courier_pay'] ?? null,
                 'subtotal' => $subtotal,
@@ -150,11 +203,13 @@ class OrderController extends Controller
 
         $order->load('items');
         $this->notifyTelegramNewOrder($order);
+        $this->notifyCustomerOrderPlaced($order);
 
         return response()->json([
             'success' => true,
             'message' => 'Buyurtma qabul qilindi!',
             'order_number' => $order->order_number,
+            'track_url' => route('orders.track', ['code' => $order->order_number]),
             'total' => (float) $order->total,
         ]);
     }
@@ -171,7 +226,7 @@ class OrderController extends Controller
             ->where('is_courier', true)
             ->first();
 
-        if (!$courier) {
+        if (! $courier) {
             return back()->withErrors([
                 'courier_id' => 'Tanlangan foydalanuvchi kuryer emas.',
             ])->withInput();
@@ -215,8 +270,9 @@ class OrderController extends Controller
                     'message' => 'Qabul qilingan buyurtmani qayta "Yangi" holatiga qaytarib bo‘lmaydi.',
                 ], 422);
             }
+
             return redirect()
-                ->to(route('dashboard') . '#orders')
+                ->to(route('dashboard').'#orders')
                 ->with('error', 'Qabul qilingan buyurtmani qayta "Yangi" holatiga qaytarib bo‘lmaydi.');
         }
 
@@ -240,7 +296,7 @@ class OrderController extends Controller
         }
 
         return redirect()
-            ->to(route('dashboard') . '#orders')
+            ->to(route('dashboard').'#orders')
             ->with('success', 'Buyurtma holati yangilandi.');
     }
 
@@ -269,7 +325,7 @@ class OrderController extends Controller
         }
 
         return redirect()
-            ->to(route('dashboard') . '#orders')
+            ->to(route('dashboard').'#orders')
             ->with('success', 'Yetkazib berish narxi yangilandi.');
     }
 
@@ -322,7 +378,7 @@ class OrderController extends Controller
 
         if ($requiredPin !== '' && ! hash_equals($requiredPin, $givenPin)) {
             return redirect()
-                ->to(route('dashboard') . '#orders')
+                ->to(route('dashboard').'#orders')
                 ->with('error', 'PIN-kod noto‘g‘ri! Buyurtmani faqat egasi o‘chira oladi.');
         }
 
@@ -335,8 +391,44 @@ class OrderController extends Controller
         });
 
         return redirect()
-            ->to(route('dashboard') . '#orders')
+            ->to(route('dashboard').'#orders')
             ->with('success', 'Buyurtma muvaffaqiyatli o‘chirildi.');
+    }
+
+    public static function publicAppBase(): string
+    {
+        $configured = rtrim((string) config('app.url'), '/');
+        if (str_starts_with($configured, 'https://') && ! str_contains($configured, 'localhost')) {
+            return $configured;
+        }
+
+        return 'https://kulchauz.up.railway.app';
+    }
+
+    public static function trackingMiniAppUrl(?string $code = null): string
+    {
+        $url = self::publicAppBase().'/buyurtma-holati';
+        $code = strtoupper(trim((string) $code));
+        if ($code !== '') {
+            $url .= '?code='.urlencode($code);
+        }
+
+        return $url;
+    }
+
+    /**
+     * @return array{inline_keyboard: list<list<array<string, mixed>>>}
+     */
+    public static function trackingMiniAppButton(?string $code = null): array
+    {
+        return [
+            'inline_keyboard' => [[
+                [
+                    'text' => '📍 Buyurtmani kuzatish',
+                    'web_app' => ['url' => self::trackingMiniAppUrl($code)],
+                ],
+            ]],
+        ];
     }
 
     /** Mijoz uchun zakaz holatini kuzatish sahifasi. */
@@ -348,7 +440,7 @@ class OrderController extends Controller
         $notFound = false;
 
         if ($code !== '') {
-            $order = Order::with(['items', 'courier'])
+            $order = Order::with(['items', 'courier', 'review'])
                 ->whereRaw('UPPER(order_number) = ?', [$code])
                 ->first();
             $notFound = ! $order;
@@ -358,7 +450,62 @@ class OrderController extends Controller
             'initialCode' => $code,
             'order' => $order,
             'notFound' => $notFound,
+            'trackMap' => $this->trackingMap($order),
         ]);
+    }
+
+    /**
+     * @return array{origin: array{lat: float, lng: float, label: string}, destination: array{lat: float, lng: float}|null, courier: array{lat: float, lng: float}|null}
+     */
+    private function trackingMap(?Order $order): array
+    {
+        $branches = self::branches();
+        $origin = $branches[0];
+        if ($order?->branch_name) {
+            foreach ($branches as $branch) {
+                if ($branch['name'] === $order->branch_name || str_contains((string) $order->branch_name, explode(' ', $branch['name'])[0])) {
+                    $origin = $branch;
+                    break;
+                }
+            }
+        }
+
+        $destination = null;
+        if ($order && is_numeric($order->latitude) && is_numeric($order->longitude)) {
+            $destination = [
+                'lat' => (float) $order->latitude,
+                'lng' => (float) $order->longitude,
+            ];
+        } elseif ($order && $order->delivery_type === 'pickup') {
+            $destination = [
+                'lat' => (float) $origin['lat'],
+                'lng' => (float) $origin['lng'],
+            ];
+        }
+
+        $courier = null;
+        if (
+            $order
+            && $order->status === 'on_the_way'
+            && $order->courier
+            && is_numeric($order->courier->courier_lat)
+            && is_numeric($order->courier->courier_lng)
+        ) {
+            $courier = [
+                'lat' => (float) $order->courier->courier_lat,
+                'lng' => (float) $order->courier->courier_lng,
+            ];
+        }
+
+        return [
+            'origin' => [
+                'lat' => (float) $origin['lat'],
+                'lng' => (float) $origin['lng'],
+                'label' => $origin['name'],
+            ],
+            'destination' => $destination,
+            'courier' => $courier,
+        ];
     }
 
     /** Mijoz uchun zakaz holatini JSON ko'rinishida olish. */
@@ -370,12 +517,26 @@ class OrderController extends Controller
             return response()->json(['found' => false, 'message' => 'Buyurtma raqamini kiriting.'], 422);
         }
 
-        $order = Order::with(['items', 'courier'])
+        $order = Order::with(['items', 'courier', 'review'])
             ->whereRaw('UPPER(order_number) = ?', [$code])
             ->first();
 
         if (! $order) {
             return response()->json(['found' => false, 'message' => 'Bunday raqamli buyurtma topilmadi.'], 404);
+        }
+
+        $courierLocation = null;
+        if (
+            $order->status === 'on_the_way'
+            && $order->courier
+            && is_numeric($order->courier->courier_lat)
+            && is_numeric($order->courier->courier_lng)
+        ) {
+            $courierLocation = [
+                'lat' => (float) $order->courier->courier_lat,
+                'lng' => (float) $order->courier->courier_lng,
+                'updated_at' => optional($order->courier->courier_located_at)->format('H:i'),
+            ];
         }
 
         return response()->json([
@@ -385,14 +546,22 @@ class OrderController extends Controller
                 'status' => $order->status,
                 'customer_name' => $order->customer_name,
                 'delivery_type' => $order->delivery_type,
+                'branch_name' => $order->branch_name,
                 'payment_method' => $order->payment_method,
                 'courier' => $order->courier?->name,
+                'courier_location' => $courierLocation,
+                'latitude' => is_numeric($order->latitude) ? (float) $order->latitude : null,
+                'longitude' => is_numeric($order->longitude) ? (float) $order->longitude : null,
+                'review' => $order->review ? [
+                    'rating' => (int) $order->review->rating,
+                    'comment' => $order->review->comment,
+                ] : null,
                 'subtotal' => (float) $order->subtotal,
                 'delivery_fee' => (float) $order->delivery_fee,
                 'total' => (float) $order->total,
                 'created_at' => $order->created_at->format('d.m.Y H:i'),
                 'updated_at' => $order->updated_at->format('H:i'),
-                'items' => $order->items->map(fn($it) => [
+                'items' => $order->items->map(fn ($it) => [
                     'name' => $it->product_name,
                     'quantity' => (int) $it->quantity,
                     'total' => (float) $it->total,
@@ -417,6 +586,7 @@ class OrderController extends Controller
         $dLng = deg2rad($lng2 - $lng1);
         $a = sin($dLat / 2) ** 2
             + cos(deg2rad($lat1)) * cos(deg2rad($lat2)) * sin($dLng / 2) ** 2;
+
         return 2 * $r * asin(min(1.0, sqrt($a)));
     }
 
@@ -438,7 +608,7 @@ class OrderController extends Controller
 
         $roadKm = null;
         try {
-            $osrmHost = 'https://' . 'router.project-osrm.org';
+            $osrmHost = 'https://'.'router.project-osrm.org';
             $url = "{$osrmHost}/route/v1/driving/{$nearest['lng']},{$nearest['lat']};{$custLng},{$custLat}?overview=false";
             $res = Http::withoutVerifying()->timeout(3)->get($url);
             if ($res->successful()) {
@@ -501,6 +671,7 @@ class OrderController extends Controller
         if (! in_array($soundType, ['chime', 'bell', 'voice', 'custom'], true)) {
             $soundType = 'chime';
         }
+
         return [
             'min_order_amount' => max(0, (int) ($json['min_order_amount'] ?? $defaults['min_order_amount'])),
             'delivery_fee' => max(0, (int) ($json['delivery_fee'] ?? $defaults['delivery_fee'])),
@@ -581,7 +752,7 @@ class OrderController extends Controller
         );
 
         return redirect()
-            ->to(route('dashboard') . '#settings')
+            ->to(route('dashboard').'#settings')
             ->with('settings_success', 'Sayt va yetkazib berish sozlamalari saqlandi.');
     }
 
@@ -687,6 +858,7 @@ class OrderController extends Controller
                 'href' => (string) ($row['href'] ?? ''),
             ];
         }
+
         return ! empty($out) ? $out : $defaults;
     }
 
@@ -725,6 +897,7 @@ class OrderController extends Controller
                 'alt' => trim((string) ($row['alt'] ?? '')) ?: 'Kulcha',
             ];
         }
+
         return ! empty($out) ? $out : $defaults;
     }
 
@@ -741,7 +914,7 @@ class OrderController extends Controller
             $file = $request->file('media_file');
             $ext = strtolower($file->getClientOriginalExtension());
             $isVid = in_array($ext, ['mp4', 'webm', 'mov'], true);
-            $stored = 'storage/' . $file->store('hero', 'public');
+            $stored = 'storage/'.$file->store('hero', 'public');
             $slides = self::heroSlides();
             $slides[] = [
                 'type' => $isVid ? 'video' : 'image',
@@ -756,7 +929,8 @@ class OrderController extends Controller
                 storage_path('app/hero_slides.json'),
                 json_encode(array_values($slides), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
             );
-            return redirect()->to(route('dashboard') . '#media')
+
+            return redirect()->to(route('dashboard').'#media')
                 ->with('media_success', 'Yangi slayd muvaffaqiyatli qo‘shildi!');
         }
 
@@ -767,14 +941,15 @@ class OrderController extends Controller
             ]);
             $items = self::galleryImages();
             $items[] = [
-                'src' => 'storage/' . $request->file('gallery_file')->store('gallery', 'public'),
+                'src' => 'storage/'.$request->file('gallery_file')->store('gallery', 'public'),
                 'alt' => trim((string) $request->input('alt', '')) ?: 'Kulcha',
             ];
             file_put_contents(
                 storage_path('app/gallery_images.json'),
                 json_encode(array_values($items), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
             );
-            return redirect()->to(route('dashboard') . '#media')
+
+            return redirect()->to(route('dashboard').'#media')
                 ->with('media_success', 'Galereyaga yangi rasm qo‘shildi!');
         }
 
@@ -782,19 +957,20 @@ class OrderController extends Controller
             $idx = (int) $request->input('slide_index');
             $slides = self::heroSlides();
             if (! isset($slides[$idx])) {
-                return redirect()->to(route('dashboard') . '#media')->with('media_error', 'Slayd topilmadi.');
+                return redirect()->to(route('dashboard').'#media')->with('media_error', 'Slayd topilmadi.');
             }
             if ($request->boolean('delete')) {
                 if (count($slides) <= 1) {
-                    return redirect()->to(route('dashboard') . '#media')->with('media_error', 'Kamida 1 ta slayd qolishi kerak.');
+                    return redirect()->to(route('dashboard').'#media')->with('media_error', 'Kamida 1 ta slayd qolishi kerak.');
                 }
                 array_splice($slides, $idx, 1);
                 file_put_contents(
                     storage_path('app/hero_slides.json'),
                     json_encode(array_values($slides), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
                 );
-                return redirect()->to(route('dashboard') . '#media')
-                    ->with('media_success', ($idx + 1) . '-slayd o‘chirildi.');
+
+                return redirect()->to(route('dashboard').'#media')
+                    ->with('media_success', ($idx + 1).'-slayd o‘chirildi.');
             }
             $request->validate([
                 'type' => ['required', 'in:image,video'],
@@ -812,7 +988,7 @@ class OrderController extends Controller
                 $file = $request->file('media_file');
                 $ext = strtolower($file->getClientOriginalExtension());
                 $isVid = in_array($ext, ['mp4', 'webm', 'mov'], true);
-                $stored = 'storage/' . $file->store('hero', 'public');
+                $stored = 'storage/'.$file->store('hero', 'public');
                 $slides[$idx]['type'] = $isVid ? 'video' : 'image';
                 $slides[$idx]['src'] = $stored;
                 if (! $isVid) {
@@ -820,33 +996,35 @@ class OrderController extends Controller
                 }
             }
             if ($request->hasFile('thumb_file')) {
-                $slides[$idx]['thumb'] = 'storage/' . $request->file('thumb_file')->store('hero', 'public');
+                $slides[$idx]['thumb'] = 'storage/'.$request->file('thumb_file')->store('hero', 'public');
             }
             file_put_contents(
                 storage_path('app/hero_slides.json'),
                 json_encode(array_values($slides), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
             );
-            return redirect()->to(route('dashboard') . '#media')
-                ->with('media_success', ($idx + 1) . '-slayd muvaffaqiyatli yangilandi!');
+
+            return redirect()->to(route('dashboard').'#media')
+                ->with('media_success', ($idx + 1).'-slayd muvaffaqiyatli yangilandi!');
         }
 
         if ($request->filled('gallery_index')) {
             $idx = (int) $request->input('gallery_index');
             $items = self::galleryImages();
             if (! isset($items[$idx])) {
-                return redirect()->to(route('dashboard') . '#media')->with('media_error', 'Galereya rasmi topilmadi.');
+                return redirect()->to(route('dashboard').'#media')->with('media_error', 'Galereya rasmi topilmadi.');
             }
             if ($request->boolean('delete')) {
                 if (count($items) <= 1) {
-                    return redirect()->to(route('dashboard') . '#media')->with('media_error', 'Kamida 1 ta rasm qolishi kerak.');
+                    return redirect()->to(route('dashboard').'#media')->with('media_error', 'Kamida 1 ta rasm qolishi kerak.');
                 }
                 array_splice($items, $idx, 1);
                 file_put_contents(
                     storage_path('app/gallery_images.json'),
                     json_encode(array_values($items), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
                 );
-                return redirect()->to(route('dashboard') . '#media')
-                    ->with('media_success', 'Galereya ' . ($idx + 1) . '-rasm o‘chirildi.');
+
+                return redirect()->to(route('dashboard').'#media')
+                    ->with('media_success', 'Galereya '.($idx + 1).'-rasm o‘chirildi.');
             }
             $request->validate([
                 'alt' => ['nullable', 'string', 'max:160'],
@@ -856,17 +1034,18 @@ class OrderController extends Controller
                 $items[$idx]['alt'] = trim((string) $request->input('alt'));
             }
             if ($request->hasFile('gallery_file')) {
-                $items[$idx]['src'] = 'storage/' . $request->file('gallery_file')->store('gallery', 'public');
+                $items[$idx]['src'] = 'storage/'.$request->file('gallery_file')->store('gallery', 'public');
             }
             file_put_contents(
                 storage_path('app/gallery_images.json'),
                 json_encode(array_values($items), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
             );
-            return redirect()->to(route('dashboard') . '#media')
-                ->with('media_success', 'Galereya ' . ($idx + 1) . '-rasm yangilandi!');
+
+            return redirect()->to(route('dashboard').'#media')
+                ->with('media_success', 'Galereya '.($idx + 1).'-rasm yangilandi!');
         }
 
-        return redirect()->to(route('dashboard') . '#media');
+        return redirect()->to(route('dashboard').'#media');
     }
 
     /** Telegram sozlamalarini o'qish. */
@@ -960,7 +1139,8 @@ class OrderController extends Controller
         $bot = $cfg['bot_username'];
         $raw = strtoupper(trim((string) $request->query('code', '')));
         $code = ltrim(preg_replace('/\s+/', '', $raw), '#');
-        $url = 'https://telegram.me/' . $bot . ($code !== '' ? '?start=' . urlencode($code) : '');
+        $url = 'https://telegram.me/'.$bot.($code !== '' ? '?start='.urlencode($code) : '');
+
         return redirect()->away($url);
     }
 
@@ -982,7 +1162,7 @@ class OrderController extends Controller
         self::persistTelegramStore($payload);
 
         return redirect()
-            ->to(route('dashboard') . '#settings')
+            ->to(route('dashboard').'#settings')
             ->with('settings_success', 'Telegram sozlamalari saqlandi.');
     }
 
@@ -992,7 +1172,7 @@ class OrderController extends Controller
         $cfg = self::telegramSettings();
         if (! $cfg['bot_token'] || ! $cfg['chat_id']) {
             return redirect()
-                ->to(route('dashboard') . '#settings')
+                ->to(route('dashboard').'#settings')
                 ->with('settings_error', 'Avval Bot Token va Chat ID ni kiriting va saqlang.');
         }
 
@@ -1002,7 +1182,7 @@ class OrderController extends Controller
         );
 
         return redirect()
-            ->to(route('dashboard') . '#settings')
+            ->to(route('dashboard').'#settings')
             ->with(
                 $ok ? 'settings_success' : 'settings_error',
                 $ok ? 'Test xabar Telegramga yuborildi!' : 'Telegramga yuborib bo‘lmadi. Token va Chat ID ni tekshiring.'
@@ -1017,7 +1197,7 @@ class OrderController extends Controller
 
         if ($token === '') {
             return redirect()
-                ->to(route('dashboard') . '#settings')
+                ->to(route('dashboard').'#settings')
                 ->with('settings_error', 'Avval Bot Token ni kiriting.');
         }
 
@@ -1026,7 +1206,7 @@ class OrderController extends Controller
             $updates = $res->successful() ? ($res->json('result') ?? []) : [];
         } catch (\Throwable $e) {
             return redirect()
-                ->to(route('dashboard') . '#settings')
+                ->to(route('dashboard').'#settings')
                 ->with('settings_error', 'Telegram serveriga ulanib bo‘lmadi. Internet aloqasini tekshiring.');
         }
 
@@ -1039,14 +1219,14 @@ class OrderController extends Controller
                 ?? null;
             if (! empty($chat['id'])) {
                 $chatId = (string) $chat['id'];
-                $chatTitle = trim((string) ($chat['title'] ?? trim(($chat['first_name'] ?? '') . ' ' . ($chat['last_name'] ?? ''))));
+                $chatTitle = trim((string) ($chat['title'] ?? trim(($chat['first_name'] ?? '').' '.($chat['last_name'] ?? ''))));
                 break;
             }
         }
 
         if ($chatId === '') {
             return redirect()
-                ->to(route('dashboard') . '#settings')
+                ->to(route('dashboard').'#settings')
                 ->with('settings_error', 'Chat ID topilmadi. Avval Telegramda botga kirib /start bosing (yoki guruhga qo‘shib xabar yozing), so‘ng yana bosing.');
         }
 
@@ -1064,8 +1244,9 @@ class OrderController extends Controller
         );
 
         $label = $chatTitle !== '' ? "{$chatTitle} ({$chatId})" : $chatId;
+
         return redirect()
-            ->to(route('dashboard') . '#settings')
+            ->to(route('dashboard').'#settings')
             ->with('settings_success', "Telegram ulandi! Chat ID: {$label}");
     }
 
@@ -1085,6 +1266,7 @@ class OrderController extends Controller
             }
         }
         $this->handleTelegramUpdate($request->all(), $cfg);
+
         return response()->json(['ok' => true]);
     }
 
@@ -1093,12 +1275,12 @@ class OrderController extends Controller
     {
         $cfg = self::telegramSettings();
         if (! $cfg['bot_token']) {
-            return redirect()->to(route('dashboard') . '#settings')
+            return redirect()->to(route('dashboard').'#settings')
                 ->with('settings_error', 'Avval Bot Token ni saqlang.');
         }
         $url = url('/api/telegram/webhook');
         if (! str_starts_with($url, 'https://')) {
-            return redirect()->to(route('dashboard') . '#settings')
+            return redirect()->to(route('dashboard').'#settings')
                 ->with('settings_error', 'Webhook faqat HTTPS domen (hosting) da ishlaydi. Lokalda tekshirish uchun «Bot xabarlarini tekshirish» tugmasidan foydalaning.');
         }
         try {
@@ -1117,14 +1299,15 @@ class OrderController extends Controller
                     'menu_button' => [
                         'type' => 'web_app',
                         'text' => '🛍 Buyurtma berish',
-                        'web_app' => ['url' => url('/mahsulotlar')],
+                        'web_app' => ['url' => self::publicAppBase().'/mahsulotlar'],
                     ],
                 ]);
             }
-            return redirect()->to(route('dashboard') . '#settings')
+
+            return redirect()->to(route('dashboard').'#settings')
                 ->with($ok ? 'settings_success' : 'settings_error', $ok ? "Telegram webhook va «🛍 Buyurtma berish» Mini App ulandi: {$url}" : 'Webhook ulab bo‘lmadi.');
         } catch (\Throwable $e) {
-            return redirect()->to(route('dashboard') . '#settings')
+            return redirect()->to(route('dashboard').'#settings')
                 ->with('settings_error', 'Telegram serveriga ulanib bo‘lmadi.');
         }
     }
@@ -1140,13 +1323,13 @@ class OrderController extends Controller
         if (! is_file($descFlag)) {
             try {
                 $site = self::siteSettings();
-                $phones = $site['phone_primary'] . ($site['phone_secondary'] ? ' · ' . $site['phone_secondary'] : '');
+                $phones = $site['phone_primary'].($site['phone_secondary'] ? ' · '.$site['phone_secondary'] : '');
                 $desc = "Assalomu alaykum! 🥐 Kulcha rasmiy botiga xush kelibsiz!\n\n"
-                    . "Tandirdan yangi uzilgan milliy kulcha, non va shirinliklar — Jizzax shahri bo‘ylab yetkazib berish.\n\n"
-                    . "🕐 Ish vaqti: Har kuni · {$site['work_open']} — {$site['work_close']}\n"
-                    . "📞 Aloqa: {$phones}\n"
-                    . "📍 Manzil: Jizzax shahri, Mustaqillik ko‘chasi\n\n"
-                    . "Buyurtma holatini kuzatish uchun pastdagi «Начать» tugmasini bosing!";
+                    ."Tandirdan yangi uzilgan milliy kulcha, non va shirinliklar — Jizzax shahri bo‘ylab yetkazib berish.\n\n"
+                    ."🕐 Ish vaqti: Har kuni · {$site['work_open']} — {$site['work_close']}\n"
+                    ."📞 Aloqa: {$phones}\n"
+                    ."📍 Manzil: Jizzax shahri, Mustaqillik ko‘chasi\n\n"
+                    .'Buyurtma holatini kuzatish uchun pastdagi «Начать» tugmasini bosing!';
                 $dRes = Http::withoutVerifying()->timeout(5)->post("https://api.telegram.org/bot{$cfg['bot_token']}/setMyDescription", [
                     'description' => $desc,
                 ]);
@@ -1171,7 +1354,8 @@ class OrderController extends Controller
             ]);
         }
         if (! $res->successful()) {
-            @file_put_contents(storage_path('app/telegram_debug.log'), date('Y-m-d H:i:s') . ' HTTP ' . $res->status() . ': ' . $res->body() . "\n", FILE_APPEND);
+            @file_put_contents(storage_path('app/telegram_debug.log'), date('Y-m-d H:i:s').' HTTP '.$res->status().': '.$res->body()."\n", FILE_APPEND);
+
             return 0;
         }
         $updates = $res->json('result') ?? [];
@@ -1184,6 +1368,7 @@ class OrderController extends Controller
         if ($count > 0) {
             @file_put_contents($statePath, (string) $offset);
         }
+
         return $count;
     }
 
@@ -1192,22 +1377,24 @@ class OrderController extends Controller
     {
         $cfg = self::telegramSettings();
         if (! $cfg['bot_token']) {
-            return redirect()->to(route('dashboard') . '#settings')
+            return redirect()->to(route('dashboard').'#settings')
                 ->with('settings_error', 'Avval Bot Token ni kiriting.');
         }
         try {
             $count = $this->processPendingTelegramUpdates();
         } catch (\Throwable $e) {
-            return redirect()->to(route('dashboard') . '#settings')
+            return redirect()->to(route('dashboard').'#settings')
                 ->with('settings_error', 'Telegram bilan aloqa o‘rnatilmadi.');
         }
-        return redirect()->to(route('dashboard') . '#settings')
+
+        return redirect()->to(route('dashboard').'#settings')
             ->with('settings_success', $count > 0 ? "{$count} ta bot xabariga javob yuborildi!" : 'Yangi mijoz xabari topilmadi.');
     }
 
     private static function phoneTail(?string $phone): string
     {
         $digits = preg_replace('/\D+/', '', (string) $phone);
+
         return strlen($digits) >= 9 ? substr($digits, -9) : $digits;
     }
 
@@ -1219,6 +1406,7 @@ class OrderController extends Controller
             return $defaults;
         }
         $data = json_decode((string) @file_get_contents($path), true);
+
         return is_array($data) ? array_merge($defaults, $data) : $defaults;
     }
 
@@ -1235,6 +1423,7 @@ class OrderController extends Controller
         if ($tail === '') {
             return null;
         }
+
         return User::query()
             ->where('is_courier', true)
             ->get()
@@ -1252,6 +1441,7 @@ class OrderController extends Controller
             }
         }
         $tail = (string) ($subs['chats'][$chatId] ?? '');
+
         return self::findCourierByPhoneTail($tail);
     }
 
@@ -1275,7 +1465,7 @@ class OrderController extends Controller
             default => (string) $order->payment_method,
         };
         $items = $order->items->map(function ($it) {
-            return '• ' . $it->product_name . ' × ' . $it->quantity . ' — ' . number_format((float) $it->total, 0, '.', ' ') . " so'm";
+            return '• '.$it->product_name.' × '.$it->quantity.' — '.number_format((float) $it->total, 0, '.', ' ')." so'm";
         })->implode("\n");
         $total = number_format((float) $order->total, 0, '.', ' ');
         $createdAt = optional($order->created_at)->format('d.m.Y · H:i') ?? '—';
@@ -1300,7 +1490,7 @@ class OrderController extends Controller
             $lines[] = "💵 Kuryer haqqi: <b>{$payStr} so'm</b>";
         }
         if (is_numeric($order->latitude) && is_numeric($order->longitude)) {
-            $mapHost = 'https://' . 'yandex.com';
+            $mapHost = 'https://'.'yandex.com';
             $lines[] = "🗺 Xarita: {$mapHost}/maps/?pt={$order->longitude},{$order->latitude}&z=17&l=map";
         }
         if (! empty($order->note)) {
@@ -1311,6 +1501,7 @@ class OrderController extends Controller
             $lines[] = "\n<b>Mahsulotlar:</b>\n{$items}";
         }
         $lines[] = "\n💰 <b>Jami: {$total} so'm</b>";
+
         return implode("\n", $lines);
     }
 
@@ -1327,7 +1518,7 @@ class OrderController extends Controller
             default => $order->status,
         };
         $items = $order->items->map(function ($it) {
-            return '• ' . $it->product_name . ' × ' . $it->quantity . ' — ' . number_format((float) $it->total, 0, '.', ' ') . " so'm";
+            return '• '.$it->product_name.' × '.$it->quantity.' — '.number_format((float) $it->total, 0, '.', ' ')." so'm";
         })->implode("\n");
         $total = number_format((float) $order->total, 0, '.', ' ');
         $lines = [
@@ -1341,6 +1532,8 @@ class OrderController extends Controller
             $lines[] = "\n{$items}";
         }
         $lines[] = "\n💰 <b>Jami: {$total} so'm</b>";
+        $lines[] = '🔎 Kuzatish: '.self::trackingMiniAppUrl($order->order_number);
+
         return implode("\n", $lines);
     }
 
@@ -1357,9 +1550,10 @@ class OrderController extends Controller
         $knownCourier = self::findCourierByChatId($chatId, $subs);
 
         $kbRows = [];
-        $shopUrl = url('/mahsulotlar');
-        if (! $knownCourier && str_starts_with($shopUrl, 'https://')) {
+        $shopUrl = self::publicAppBase().'/mahsulotlar';
+        if (! $knownCourier) {
             $kbRows[] = [['text' => '🛍 Buyurtma berish', 'web_app' => ['url' => $shopUrl]]];
+            $kbRows[] = [['text' => '📍 Buyurtmani kuzatish', 'web_app' => ['url' => self::trackingMiniAppUrl()]]];
         }
         $kbRows[] = [['text' => '📱 Telefon raqamni ulashish', 'request_contact' => true]];
         $kbRows[] = [['text' => $knownCourier ? '📦 Kuryer zakazlarim' : '🔄 Buyurtma holatini yangilash']];
@@ -1399,25 +1593,29 @@ class OrderController extends Controller
                         ->limit(5)
                         ->get();
                     $greeting = "🛵 <b>Xush kelibsiz, kuryer {$courier->name}!</b>\n\n"
-                        . "Raqamingiz Telegram botga ulandi. Endi sizga zakaz biriktirilganda yoki buyurtma <b>Tayyor</b> bo‘lganda shu yerga avtomatik xabar keladi.";
+                        .'Raqamingiz Telegram botga ulandi. Endi sizga zakaz biriktirilganda yoki buyurtma <b>Tayyor</b> bo‘lganda shu yerga avtomatik xabar keladi.';
                     if ($courierOrders->isEmpty()) {
-                        $this->sendTelegramPayload($chatId, $greeting . "\n\nHozircha faol buyurtmalaringiz yo‘q.", $cfg, $courierKeyboard);
+                        $this->sendTelegramPayload($chatId, $greeting."\n\nHozircha faol buyurtmalaringiz yo‘q.", $cfg, $courierKeyboard);
+
                         return;
                     }
                     $body = $courierOrders->map(fn ($o) => self::formatCourierOrderText($o))->implode("\n\n━━━━━━━━━━\n\n");
-                    $this->sendTelegramPayload($chatId, $greeting . "\n\n━━━━━━━━━━\n\n" . $body, $cfg, $courierKeyboard);
+                    $this->sendTelegramPayload($chatId, $greeting."\n\n━━━━━━━━━━\n\n".$body, $cfg, $courierKeyboard);
+
                     return;
                 }
                 self::saveTelegramSubscribers($subs);
                 $orders = Order::with(['items', 'courier'])->latest()->limit(50)->get()
-                    ->filter(fn($o) => self::phoneTail($o->customer_phone) === $tail)
+                    ->filter(fn ($o) => self::phoneTail($o->customer_phone) === $tail)
                     ->take(3);
                 if ($orders->isEmpty()) {
-                    $this->sendTelegramPayload($chatId, "Raqamingiz saqlandi! Hozircha bu raqam bo‘yicha buyurtma topilmadi. Saytdan buyurtma berganingizda holati shu yerda avtomatik ko‘rinib turadi.", $cfg, $keyboard);
+                    $this->sendTelegramPayload($chatId, 'Raqamingiz saqlandi! Hozircha bu raqam bo‘yicha buyurtma topilmadi. Saytdan buyurtma berganingizda holati shu yerda avtomatik ko‘rinib turadi.', $cfg, $keyboard);
+
                     return;
                 }
-                $body = $orders->map(fn($o) => self::formatOrderStatusText($o))->implode("\n\n━━━━━━━━━━\n\n");
+                $body = $orders->map(fn ($o) => self::formatOrderStatusText($o))->implode("\n\n━━━━━━━━━━\n\n");
                 $this->sendTelegramPayload($chatId, $body, $cfg, $keyboard);
+
                 return;
             }
         }
@@ -1430,17 +1628,24 @@ class OrderController extends Controller
                 self::saveTelegramSubscribers($subs);
                 $reply = $knownCourier
                     ? self::formatCourierOrderText($order)
-                    : self::formatOrderStatusText($order) . "\n\n🔔 Holat o‘zgarganda sizga avtomatik xabar yuboramiz.";
-                $this->sendTelegramPayload($chatId, $reply, $cfg, $knownCourier ? $courierKeyboard : $keyboard);
+                    : self::formatOrderStatusText($order)."\n\n🔔 Holat o‘zgarganda sizga avtomatik xabar yuboramiz.";
+                $this->sendTelegramPayload(
+                    $chatId,
+                    $reply,
+                    $cfg,
+                    $knownCourier ? $courierKeyboard : self::trackingMiniAppButton($order->order_number)
+                );
             } else {
                 $this->sendTelegramPayload($chatId, "❌ <b>#{$code}</b> raqamli buyurtma topilmadi. Raqamni tekshirib qayta yuboring yoki telefon raqamingizni ulashing.", $cfg, $knownCourier ? $courierKeyboard : $keyboard);
             }
+
             return;
         }
 
         if ($text === '📦 Kuryer zakazlarim' || ($knownCourier && $text === '🔄 Buyurtma holatini yangilash')) {
             if (! $knownCourier) {
-                $this->sendTelegramPayload($chatId, "Kuryer sifatida ulanish uchun avval <b>📱 Telefon raqamni ulashish</b> tugmasini bosing.", $cfg, $keyboard);
+                $this->sendTelegramPayload($chatId, 'Kuryer sifatida ulanish uchun avval <b>📱 Telefon raqamni ulashish</b> tugmasini bosing.', $cfg, $keyboard);
+
                 return;
             }
             $courierOrders = Order::with(['items', 'courier'])
@@ -1457,11 +1662,13 @@ class OrderController extends Controller
                 ->limit(5)
                 ->get();
             if ($courierOrders->isEmpty()) {
-                $this->sendTelegramPayload($chatId, "🛵 Hozircha faol buyurtmalaringiz yo‘q. Yangi yoki tayyor buyurtma bo‘lsa, shu yerda darhol xabar keladi.", $cfg, $courierKeyboard);
+                $this->sendTelegramPayload($chatId, '🛵 Hozircha faol buyurtmalaringiz yo‘q. Yangi yoki tayyor buyurtma bo‘lsa, shu yerda darhol xabar keladi.', $cfg, $courierKeyboard);
+
                 return;
             }
             $body = $courierOrders->map(fn ($o) => self::formatCourierOrderText($o))->implode("\n\n━━━━━━━━━━\n\n");
             $this->sendTelegramPayload($chatId, $body, $cfg, $courierKeyboard);
+
             return;
         }
 
@@ -1470,32 +1677,34 @@ class OrderController extends Controller
             $orders = collect();
             if ($tail !== '') {
                 $orders = Order::with(['items', 'courier'])->latest()->limit(50)->get()
-                    ->filter(fn($o) => self::phoneTail($o->customer_phone) === $tail)
+                    ->filter(fn ($o) => self::phoneTail($o->customer_phone) === $tail)
                     ->take(3);
             } else {
-                $codes = array_keys(array_filter($subs['orders'], fn($c) => (string) $c === $chatId));
+                $codes = array_keys(array_filter($subs['orders'], fn ($c) => (string) $c === $chatId));
                 if (! empty($codes)) {
                     $orders = Order::with(['items', 'courier'])->whereIn('order_number', $codes)->latest()->limit(3)->get();
                 }
             }
             if ($orders->isEmpty()) {
-                $this->sendTelegramPayload($chatId, "Buyurtmalaringizni ko‘rish uchun pastdagi <b>📱 Telefon raqamni ulashish</b> tugmasini bosing yoki 5 xonali buyurtma raqamingizni (masalan: <code>65640</code>) yuboring.", $cfg, $keyboard);
+                $this->sendTelegramPayload($chatId, 'Buyurtmalaringizni ko‘rish uchun pastdagi <b>📱 Telefon raqamni ulashish</b> tugmasini bosing yoki 5 xonali buyurtma raqamingizni (masalan: <code>65640</code>) yuboring.', $cfg, $keyboard);
+
                 return;
             }
-            $body = $orders->map(fn($o) => self::formatOrderStatusText($o))->implode("\n\n━━━━━━━━━━\n\n");
+            $body = $orders->map(fn ($o) => self::formatOrderStatusText($o))->implode("\n\n━━━━━━━━━━\n\n");
             $this->sendTelegramPayload($chatId, $body, $cfg, $keyboard);
+
             return;
         }
 
         if (str_starts_with($text, '/start')) {
             $site = self::siteSettings();
-            $phones = $site['phone_primary'] . ($site['phone_secondary'] ? ' · ' . $site['phone_secondary'] : '');
+            $phones = $site['phone_primary'].($site['phone_secondary'] ? ' · '.$site['phone_secondary'] : '');
             $caption = "Assalomu alaykum! 🥐 <b>Kulcha</b> rasmiy botiga xush kelibsiz!\n\n"
-                . "Tandirdan yangi uzilgan milliy kulcha, non va shirinliklar — Jizzax shahri bo‘ylab yetkazib berish.\n\n"
-                . "🕐 <b>Ish vaqti:</b> Har kuni · {$site['work_open']} — {$site['work_close']}\n"
-                . "📞 <b>Aloqa:</b> {$phones}\n"
-                . "📍 <b>Manzil:</b> Jizzax shahri, Mustaqillik ko‘chasi\n\n"
-                . "📦 Buyurtmangiz holatini (Qabul qilindi → Tayyorlanmoqda → Yetkazilmoqda → Yetkazildi) kuzatish yoki <b>kuryer sifatida ulanish</b> uchun pastdagi <b>📱 Telefon raqamni ulashish</b> tugmasini bosing.";
+                ."Tandirdan yangi uzilgan milliy kulcha, non va shirinliklar — Jizzax shahri bo‘ylab yetkazib berish.\n\n"
+                ."🕐 <b>Ish vaqti:</b> Har kuni · {$site['work_open']} — {$site['work_close']}\n"
+                ."📞 <b>Aloqa:</b> {$phones}\n"
+                ."📍 <b>Manzil:</b> Jizzax shahri, Mustaqillik ko‘chasi\n\n"
+                .'📦 Buyurtmangiz holatini (Qabul qilindi → Tayyorlanmoqda → Yetkazilmoqda → Yetkazildi) kuzatish yoki <b>kuryer sifatida ulanish</b> uchun pastdagi <b>📱 Telefon raqamni ulashish</b> tugmasini bosing.';
             $photoPath = public_path('assets/images/bot-welcome.jpg');
             if (is_file($photoPath)) {
                 $sent = $this->sendTelegramPhoto($chatId, $photoPath, $caption, $cfg, $knownCourier ? $courierKeyboard : $keyboard);
@@ -1551,9 +1760,9 @@ class OrderController extends Controller
         }
 
         $headline = match ($event) {
-            'ready' => "✅ <b>Buyurtma tayyor! Kassadan oling</b>",
-            'new' => "🆕 <b>Yangi bo‘sh buyurtma! Birinchi bo‘lib qabul qiling</b>",
-            default => "🛵 <b>Sizga yangi buyurtma biriktirildi!</b>",
+            'ready' => '✅ <b>Buyurtma tayyor! Kassadan oling</b>',
+            'new' => '🆕 <b>Yangi bo‘sh buyurtma! Birinchi bo‘lib qabul qiling</b>',
+            default => '🛵 <b>Sizga yangi buyurtma biriktirildi!</b>',
         };
         $text = self::formatCourierOrderText($order, $headline);
 
@@ -1594,13 +1803,15 @@ class OrderController extends Controller
         if (empty($chatIds)) {
             return;
         }
-        $text = "🔔 <b>Buyurtma holati yangilandi!</b>\n\n" . self::formatOrderStatusText($order);
+        $text = "🔔 <b>Buyurtma holati yangilandi!</b>\n\n".self::formatOrderStatusText($order);
+        $markup = self::trackingMiniAppButton($order->order_number);
         foreach ($chatIds as $cid) {
             try {
                 Http::withoutVerifying()->timeout(6)->post("https://api.telegram.org/bot{$cfg['bot_token']}/sendMessage", [
                     'chat_id' => $cid,
                     'text' => $text,
                     'parse_mode' => 'HTML',
+                    'reply_markup' => json_encode($markup, JSON_UNESCAPED_UNICODE),
                 ]);
             } catch (\Throwable $e) {
                 // ignore
@@ -1629,9 +1840,9 @@ class OrderController extends Controller
             return false;
         }
         $feeText = (float) $order->delivery_fee > 0
-            ? number_format((float) $order->delivery_fee, 0, '.', ' ') . " so'm"
+            ? number_format((float) $order->delivery_fee, 0, '.', ' ')." so'm"
             : 'Bepul';
-        $totalText = number_format((float) $order->total, 0, '.', ' ') . " so'm";
+        $totalText = number_format((float) $order->total, 0, '.', ' ')." so'm";
         $lines = [
             "🚚 <b>Buyurtma #{$order->order_number} yetkazib berish narxi yangilandi</b>",
         ];
@@ -1656,6 +1867,7 @@ class OrderController extends Controller
                 // ignore
             }
         }
+
         return $sent;
     }
 
@@ -1673,6 +1885,7 @@ class OrderController extends Controller
             $res = Http::withoutVerifying()->timeout(8)
                 ->attach('photo', (string) @file_get_contents($photoPath), basename($photoPath))
                 ->post("https://api.telegram.org/bot{$cfg['bot_token']}/sendPhoto", $payload);
+
             return $res->successful();
         } catch (\Throwable $e) {
             return false;
@@ -1692,6 +1905,7 @@ class OrderController extends Controller
                 $body['reply_markup'] = $replyMarkup;
             }
             $res = Http::withoutVerifying()->timeout(6)->post("https://api.telegram.org/bot{$cfg['bot_token']}/sendMessage", $body);
+
             return $res->successful();
         } catch (\Throwable $e) {
             return false;
@@ -1708,6 +1922,7 @@ class OrderController extends Controller
         $order->loadMissing('items');
         $itemsText = $order->items->map(function ($it) {
             $sum = number_format((float) $it->total, 0, '.', ' ');
+
             return "• {$it->product_name} × {$it->quantity} — {$sum} so'm";
         })->implode("\n");
 
@@ -1728,6 +1943,31 @@ class OrderController extends Controller
         $this->sendTelegramText(implode("\n", $lines), $cfg);
     }
 
+    private function notifyCustomerOrderPlaced(Order $order): void
+    {
+        $cfg = self::telegramSettings();
+        if (! $cfg['bot_token']) {
+            return;
+        }
+
+        $subs = self::loadTelegramSubscribers();
+        $tail = self::phoneTail($order->customer_phone);
+        $chatId = ($tail !== '' && ! empty($subs['phones'][$tail])) ? (string) $subs['phones'][$tail] : '';
+        if ($chatId === '') {
+            return;
+        }
+
+        $subs['orders'][$order->order_number] = $chatId;
+        self::saveTelegramSubscribers($subs);
+
+        $trackUrl = self::trackingMiniAppUrl($order->order_number);
+        $text = "✅ <b>Buyurtma #{$order->order_number} qabul qilindi.</b>\n\n"
+            .self::formatOrderStatusText($order)
+            ."\n\nKuzatish havolasi: {$trackUrl}";
+
+        $this->sendTelegramPayload($chatId, $text, $cfg, self::trackingMiniAppButton($order->order_number));
+    }
+
     private function notifyTelegramNewOrder(Order $order): void
     {
         $cfg = self::telegramSettings();
@@ -1738,13 +1978,15 @@ class OrderController extends Controller
                 'token' => $cfg['bot_token'] !== '',
                 'chat' => $cfg['chat_id'] !== '',
             ]);
+
             return;
         }
 
         $safeItem = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $itemsText = $order->items->map(function ($it) use ($safeItem) {
             $sum = number_format((float) $it->total, 0, '.', ' ');
-            return '• ' . $safeItem($it->product_name) . ' × ' . $safeItem($it->quantity) . ' — ' . $sum . " so'm";
+
+            return '• '.$safeItem($it->product_name).' × '.$safeItem($it->quantity).' — '.$sum." so'm";
         })->implode("\n");
 
         $total = number_format((float) $order->total, 0, '.', ' ');
@@ -1753,19 +1995,19 @@ class OrderController extends Controller
 
         $safe = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $lines = [
-            '🆕 <b>Yangi buyurtma #' . $safe($order->order_number) . '</b>',
-            '👤 Mijoz: <b>' . $safe($order->customer_name) . '</b>',
-            '📞 Telefon: ' . $safe($order->customer_phone),
-            $deliv . ' · 💳 ' . $safe($pay),
+            '🆕 <b>Yangi buyurtma #'.$safe($order->order_number).'</b>',
+            '👤 Mijoz: <b>'.$safe($order->customer_name).'</b>',
+            '📞 Telefon: '.$safe($order->customer_phone),
+            $deliv.' · 💳 '.$safe($pay),
         ];
         if ($order->address) {
-            $lines[] = '📍 Manzil: ' . $safe($order->address);
+            $lines[] = '📍 Manzil: '.$safe($order->address);
         }
         if ($order->latitude && $order->longitude) {
-            $lines[] = '🗺 Xarita: https://yandex.com/maps/?pt=' . $safe($order->longitude) . ',' . $safe($order->latitude) . '&z=17&l=map';
+            $lines[] = '🗺 Xarita: https://yandex.com/maps/?pt='.$safe($order->longitude).','.$safe($order->latitude).'&z=17&l=map';
         }
         if ($order->note) {
-            $lines[] = '💬 Izoh: ' . $safe($order->note);
+            $lines[] = '💬 Izoh: '.$safe($order->note);
         }
         $lines[] = "\n<b>Mahsulotlar:</b>\n{$itemsText}";
         $lines[] = "\n💰 <b>Jami: {$total} so'm</b>";
@@ -1799,11 +2041,14 @@ class OrderController extends Controller
                     'status' => $res->status(),
                     'description' => $res->json('description'),
                 ]);
+
                 return false;
             }
+
             return true;
         } catch (\Throwable $e) {
             Log::warning('Telegram xabari yuborilmadi.', ['error' => $e->getMessage()]);
+
             return false;
         }
     }

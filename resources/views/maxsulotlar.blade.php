@@ -1172,6 +1172,10 @@ main.page { animation: none; }
                         <button type="button" class="of-opt active" data-delivery="delivery">Yetkazib berish</button>
                         <button type="button" class="of-opt" data-delivery="pickup">Olib ketish</button>
                     </div>
+                    <div id="ofBranchWrap" class="of-row" hidden>
+                        <button type="button" class="of-opt active" data-branch="oratepalik">O‘ratepalik</button>
+                        <button type="button" class="of-opt" data-branch="orom_bozor">Orom bozor</button>
+                    </div>
                     <div id="ofAddrWrap" class="of-location-wrap">
                         <label class="of-field">Yetkazib berish manzili
                             <input id="ofAddr" type="text" placeholder="Xaritadan joyni tanlang, keyin uy/xonadonni qo'shing" autocomplete="street-address">
@@ -1218,6 +1222,7 @@ main.page { animation: none; }
                     <div class="of-row" id="ofPayRow">
                         <button type="button" class="of-opt active" data-pay="cash">Naqd (borganda)</button>
                         <button type="button" class="of-opt" data-pay="card">Karta (borganda)</button>
+                        <button type="button" class="of-opt" data-pay="click">QR (borganda)</button>
                     </div>
                     <div class="of-card" id="ofPayNote">Buyurtma yetkazib berilganda tanlangan usulda to‘lov qilasiz. Oldindan to‘lash shart emas.</div>
                     <div class="of-summary" id="ofSummary"></div>
@@ -1638,6 +1643,33 @@ const PRODUCTS = (Array.isArray(_rawProds) ? _rawProds : Object.values(_rawProds
   label: String(p.label ?? ""),
   promoPrice: Number(p.promo_price ?? p.promoPrice ?? p.discount_price ?? p.sale_price ?? 0)
 }));
+const SETS = @js($sets ?? []);
+if (SETS.length) {
+  CATEGORIES.unshift({
+    id: "sets",
+    name: "To‘plamlar",
+    name_ru: "Наборы",
+    name_en: "Sets",
+    image: SETS[0].image || ""
+  });
+  SETS.forEach(set => {
+    PRODUCTS.push({
+      id: Number(set.cart_id),
+      setId: Number(set.id),
+      cat: "sets",
+      name: String(set.name || ""),
+      name_ru: String(set.name_ru || set.name || ""),
+      name_en: String(set.name_en || set.name || ""),
+      description: String(set.description || ""),
+      description_ru: String(set.description_ru || set.description || ""),
+      description_en: String(set.description_en || set.description || ""),
+      price: Number(set.price || 0),
+      image: String(set.image || ""),
+      label: "To‘plam",
+      promoPrice: 0
+    });
+  });
+}
 function tashkentMinutes() {
   const now = new Date();
   return (now.getUTCHours() * 60 + now.getUTCMinutes() + 5 * 60) % 1440;
@@ -1959,7 +1991,7 @@ try {
       const rawId = Number(i && i.id);
       const id = rawId >= 100000 ? rawId - 100000 : rawId;
       const qty = Number(i && i.quantity);
-      if (!PRODUCTS.some(p => p.id === id) || !Number.isInteger(qty) || qty <= 0) return;
+      if (!Number.isFinite(id) || id === 0 || !PRODUCTS.some(p => p.id === id) || !Number.isInteger(qty) || qty <= 0) return;
       byId.set(id, Math.min((byId.get(id) || 0) + qty, 99));
     });
     cart = Array.from(byId.entries()).map(([id, quantity]) => ({ id, quantity }));
@@ -2118,6 +2150,13 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
     const ofTotal = $("#ofTotal");
     let deliveryMode = "delivery";
     let payMode = "cash";
+    window.__kulchaPickupBranch = "oratepalik";
+    $$("#ofBranchWrap [data-branch]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            window.__kulchaPickupBranch = btn.dataset.branch || "oratepalik";
+            $$("#ofBranchWrap [data-branch]").forEach(b => b.classList.toggle("active", b === btn));
+        });
+    });
     $$("#ofPayRow [data-pay]").forEach(btn => {
         btn.addEventListener("click", () => {
             payMode = btn.dataset.pay || "cash";
@@ -2125,7 +2164,7 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
             const noteEl = $("#ofPayNote");
             if (noteEl) {
                 noteEl.textContent = payMode === "click"
-                    ? "Kuryer yetkazib berganda Click orqali o‘tkazma qilasiz."
+                    ? "Kuryer yetkazib berganda QR-kodni ko‘rsatadi. Oldindan to‘lash shart emas."
                     : payMode === "card"
                         ? "Kuryer yetkazib berganda karta orqali to‘lov qilasiz."
                         : "Buyurtma yetkazib berilganda naqd pul bilan to‘lov qilasiz.";
@@ -2694,6 +2733,8 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
         deliveryMode = btn.dataset.delivery;
         $$("[data-delivery]").forEach(b => b.classList.toggle("active", b === btn));
         $("#ofAddrWrap").hidden = deliveryMode === "pickup";
+        const branchWrap = $("#ofBranchWrap");
+        if (branchWrap) branchWrap.hidden = deliveryMode !== "pickup";
         if (deliveryMode === "pickup") {
             orderLatitude = null;
             orderLongitude = null;
@@ -2746,7 +2787,9 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
             return {
                 name: p.name,
                 price: Number(priceOf(p)),
-                quantity: Number(i.quantity)
+                quantity: Number(i.quantity),
+                product_id: p.setId ? null : p.id,
+                set_id: p.setId || null
             };
         }).filter(Boolean);
 
@@ -2788,6 +2831,7 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
                     longitude: deliveryMode === "delivery" ? orderLongitude : null,
                     note: (typeof window.__kulchaComposeNote === "function" ? window.__kulchaComposeNote(ofNote.value) : ofNote.value.trim()),
                     delivery_type: deliveryMode,
+                    pickup_branch: deliveryMode === "pickup" ? (window.__kulchaPickupBranch || "oratepalik") : null,
                     payment_method: payMode,
                     website: (document.getElementById("ofWebsite")?.value || ""),
                     items: items

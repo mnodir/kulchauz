@@ -38,7 +38,7 @@ class CourierController extends Controller
             if (time() - $last >= 4) {
                 @file_put_contents($stampPath, (string) time());
                 try {
-                    (new OrderController())->processPendingTelegramUpdates();
+                    (new OrderController)->processPendingTelegramUpdates();
                 } catch (\Throwable $e) {
                     // ignore
                 }
@@ -57,7 +57,7 @@ class CourierController extends Controller
             ->orderByDesc('id')
             ->get(['id', 'status', 'courier_id', 'updated_at']);
 
-        $sig = $orders->map(fn ($o) => $o->id . ':' . $o->status . ':' . ($o->courier_id ?? 0))->implode('|');
+        $sig = $orders->map(fn ($o) => $o->id.':'.$o->status.':'.($o->courier_id ?? 0))->implode('|');
 
         return response()->json([
             'signature' => md5($sig),
@@ -66,6 +66,22 @@ class CourierController extends Controller
             'pending_count' => $orders->where('status', 'ready')->count(),
             'active_count' => $orders->whereNotIn('status', ['completed', 'cancelled'])->count(),
         ]);
+    }
+
+    public function updateLocation(Request $request)
+    {
+        $data = $request->validate([
+            'latitude' => ['required', 'numeric', 'between:-90,90'],
+            'longitude' => ['required', 'numeric', 'between:-180,180'],
+        ]);
+
+        $request->user()->forceFill([
+            'courier_lat' => $data['latitude'],
+            'courier_lng' => $data['longitude'],
+            'courier_located_at' => now(),
+        ])->save();
+
+        return response()->json(['ok' => true]);
     }
 
     /**
@@ -94,6 +110,7 @@ class CourierController extends Controller
             if ($wantsJson) {
                 return response()->json(['ok' => false, 'message' => $msg], 422);
             }
+
             return back()->with('error', $msg);
         };
 
@@ -167,7 +184,7 @@ class CourierController extends Controller
         };
 
         $successMsg = $data['status'] === 'completed'
-            ? 'Buyurtma yetkazildi' . $payMsg . '.'
+            ? 'Buyurtma yetkazildi'.$payMsg.'.'
             : 'Buyurtma yetkazilmoqda deb belgilandi.';
 
         if ($wantsJson) {

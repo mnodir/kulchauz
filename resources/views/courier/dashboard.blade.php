@@ -2378,6 +2378,23 @@
   });
 
 </script>
+<script>
+(function () {
+    if (!navigator.geolocation) return;
+    const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
+    const hasTrip = {{ $orders->where('status', 'on_the_way')->count() > 0 ? 'true' : 'false' }};
+    if (!hasTrip) return;
+    const send = (pos) => {
+        fetch(@json(route('courier.location')), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+            body: JSON.stringify({ latitude: pos.coords.latitude, longitude: pos.coords.longitude })
+        }).catch(() => {});
+    };
+    navigator.geolocation.getCurrentPosition(send, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+    navigator.geolocation.watchPosition(send, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+})();
+</script>
 
 </body>
 </html>

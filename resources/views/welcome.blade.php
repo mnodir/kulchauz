@@ -4874,6 +4874,10 @@ body.profile-page-open{background:#F6F3EF!important}
                         <button type="button" class="of-opt active" data-delivery="delivery">Yetkazib berish</button>
                         <button type="button" class="of-opt" data-delivery="pickup">Olib ketish</button>
                     </div>
+                    <div id="ofBranchWrap" class="of-row" hidden>
+                        <button type="button" class="of-opt active" data-branch="oratepalik">O‘ratepalik</button>
+                        <button type="button" class="of-opt" data-branch="orom_bozor">Orom bozor</button>
+                    </div>
                     <div id="ofAddrWrap" class="of-location-wrap">
                         <label class="of-field">Yetkazib berish manzili
                             <input id="ofAddr" type="text" placeholder="Xaritadan joyni tanlang, keyin uy/xonadonni qo'shing" autocomplete="street-address">
@@ -4920,6 +4924,7 @@ body.profile-page-open{background:#F6F3EF!important}
                     <div class="of-row" id="ofPayRow">
                         <button type="button" class="of-opt active" data-pay="cash">Naqd (borganda)</button>
                         <button type="button" class="of-opt" data-pay="card">Karta (borganda)</button>
+                        <button type="button" class="of-opt" data-pay="click">QR (borganda)</button>
                     </div>
                     <div class="of-card" id="ofPayNote">Buyurtma yetkazib berilganda tanlangan usulda to‘lov qilasiz. Oldindan to‘lash shart emas.</div>
                     <div class="of-summary" id="ofSummary"></div>
@@ -5872,6 +5877,7 @@ body.profile-page-open{background:#F6F3EF!important}
 ];
     const PROMO = { percent: 20, fromHour: 18, endHour: 24, minOrder: {{ (int) ($siteSettings['min_order_amount'] ?? 30000) }}, deliveryFee: {{ (int) ($siteSettings['delivery_fee'] ?? 0) }}, freeDeliveryFrom: {{ (int) ($siteSettings['free_delivery_from'] ?? 200000) }} };
     const DB_PRODUCTS = @json($dbProducts ?? []);
+    const DB_SETS = @json($dbSets ?? []);
     const DB_PROMOS = @json($dbPromos);
     const PRODUCTS = [];
     const productMap = new Map();
@@ -5895,6 +5901,29 @@ body.profile-page-open{background:#F6F3EF!important}
             label_en: d.category_en || d.category || "Product",
             promo: !!(d.is_promo && Number(d.promo_price) > 0),
             promoPrice: Number(d.promo_price) || 0
+        };
+        productMap.set(id, item);
+        PRODUCTS.push(item);
+    });
+
+    DB_SETS.forEach(set => {
+        const id = Number(set.cart_id);
+        if (!id) return;
+        const item = {
+            id,
+            setId: Number(set.id),
+            cat: "sets",
+            name: set.name || "",
+            name_ru: set.name_ru || set.name || "",
+            name_en: set.name_en || set.name || "",
+            description: set.description || "",
+            description_ru: set.description_ru || set.description || "",
+            description_en: set.description_en || set.description || "",
+            price: Number(set.price) || 0,
+            image: set.image || "images/pizza1.jpg",
+            label: "To‘plam",
+            promo: false,
+            promoPrice: 0
         };
         productMap.set(id, item);
         PRODUCTS.push(item);
@@ -6363,6 +6392,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 const id = rawId >= 100000 ? rawId - 100000 : rawId;
                 const qty = Number(i && i.quantity);
                 if (!PRODUCTS.some(p => p.id === id) || !Number.isInteger(qty) || qty <= 0) return;
+                if (id === 0) return;
                 byId.set(id, Math.min((byId.get(id) || 0) + qty, 99));
             });
             cart = Array.from(byId.entries()).map(([id, quantity]) => ({ id, quantity }));
@@ -6738,6 +6768,13 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     const ofTotal = $("#ofTotal");
     let deliveryMode = "delivery";
     let payMode = "cash";
+    window.__kulchaPickupBranch = "oratepalik";
+    $$("#ofBranchWrap [data-branch]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            window.__kulchaPickupBranch = btn.dataset.branch || "oratepalik";
+            $$("#ofBranchWrap [data-branch]").forEach(b => b.classList.toggle("active", b === btn));
+        });
+    });
     $$("#ofPayRow [data-pay]").forEach(btn => {
         btn.addEventListener("click", () => {
             payMode = btn.dataset.pay || "cash";
@@ -6745,7 +6782,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             const noteEl = $("#ofPayNote");
             if (noteEl) {
                 noteEl.textContent = payMode === "click"
-                    ? "Kuryer yetkazib berganda Click orqali o‘tkazma qilasiz."
+                    ? "Kuryer yetkazib berganda QR-kodni ko‘rsatadi. Oldindan to‘lash shart emas."
                     : payMode === "card"
                         ? "Kuryer yetkazib berganda karta orqali to‘lov qilasiz."
                         : "Buyurtma yetkazib berilganda naqd pul bilan to‘lov qilasiz.";
@@ -7152,6 +7189,8 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         deliveryMode = btn.dataset.delivery;
         $$("[data-delivery]").forEach(b => b.classList.toggle("active", b === btn));
         ofAddrWrap.hidden = deliveryMode === "pickup";
+        const branchWrap = $("#ofBranchWrap");
+        if (branchWrap) branchWrap.hidden = deliveryMode !== "pickup";
         if (ofPayNote) {
             ofPayNote.textContent = deliveryMode === "pickup"
                 ? "Buyurtmani olib ketganingizda to'lov qilasiz. Oldindan to'lash shart emas."
@@ -7201,7 +7240,9 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             return {
                 name: p.name,
                 price: Number(priceOf(p)),
-                quantity: Number(i.quantity)
+                quantity: Number(i.quantity),
+                product_id: p.setId ? null : p.id,
+                set_id: p.setId || null
             };
         }).filter(Boolean);
 
@@ -7241,6 +7282,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                     longitude: deliveryMode === "delivery" ? orderLongitude : null,
                     note: (typeof window.__kulchaComposeNote === "function" ? window.__kulchaComposeNote(ofNote.value) : ofNote.value.trim()),
                     delivery_type: deliveryMode,
+                    pickup_branch: deliveryMode === "pickup" ? (window.__kulchaPickupBranch || "oratepalik") : null,
                     payment_method: payMode,
                     website: (document.getElementById("ofWebsite")?.value || ""),
                     items: items
@@ -7924,11 +7966,22 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         const list = $("#ordersList");
         if (!list) return;
         let tab = "active";
-        const STATUS = { new: "Yangi", accepted: "Qabul qilindi", delivered: "Yetkazildi", canceled: "Bekor qilindi" };
+        let serverOrders = [];
+        const STATUS = { new: "Yangi", processing: "Tayyorlanmoqda", ready: "Tayyor", on_the_way: "Yo‘lda", completed: "Yetkazildi", cancelled: "Bekor qilindi" };
+
+        async function loadServerOrders(){
+            try {
+                const res = await fetch("/api/my-orders", { headers: { "Accept": "application/json" } });
+                if (!res.ok) return;
+                const data = await res.json();
+                serverOrders = Array.isArray(data.orders) ? data.orders : [];
+            } catch (e) {}
+        }
 
         function renderOrders(){
-            const all = getOrders();
-            const shown = all.filter(o => tab === "active" ? !["delivered","canceled"].includes(o.status) : ["delivered","canceled"].includes(o.status));
+            const all = serverOrders;
+            const done = ["completed", "cancelled"];
+            const shown = all.filter(o => tab === "active" ? !done.includes(o.status) : done.includes(o.status));
             if (!shown.length) {
                 list.innerHTML = `<div class="ord-empty"><div class="big"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18l-2 13H5zM8 8l4-6 4 6"/></svg></div><b>${tab === "active" ? "Sizda hozircha faol buyurtmalar yo'q." : "Yakunlangan buyurtmalar yo'q."}</b>
                     <span>Katalogdan tanlab buyurtma bering — yangi pishirilgan mahsulotlar sizni kutmoqda.</span></div>`;
@@ -7936,9 +7989,16 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             }
             list.innerHTML = shown.map(o => `<div class="ord-card">
                 <div class="ord-top"><b>#${o.code}</b><span>${STATUS[o.status] || o.status}</span></div>
-                <div class="ord-items">${o.items.map(i => i.name + " × " + i.qty).join(", ")}</div>
-                <div class="ord-foot"><span>${new Date(o.date).toLocaleDateString("uz-UZ")}</span><b>${formatPrice(o.total)}</b></div>
+                <div class="ord-items">${(o.items || []).map(i => i.name + " × " + i.qty).join(", ")}</div>
+                <div class="ord-foot"><span>${o.date ? new Date(o.date).toLocaleDateString("uz-UZ") : ""}</span><b>${formatPrice(o.total)}</b></div>
+                <a class="ord-again" href="${o.track_url}" style="display:grid;place-items:center;text-decoration:none">Kuzatish</a>
                 <button class="ord-again" type="button" data-reorder="${o.code}">Yana buyurtma berish</button>
+                ${o.can_cancel ? `<button class="ord-again" type="button" data-cancel="${o.id}">Bekor qilish</button>` : ""}
+                ${o.can_review ? `<div class="ord-review" data-review-box="${o.id}">
+                    <div style="display:flex;gap:6px;margin-top:10px">${[1,2,3,4,5].map(n => `<button type="button" data-rate="${o.id}" data-star="${n}" style="border:0;background:#F7EBD3;border-radius:8px;width:36px;height:36px;cursor:pointer">${n}</button>`).join("")}</div>
+                    <input data-review-comment="${o.id}" maxlength="500" placeholder="Qisqa izoh" style="margin-top:8px;width:100%;height:40px;border:1px solid rgba(90,38,16,.16);border-radius:10px;padding:0 10px">
+                    <button class="ord-again" type="button" data-review-send="${o.id}">Baholash</button>
+                </div>` : (o.review ? `<div style="margin-top:8px;font-size:13px;color:#5A4537">Bahoyingiz: ${o.review.rating}/5</div>` : "")}
             </div>`).join("");
         }
         $$("[data-otab]").forEach(btn => btn.addEventListener("click", () => {
@@ -7955,8 +8015,49 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             const soon = e.target.closest("[data-soon]");
             if (soon) toast(soon.dataset.soon + " — tez kunda qo'shiladi");
         });
-        window.renderOrdersPage = () => { renderOrders(); };
-        setInterval(() => { if (!$("#orders").classList.contains("app-hidden")) renderOrders(); }, 5000);
+        window.renderOrdersPage = () => { loadServerOrders().then(renderOrders); };
+        loadServerOrders().then(renderOrders);
+        setInterval(() => { if (!$("#orders").classList.contains("app-hidden")) loadServerOrders().then(renderOrders); }, 5000);
+
+        document.addEventListener("click", async e => {
+            const cancelBtn = e.target.closest("[data-cancel]");
+            if (cancelBtn) {
+                const csrf = document.querySelector('meta[name="csrf-token"]');
+                const res = await fetch("/api/my-orders/" + cancelBtn.dataset.cancel + "/cancel", {
+                    method: "POST",
+                    headers: { "Accept": "application/json", "X-CSRF-TOKEN": csrf ? csrf.content : "" }
+                });
+                const data = await res.json().catch(() => ({}));
+                toast(data.message || (res.ok ? "Buyurtma bekor qilindi." : "Bekor qilinmadi."));
+                await loadServerOrders();
+                renderOrders();
+                return;
+            }
+            const star = e.target.closest("[data-rate]");
+            if (star) {
+                star.parentElement.querySelectorAll("[data-rate]").forEach(btn => btn.dataset.picked = btn === star ? "1" : "");
+                star.parentElement.dataset.rating = star.dataset.star;
+                return;
+            }
+            const send = e.target.closest("[data-review-send]");
+            if (!send) return;
+            const id = send.dataset.reviewSend;
+            const box = send.parentElement;
+            const rating = Number(box.querySelector("[data-rate]")?.parentElement?.dataset.rating || 0);
+            const comment = box.querySelector("[data-review-comment]")?.value || "";
+            const csrf = document.querySelector('meta[name="csrf-token"]');
+            const res = await fetch("/api/my-orders/" + id + "/review", {
+                method: "POST",
+                headers: { "Accept": "application/json", "Content-Type": "application/json", "X-CSRF-TOKEN": csrf ? csrf.content : "" },
+                body: JSON.stringify({ rating, comment })
+            });
+            const data = await res.json().catch(() => ({}));
+            toast(data.message || (res.ok ? "Bahoyingiz saqlandi." : "Baho saqlanmadi."));
+            if (res.ok) {
+                await loadServerOrders();
+                renderOrders();
+            }
+        });
     })();
 
 
@@ -7966,15 +8067,23 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         const b = e.target.closest("[data-reorder]");
         if (!b) return;
         const code = b.dataset.reorder;
-        const o = getOrders().find(x => x.code === code);
-        if (!o) return;
-        o.items.forEach(it => {
-            const p = PRODUCTS.find(x => x.name === it.name);
-            if (p) addToCart(p.id, it.qty);
+        const load = async () => {
+            const res = await fetch("/api/my-orders", { headers: { "Accept": "application/json" } });
+            const data = res.ok ? await res.json() : { orders: [] };
+            return (data.orders || []).find(x => x.code === code);
+        };
+        load().then(o => {
+            if (!o) return;
+            (o.items || []).forEach(it => {
+                const p = it.set_id
+                    ? PRODUCTS.find(x => x.setId === it.set_id)
+                    : PRODUCTS.find(x => x.id === it.product_id) || PRODUCTS.find(x => x.name === it.name);
+                if (p) addToCart(p.id, it.qty);
+            });
+            closeOrderModal();
+            const mob = $('.mob-nav a[href="#catalog"]');
+            if (mob) mob.click();
         });
-        closeOrderModal();
-        const mob = $('.mob-nav a[href="#catalog"]');
-        if (mob) mob.click();
     });
 
     /* 23. ADMIN: MAHSULOT BOSHQARUVI */

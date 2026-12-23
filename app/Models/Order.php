@@ -3,8 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Order extends Model
 {
@@ -23,9 +24,11 @@ class Order extends Model
         'delivery_fee',
         'total',
         'delivery_type',
+        'pickup_branch',
         'payment_method',
         'status',
         'courier_id',
+        'user_id',
     ];
 
     protected function casts(): array
@@ -49,5 +52,10 @@ class Order extends Model
     public function courier(): BelongsTo
     {
         return $this->belongsTo(User::class, 'courier_id');
+    }
+
+    public function review(): HasOne
+    {
+        return $this->hasOne(OrderReview::class);
     }
 }

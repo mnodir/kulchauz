@@ -2,13 +2,12 @@
 
 namespace App\Models;
 
-use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'name',
@@ -17,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'password',
     'is_admin',
     'is_courier',
-    'profile_photo'
+    'profile_photo',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
@@ -31,6 +30,9 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_admin' => 'boolean',
             'is_courier' => 'boolean',
+            'courier_lat' => 'decimal:7',
+            'courier_lng' => 'decimal:7',
+            'courier_located_at' => 'datetime',
         ];
     }
 
