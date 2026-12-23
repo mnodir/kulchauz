@@ -47,12 +47,6 @@ Options -Indexes
     Header always set X-Content-Type-Options "nosniff"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
 
-    SetEnvIf Request_URI "^/mahsulotlar" TELEGRAM_MINI_APP=1
-    SetEnvIf Request_URI "^/buyurtma-holati" TELEGRAM_MINI_APP=1
-    Header always set X-Frame-Options "SAMEORIGIN" env=!TELEGRAM_MINI_APP
-    Header always unset X-Frame-Options env=TELEGRAM_MINI_APP
-    Header always set Content-Security-Policy "frame-ancestors 'self' https://web.telegram.org https://webk.telegram.org https://webz.telegram.org" env=TELEGRAM_MINI_APP
-
     <FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|ico|woff2|glb|mp4|webm|mov)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
