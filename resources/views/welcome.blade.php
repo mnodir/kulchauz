@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light only">
     <script>(function(){var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];var isReload=(n&&n.type==="reload")||(performance.navigation&&performance.navigation.type===1);var instantTop=function(){var h=document.documentElement;var prev=h.style.scrollBehavior;h.style.scrollBehavior="auto";window.scrollTo(0,0);h.scrollTop=0;if(document.body)document.body.scrollTop=0;setTimeout(function(){h.style.scrollBehavior=prev;},60);};if(isReload){if(location.hash&&location.hash!=="#profile"&&location.hash!=="#orders"&&history.replaceState){history.replaceState(null,"",location.pathname+location.search);}if("scrollRestoration"in history)history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});window.addEventListener("load",function(){instantTop();setTimeout(instantTop,50);},{once:true});window.addEventListener("pageshow",instantTop,{once:true});}else if("scrollRestoration"in history&&(!location.hash||location.hash==="#home")){history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});}})();</script>
 <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#FFF6E5">
@@ -30,7 +31,7 @@
 
     /* ===== 01. ROOT ===== */
     :root {
-        color-scheme: light;
+        color-scheme: light only;
         --brand-yellow: #F5A31A;
         --brand-gold: #F5B52E;
         --brand-brown: #5A2610;
@@ -3869,12 +3870,10 @@ body.solid-header .navbar {
                 @foreach($heroSlides as $sIdx => $slide)
                     @if($slide['type'] === 'video')
                         @php
-                            $videoSrc = preg_match('#^assets/video/([^/]+)$#', ltrim($slide['src'], '/'), $vm)
-                                ? url('/media/video/' . $vm[1])
-                                : asset($slide['src']);
+                            $videoSrc = asset($slide['src']);
                         @endphp
                         <article class="hs-slide{{ $sIdx === 0 ? ' active' : '' }}" data-video>
-                            <video class="hs-bg hs-video" poster="{{ asset($slide['thumb']) }}" @if($sIdx === 0) src="{{ $videoSrc }}" autoplay preload="auto" @else data-src="{{ $videoSrc }}" preload="none" @endif playsinline webkit-playsinline muted></video>
+                            <video class="hs-bg hs-video" poster="{{ asset($slide['thumb']) }}" @if($sIdx === 0) src="{{ $videoSrc }}" autoplay preload="metadata" @else data-src="{{ $videoSrc }}" preload="none" @endif playsinline webkit-playsinline muted></video>
                             @if(!empty($slide['title']) || !empty($slide['subtitle']))
                                 <div class="hs-text">
                                     @if(!empty($slide['title']))<h1>{{ $slide['title'] }}</h1>@endif
@@ -3884,7 +3883,7 @@ body.solid-header .navbar {
                         </article>
                     @else
                         <article class="hs-slide{{ $sIdx === 0 ? ' active' : '' }}" data-cta="{{ $slide['cta'] ?? 'Batafsil' }}" data-href="{{ $slide['href'] ?? '#promo' }}">
-                            <img class="hs-bg" src="{{ asset($slide['src']) }}" alt="{{ $slide['title'] ?: 'Kulcha' }}">
+                            <img class="hs-bg" src="{{ asset($slide['src']) }}" alt="{{ $slide['title'] ?: 'Kulcha' }}" @if($sIdx > 0) loading="lazy" @endif decoding="async">
                             @if(!empty($slide['title']) || !empty($slide['subtitle']))
                                 <div class="hs-text">
                                     @if(!empty($slide['title']))<h1>{{ $slide['title'] }}</h1>@endif
@@ -4443,7 +4442,7 @@ body.solid-header .navbar {
                     <div class="of-total"><span>Jami</span><b id="ofTotal">0 so'm</b></div>
                     <input type="text" id="ofWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
                     <button class="btn btn-primary" id="ofSubmit" type="button">Buyurtma berish</button>
-                    <p style="font-size:12px;color:var(--text-muted);text-align:center">Minimal buyurtma: {{ number_format($siteSettings['min_order_amount'] ?? 30000, 0, '.', ' ') }} so'm@if(($siteSettings['delivery_fee'] ?? 0) > 0) · Yetkazish: {{ number_format($siteSettings['delivery_fee'], 0, '.', ' ') }} so'm · {{ number_format($siteSettings['free_delivery_from'] ?? 200000, 0, '.', ' ') }} so'mdan yuqori buyurtmaga bepul@endif</p>
+                    <p style="font-size:12px;color:var(--text-muted);text-align:center">Minimal buyurtma: {{ number_format($siteSettings['min_order_amount'] ?? 30000, 0, '.', ' ') }} so'm @if(($siteSettings['delivery_fee'] ?? 0) > 0) · Yetkazish: {{ number_format($siteSettings['delivery_fee'], 0, '.', ' ') }} so'm · {{ number_format($siteSettings['free_delivery_from'] ?? 200000, 0, '.', ' ') }} so'mdan yuqori buyurtmaga bepul @endif</p>
                 </div>
             </div>
             <div id="orderDoneView" hidden>

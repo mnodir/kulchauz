@@ -2001,7 +2001,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                     </div>
                     <div style="aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#1A0D07;border:1px solid var(--line-soft)">
                         @if($sl['type'] === 'video')
-                            <video src="{{ asset($sl['src']) }}" muted playsinline controls style="width:100%;height:100%;object-fit:cover"></video>
+                            <video id="slidePrev{{ $idx }}" data-src="{{ asset($sl['src']) }}" poster="{{ asset($sl['thumb'] ?? $sl['src']) }}" muted playsinline controls preload="none" style="width:100%;height:100%;object-fit:cover"></video>
                         @else
                             <img id="slidePrev{{ $idx }}" src="{{ asset($sl['src']) }}" alt="" style="width:100%;height:100%;object-fit:cover">
                         @endif
@@ -3413,8 +3413,27 @@ if (@json((bool) session('courier_credentials'))) {
   document.querySelectorAll('.js-crop-input').forEach(inp => {
     inp.addEventListener('change', () => {
       const f = inp.files && inp.files[0];
-      if (f) openCropper(inp, f);
+      if (!f) return;
+      if (f.type && f.type.startsWith('video/')) {
+        const prev = document.getElementById(inp.dataset.preview || '');
+        if (prev && prev.tagName === 'VIDEO') {
+          prev.src = URL.createObjectURL(f);
+          prev.preload = 'metadata';
+        }
+        return;
+      }
+      openCropper(inp, f);
     });
+  });
+
+  document.querySelectorAll('#media video[data-src]').forEach(video => {
+    const loadPreview = () => {
+      if (!video.getAttribute('src') && video.dataset.src) {
+        video.src = video.dataset.src;
+      }
+    };
+    video.addEventListener('play', loadPreview);
+    video.addEventListener('click', loadPreview);
   });
 
   document.getElementById('addImgRecrop')?.addEventListener('click', () => {

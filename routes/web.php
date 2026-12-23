@@ -80,47 +80,17 @@ Route::get('/media/video/{filename}', function (string $filename) {
         abort(404);
     }
 
-    $size = filesize($path);
-    $start = 0;
-    $end = $size - 1;
-    $status = 200;
-    $headers = [
-        'Content-Type' => 'video/mp4',
+    $mime = match (strtolower(pathinfo($path, PATHINFO_EXTENSION))) {
+        'webm' => 'video/webm',
+        'mov' => 'video/quicktime',
+        default => 'video/mp4',
+    };
+
+    return response()->file($path, [
+        'Content-Type' => $mime,
         'Accept-Ranges' => 'bytes',
-        'Cache-Control' => 'public, max-age=86400',
-    ];
-
-    $range = request()->header('Range');
-    if ($range && preg_match('/bytes=(\d*)-(\d*)/i', $range, $matches)) {
-        $reqStart = $matches[1] !== '' ? (int) $matches[1] : 0;
-        $reqEnd = $matches[2] !== '' ? (int) $matches[2] : $end;
-        $start = max(0, min($reqStart, $end));
-        $end = max($start, min($reqEnd, $end));
-        $status = 206;
-        $headers['Content-Range'] = "bytes {$start}-{$end}/{$size}";
-    }
-
-    $length = $end - $start + 1;
-    $headers['Content-Length'] = (string) $length;
-
-    return response()->stream(function () use ($path, $start, $length) {
-        $handle = fopen($path, 'rb');
-        if (!$handle) {
-            return;
-        }
-        fseek($handle, $start);
-        $remaining = $length;
-        while ($remaining > 0 && !feof($handle) && !connection_aborted()) {
-            $chunk = fread($handle, min(65536, $remaining));
-            if ($chunk === false) {
-                break;
-            }
-            echo $chunk;
-            flush();
-            $remaining -= strlen($chunk);
-        }
-        fclose($handle);
-    }, $status, $headers);
+        'Cache-Control' => 'public, max-age=31536000, immutable',
+    ]);
 })->name('media.video');
 
 

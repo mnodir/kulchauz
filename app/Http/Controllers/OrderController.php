@@ -583,6 +583,17 @@ class OrderController extends Controller
             ->with('settings_success', 'Sayt va yetkazib berish sozlamalari saqlandi.');
     }
 
+    /** Katta PNG slaydni siqilgan JPEG bilan almashtirish. */
+    private static function fastHeroAsset(string $path): string
+    {
+        $normalized = ltrim(str_replace('\\', '/', $path), '/');
+        if ($normalized === 'assets/slide 2.png' || $normalized === 'assets/slide%202.png') {
+            return 'assets/slide-2.jpg';
+        }
+
+        return $path;
+    }
+
     /** Bosh sahifa slayderi (6 ta slayd) standart ma'lumotlari. */
     public static function defaultHeroSlides(): array
     {
@@ -607,8 +618,8 @@ class OrderController extends Controller
             ],
             [
                 'type' => 'image',
-                'src' => 'assets/slide 2.png',
-                'thumb' => 'assets/slide 2.png',
+                'src' => 'assets/slide-2.jpg',
+                'thumb' => 'assets/slide-2.jpg',
                 'title' => 'Dasturxoningizga fayz ulashing',
                 'subtitle' => 'Sevimli non mahsulotlaringizni bir joydan tanlang.',
                 'cta' => 'Mahsulotlar',
@@ -635,7 +646,7 @@ class OrderController extends Controller
             [
                 'type' => 'video',
                 'src' => 'assets/video/office.mp4',
-                'thumb' => 'assets/slide 2.png',
+                'thumb' => 'assets/slide-2.jpg',
                 'title' => '',
                 'subtitle' => '',
                 'cta' => '',
@@ -662,11 +673,12 @@ class OrderController extends Controller
                 continue;
             }
             $type = in_array(($row['type'] ?? ''), ['image', 'video'], true) ? $row['type'] : 'image';
-            $src = trim((string) $row['src']);
+            $src = self::fastHeroAsset(trim((string) $row['src']));
+            $thumb = self::fastHeroAsset(trim((string) ($row['thumb'] ?? '')) ?: ($type === 'image' ? $src : 'assets/slide3.jpg'));
             $out[] = [
                 'type' => $type,
                 'src' => $src,
-                'thumb' => trim((string) ($row['thumb'] ?? '')) ?: ($type === 'image' ? $src : 'assets/slide3.jpg'),
+                'thumb' => $thumb,
                 'title' => (string) ($row['title'] ?? ''),
                 'subtitle' => (string) ($row['subtitle'] ?? ''),
                 'cta' => (string) ($row['cta'] ?? ''),
@@ -722,7 +734,7 @@ class OrderController extends Controller
                 'type' => ['required', 'in:image,video'],
                 'title' => ['nullable', 'string', 'max:180'],
                 'subtitle' => ['nullable', 'string', 'max:300'],
-                'media_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,mp4,webm,mov', 'max:51200'],
+                'media_file' => ['required', 'file', 'mimes:jpg,jpeg,png,webp,mp4,webm,mov', 'max:81920'],
             ]);
             $file = $request->file('media_file');
             $ext = strtolower($file->getClientOriginalExtension());
@@ -786,12 +798,13 @@ class OrderController extends Controller
                 'type' => ['required', 'in:image,video'],
                 'title' => ['nullable', 'string', 'max:180'],
                 'subtitle' => ['nullable', 'string', 'max:300'],
-                'media_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,webm,mov', 'max:51200'],
+                'media_file' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,mp4,webm,mov', 'max:81920'],
                 'thumb_file' => ['nullable', 'image', 'max:10240'],
             ]);
-            $slides[$idx]['type'] = $request->input('type');
             $slides[$idx]['title'] = trim((string) $request->input('title', ''));
             $slides[$idx]['subtitle'] = trim((string) $request->input('subtitle', ''));
+            $existingExt = strtolower(pathinfo((string) ($slides[$idx]['src'] ?? ''), PATHINFO_EXTENSION));
+            $slides[$idx]['type'] = in_array($existingExt, ['mp4', 'webm', 'mov'], true) ? 'video' : 'image';
 
             if ($request->hasFile('media_file')) {
                 $file = $request->file('media_file');

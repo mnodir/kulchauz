@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
 <script>document.documentElement.dataset.theme="light";try{localStorage.removeItem("kulcha-theme");}catch(e){}</script>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $product['name'] }} — Kulcha</title>
@@ -13,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--yellow:#F5A31A;--gold:#F5B52E;--brown:#5A2610;--red:#8E1B12;--bg:#FFF6E5;--text:#482512;--muted:#795C49;
+:root{color-scheme:light only;--yellow:#F5A31A;--gold:#F5B52E;--brown:#5A2610;--red:#8E1B12;--bg:#FFF6E5;--text:#482512;--muted:#795C49;
 --surface:rgba(255,255,255,.78);--surface-strong:rgba(255,255,255,.96);--border:rgba(90,38,16,.12);--shadow:0 12px 40px rgba(90,38,16,.09);
 --chip:rgba(245,163,26,.14);--h:76px}
 *{margin:0;padding:0;box-sizing:border-box}

@@ -8,6 +8,10 @@ if [ ! -f .env ]; then
     cp .env.example .env
 fi
 
+# Production upload limits (hero video/rasm 80 MB gacha)
+mkdir -p /usr/local/etc/php/conf.d
+printf '%s\n' 'upload_max_filesize=80M' 'post_max_size=90M' 'memory_limit=256M' > /usr/local/etc/php/conf.d/kulcha-uploads.ini
+
 # Production settings inside container
 sed -i 's/^APP_NAME=.*/APP_NAME=Kulcha/' .env || true
 sed -i 's/^APP_ENV=.*/APP_ENV=production/' .env || true

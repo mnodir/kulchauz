@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
 <script>document.documentElement.dataset.theme="light";try{localStorage.removeItem("kulcha-theme");}catch(e){}</script>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>Katalog — Kulcha</title>
@@ -14,7 +15,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 
-:root{color-scheme:light;--yellow:#F5A31A;--gold:#F5B52E;--brown:#5A2610;--red:#8E1B12;--bg:#FFF6E5;--text:#482512;--muted:#795C49;
+:root{color-scheme:light only;--yellow:#F5A31A;--gold:#F5B52E;--brown:#5A2610;--red:#8E1B12;--bg:#FFF6E5;--text:#482512;--muted:#795C49;
 --surface:rgba(255,255,255,.72);--surface-strong:rgba(255,255,255,.92);--border:rgba(90,38,16,.12);--shadow:0 12px 40px rgba(90,38,16,.09);
 --header-bg:#5A2610;--chip:rgba(245,163,26,.14);--h:76px}
 [data-theme="dark"]{color-scheme:dark;--bg:#1A0D07;--text:#FFF1D9;--muted:#D1BDA8;--surface:rgba(65,35,23,.76);--surface-strong:rgba(75,39,24,.94);
@@ -775,15 +776,11 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
   position:absolute;
   inset:0;
   z-index:1;
-  background:
-    radial-gradient(280px circle at var(--gx,50%) var(--gy,50%), rgba(255,222,168,.24), transparent 62%),
-    radial-gradient(circle at 50% 50%, rgba(22,10,4,.36) 0%, rgba(16,7,3,.56) 100%);
+  background:linear-gradient(180deg, rgba(18,8,4,.06) 0%, rgba(18,8,4,.14) 42%, rgba(18,8,4,.46) 100%);
   transition:opacity .45s ease;
 }
 .sami-cat-card:hover::before{
-  background:
-    radial-gradient(300px circle at var(--gx,50%) var(--gy,50%), rgba(255,226,174,.34), transparent 60%),
-    radial-gradient(circle at 50% 50%, rgba(22,10,4,.26) 0%, rgba(16,7,3,.48) 100%);
+  background:linear-gradient(180deg, rgba(18,8,4,.04) 0%, rgba(18,8,4,.10) 42%, rgba(18,8,4,.38) 100%);
 }
 .sami-cat-card::after{
   content:"";
@@ -1223,7 +1220,7 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
                     <div class="of-total"><span>Jami</span><b id="ofTotal">0 so'm</b></div>
                     <input type="text" id="ofWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
                     <button class="btn btn-primary" id="ofSubmit" type="button">Buyurtma berish</button>
-                    <p style="font-size:12px;color:var(--text-muted);text-align:center">Minimal buyurtma: {{ number_format($siteSettings['min_order_amount'] ?? 30000, 0, '.', ' ') }} so'm@if(($siteSettings['delivery_fee'] ?? 0) > 0) · Yetkazish: {{ number_format($siteSettings['delivery_fee'], 0, '.', ' ') }} so'm · {{ number_format($siteSettings['free_delivery_from'] ?? 200000, 0, '.', ' ') }} so'mdan yuqori buyurtmaga bepul@endif</p>
+                    <p style="font-size:12px;color:var(--text-muted);text-align:center">Minimal buyurtma: {{ number_format($siteSettings['min_order_amount'] ?? 30000, 0, '.', ' ') }} so'm @if(($siteSettings['delivery_fee'] ?? 0) > 0) · Yetkazish: {{ number_format($siteSettings['delivery_fee'], 0, '.', ' ') }} so'm · {{ number_format($siteSettings['free_delivery_from'] ?? 200000, 0, '.', ' ') }} so'mdan yuqori buyurtmaga bepul @endif</p>
                 </div>
             </div>
             <div id="orderDoneView" hidden>
@@ -2053,7 +2050,7 @@ $("#cartItems").addEventListener("click", e => {
 });
 
 /* KATALOGNI DARHOL CHIZISH (hech qanday pastki blok uni to'xtata olmasligi uchun) */
-try { renderCats(); renderProducts(); renderCart(); setMenuMode(menuMode, activeCat); } catch (e) { console.error(e); }
+try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(); setMenuMode(menuMode, activeCat); } catch (e) { console.error(e); }
 
     /* 10. BUYURTMA (saytdan) */
     const PROMO = { minOrder: {{ (int) ($siteSettings['min_order_amount'] ?? 30000) }}, deliveryFee: {{ (int) ($siteSettings['delivery_fee'] ?? 0) }}, freeDeliveryFrom: {{ (int) ($siteSettings['free_delivery_from'] ?? 200000) }} };
@@ -2875,7 +2872,7 @@ try { renderCats(); renderProducts(); renderCart(); setMenuMode(menuMode, active
 })();
 
 /* INIT */
-try { renderCats(); renderProducts(); renderCart(); } catch (e) { console.error(e); }
+try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(); } catch (e) { console.error(e); }
 document.querySelectorAll("#catList img").forEach(img => img.addEventListener("error", () => { img.style.display = "none"; }, { once: true }));
 </script>
 
@@ -2917,7 +2914,7 @@ document.querySelectorAll("#catList img").forEach(img => img.addEventListener("e
     if (typeof updateSamiHero === "function") updateSamiHero();
     if (typeof renderSamiShowcase === "function") renderSamiShowcase(false);
     if (typeof renderCats === "function") renderCats();
-    if (typeof renderProducts === "function") renderProducts(true);
+    if (typeof renderProducts === "function" && menuMode !== "categories") renderProducts(true);
     if (typeof renderCart === "function") renderCart();
   };
   window.setLang = setLang;

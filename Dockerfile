@@ -26,8 +26,8 @@ RUN { \
     echo "opcache.interned_strings_buffer=16"; \
     echo "opcache.max_accelerated_files=10000"; \
     echo "opcache.validate_timestamps=0"; \
-    echo "upload_max_filesize=20M"; \
-    echo "post_max_size=25M"; \
+    echo "upload_max_filesize=80M"; \
+    echo "post_max_size=90M"; \
     echo "memory_limit=256M"; \
 } > /usr/local/etc/php/conf.d/kulcha-prod.ini
 

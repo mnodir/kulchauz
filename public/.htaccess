@@ -48,7 +48,7 @@ Options -Indexes
     Header always set X-Frame-Options "SAMEORIGIN"
     Header always set Referrer-Policy "strict-origin-when-cross-origin"
 
-    <FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|ico|woff2|glb)$">
+    <FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|ico|woff2|glb|mp4|webm|mov)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
 </IfModule>
