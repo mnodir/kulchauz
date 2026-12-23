@@ -93,7 +93,15 @@ class SecurityHardeningMiddleware
 
         // 4. Qat'iy xavfsizlik sarlavhalari (Clickjacking, MIME sniffing, iframe-cloning himoyasi)
         $response->headers->set('X-Content-Type-Options', 'nosniff');
-        $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+        if ($this->isTelegramMiniApp($request)) {
+            $response->headers->remove('X-Frame-Options');
+            $response->headers->set(
+                'Content-Security-Policy',
+                "frame-ancestors 'self' https://web.telegram.org https://webk.telegram.org https://webz.telegram.org"
+            );
+        } else {
+            $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
+        }
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(self)');
         $response->headers->set('X-XSS-Protection', '1; mode=block');
@@ -109,5 +117,10 @@ class SecurityHardeningMiddleware
         }
 
         return $response;
+    }
+
+    private function isTelegramMiniApp(Request $request): bool
+    {
+        return $request->is('mahsulotlar', 'mahsulotlar/*', 'buyurtma-holati');
     }
 }

@@ -269,6 +269,39 @@ class CustomerOrderFeaturesTest extends TestCase
         );
     }
 
+    public function test_tracking_mini_app_can_be_framed_by_telegram(): void
+    {
+        $response = $this->get('/buyurtma-holati');
+
+        $response->assertOk();
+        $response->assertHeaderMissing('X-Frame-Options');
+        $response->assertHeader(
+            'Content-Security-Policy',
+            "frame-ancestors 'self' https://web.telegram.org https://webk.telegram.org https://webz.telegram.org"
+        );
+    }
+
+    public function test_catalog_mini_app_can_be_framed_by_telegram(): void
+    {
+        $response = $this->get('/mahsulotlar');
+
+        $response->assertOk();
+        $response->assertHeaderMissing('X-Frame-Options');
+        $response->assertHeader(
+            'Content-Security-Policy',
+            "frame-ancestors 'self' https://web.telegram.org https://webk.telegram.org https://webz.telegram.org"
+        );
+    }
+
+    public function test_home_page_still_blocks_foreign_frames(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertHeader('X-Frame-Options', 'SAMEORIGIN');
+        $response->assertHeaderMissing('Content-Security-Policy');
+    }
+
     public function test_tracking_shows_courier_location_only_while_on_the_way(): void
     {
         $courier = User::factory()->create([
