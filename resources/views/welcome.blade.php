@@ -3754,6 +3754,51 @@ body.solid-header .navbar {
 }
 
 #ofPreorderWrap[hidden]{display:none!important}
+
+/* Hero media controls: full thumbnail corners, no stuck yellow press state. */
+.hs-arrow{
+    -webkit-tap-highlight-color:transparent;
+    touch-action:manipulation;
+    background:#FFF8F0!important;
+    color:#5A2610!important;
+    box-shadow:0 8px 18px rgba(28,12,5,.18);
+}
+.hs-arrow:hover,
+.hs-arrow:focus,
+.hs-arrow:active{
+    background:#FFF8F0!important;
+    color:#5A2610!important;
+    transform:none;
+}
+.hs-arrow:focus{outline:none}
+.hs-arrow:focus-visible{outline:2px solid #FFF8F0;outline-offset:3px}
+@media (hover:hover) and (pointer:fine){
+    .hs-arrow:hover{background:#FFFDF9!important;transform:translateY(-1px)}
+}
+.hs-arrow:active{transform:scale(.96)}
+.hs-thumbs{
+    width:max-content!important;
+    max-width:calc(100% - 24px)!important;
+    padding:0!important;
+    overflow:visible!important;
+}
+.hs-thumb-window{
+    width:calc((var(--thumb-size) * 3) + (var(--thumb-gap) * 2) + 12px)!important;
+    max-width:none!important;
+    padding:6px!important;
+    overflow:hidden!important;
+    border-radius:16px;
+}
+.hs-thumb-track .hs-thumb{
+    border-radius:12px!important;
+    border:2px solid rgba(255,248,240,.55)!important;
+    background:#2A1409!important;
+}
+.hs-thumb-track .hs-thumb.active{
+    transform:none!important;
+    border-color:#FFF8F0!important;
+    box-shadow:0 0 0 2px rgba(245,163,26,.9)!important;
+}
 </style>
 </head>
 <body>
@@ -5713,8 +5758,8 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         heroTimer = setTimeout(() => showHero(heroIndex + 1), isVideo ? 120000 : HERO_DELAY);
     }
 
-    $("#nextSlide").addEventListener("click", e => showHero(heroIndex + 1, e.currentTarget));
-    $("#prevSlide").addEventListener("click", e => showHero(heroIndex - 1, e.currentTarget));
+    $("#nextSlide").addEventListener("click", e => { showHero(heroIndex + 1, e.currentTarget); e.currentTarget.blur(); });
+    $("#prevSlide").addEventListener("click", e => { showHero(heroIndex - 1, e.currentTarget); e.currentTarget.blur(); });
     if (heroThumbTrack) {
         heroThumbTrack.addEventListener("click", e => {
             const t = e.target.closest(".hs-thumb");
