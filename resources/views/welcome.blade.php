@@ -1268,18 +1268,18 @@
           .ks-btn-link:hover{color:#8E1B12;border-color:#8E1B12}
           .ks-visual{position:relative;min-width:0}
           .ks-arch{position:relative;overflow:hidden;border-radius:220px 14px 14px 14px;aspect-ratio:4/3.55;background:#26130B;box-shadow:0 28px 60px -34px rgba(56,28,12,.42);isolation:isolate}
-          .ks-track{display:flex;width:100%;height:100%;transition:transform 1.05s cubic-bezier(.19,1,.22,1)}
+          .ks-track{display:flex;width:100%;height:100%;transition:transform 1.05s cubic-bezier(.19,1,.22,1);will-change:transform}
           .ks-arch .ks-track img{
-            flex:0 0 100%;width:100%;height:100%;object-fit:cover;object-position:center;display:block;
-            transform:none;
-            filter:none;
-            transition:transform 1.3s cubic-bezier(.19,1,.22,1);
+            flex:0 0 100%;width:100%;height:100%;object-fit:cover;display:block;
+            transform:scale(1.12);
+            filter:brightness(.86) blur(2.5px);
+            transition:transform 1.3s cubic-bezier(.19,1,.22,1),filter 1.0s cubic-bezier(.19,1,.22,1);
           }
           .ks-arch .ks-track img.is-active{
             transform:scale(1);
-            filter:none;
+            filter:brightness(1) blur(0);
           }
-          .ks-arch:hover .ks-track img.is-active{transform:scale(1.02);transition-duration:.85s}
+          .ks-arch:hover .ks-track img.is-active{transform:scale(1.035);transition-duration:.85s}
           .ks-arch-grad{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 56%,rgba(28,12,6,.58) 100%);pointer-events:none}
           .ks-num b{display:inline-block;transition:transform .32s cubic-bezier(.19,1,.22,1),opacity .26s ease}
           .ks-num b.roll-out-up{transform:translate3d(0,-9px,0);opacity:0}
@@ -3793,23 +3793,6 @@ body.solid-header .navbar {
     }
 }
 #heroSlider{touch-action:pan-y}
-@media (pointer:coarse), (max-width:900px){
-    .hs-slide.active.hs-reveal{
-        animation:hsFadeIn .28s ease both!important;
-        clip-path:none!important;
-        will-change:auto!important;
-    }
-    .hs-slide.prev-slide.hs-close{
-        animation:hsFadeOut .22s ease both!important;
-        clip-path:none!important;
-        will-change:auto!important;
-    }
-    .hs-slide, .hs-slide .hs-bg, .hs-video{
-        will-change:auto;
-    }
-}
-@keyframes hsFadeIn{from{opacity:.2}to{opacity:1}}
-@keyframes hsFadeOut{from{opacity:1}to{opacity:0}}
 @media (max-width:900px){
     body{padding-bottom:0!important}
     body:has(.mob-nav) .footer.is-minimal{
@@ -5961,7 +5944,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                         if (v) v.pause();
                     }
                 });
-            }, (window.matchMedia("(pointer:coarse)").matches || window.innerWidth <= 900) ? (isReverse ? 240 : 300) : (isReverse ? 820 : 2450));
+            }, isReverse ? 820 : 2450);
         } else {
             stopHeroVideos();
         }
