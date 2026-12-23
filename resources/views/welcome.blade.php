@@ -90,7 +90,7 @@
         font-family: 'Nunito', sans-serif;
         background: var(--bg);
         color: var(--text);
-        overflow-x: hidden;
+        overflow-x: clip;
         line-height: 1.65;
         transition: background .4s, color .4s
     }
@@ -1391,20 +1391,8 @@
           #gallery .gallery-item::after{inset:0!important;opacity:0!important;background:rgba(46,27,18,.14)!important;transition:opacity .3s ease!important}
           #gallery .gallery-item:hover::after{opacity:1!important}
           @media(max-width:900px){
-            #profile .prof-head h2{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:28px;color:#2E1B12}
-            #profile .prof-pill{background:transparent;border:1px solid rgba(90,38,16,.16);color:#6D5B4E;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;padding:5px 11px}
-            #profile .prof-hero{border-radius:12px;background:#4D2117;box-shadow:0 14px 30px -22px rgba(40,16,8,.5);border:1px solid rgba(243,223,193,.14)}
-            #profile .prof-hero::before{display:none}
-            #profile .prof-avatar{background:#F3DFC1;color:#3E1A0A;border:1.5px solid rgba(255,255,255,.35);box-shadow:none}
-            #profile .prof-edit-chip{border-radius:6px;background:transparent;border:1px solid rgba(243,223,193,.35);font-size:11.5px;letter-spacing:.04em}
-            #profile .prof-guest-btn{border-radius:8px;font-size:13px}
-            #profile .prof-guest-btn.primary{background:#F3DFC1;color:#2E1B12;box-shadow:none}
-            #profile .prof-guest-btn.ghost{background:transparent;border:1px solid rgba(243,223,193,.32)}
-            #profile .prof-qcard{border-radius:12px;background:#FFFDF9;border:1px solid rgba(90,38,16,.1);box-shadow:none}
-            #profile .prof-qic,#profile .prof-qic.amber,#profile .prof-qic.blue{border-radius:8px;background:#F4ECE1;color:#4D2117}
-            #profile .prof-list{border-radius:12px;background:#FFFDF9;border:1px solid rgba(90,38,16,.1);box-shadow:none}
-            #profile .pr-ic,#profile .pr-ic.green,#profile .pr-ic.rose,#profile .pr-ic.slate{border-radius:8px;background:#F4ECE1;color:#4D2117}
-            #profile .prof-logout-bar button{border-radius:10px;background:transparent;border:1px solid rgba(142,27,18,.26);color:#8E1B12}
+            #profile .prof-head h2{font-family:'Playfair Display',Georgia,serif;font-weight:500;font-size:30px;color:#2E1B12}
+            #profile .prof-pill{background:rgba(255,252,247,.8);border:1px solid rgba(90,38,16,.12);color:#6D5B4E;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:6px 12px}
           }
           .about-point p{margin:0;color:var(--text)}
 
@@ -3826,6 +3814,202 @@ body.solid-header .navbar {
         padding-bottom:calc(92px + env(safe-area-inset-bottom))!important;
     }
 }
+#profile .prof-hero{
+    padding:22px 20px 20px!important;
+    border-radius:28px!important;
+    background:
+        radial-gradient(280px circle at 100% 0%, rgba(245,202,122,.28), transparent 58%),
+        linear-gradient(145deg,#2C120C 0%,#5A2716 52%,#7A3A16 100%)!important;
+    box-shadow:0 24px 46px -24px rgba(42,16,8,.62)!important;
+}
+#profile .prof-hero::before{
+    display:block!important;
+    width:180px;
+    height:180px;
+    background:radial-gradient(circle,rgba(248,210,140,.28),transparent 68%);
+}
+#profile .prof-user{align-items:center;gap:12px}
+#profile .prof-user-meta{min-width:0;flex:1 1 auto}
+#profile .prof-avatar-wrap{
+    flex:0 0 auto;
+    padding:3px;
+    border-radius:50%;
+    background:linear-gradient(145deg,#F8E2B0,#C8892E 55%,#F6D48A);
+    box-shadow:0 12px 24px -12px rgba(0,0,0,.55);
+}
+#profile .prof-avatar{
+    width:68px!important;
+    height:68px!important;
+    border:0!important;
+    background:linear-gradient(160deg,#FFF6E4,#E7C27A)!important;
+    color:#3A180C!important;
+    font-family:"Playfair Display",Georgia,serif!important;
+    font-size:28px!important;
+    font-weight:600!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7)!important;
+}
+#profile .prof-kicker{
+    display:inline-flex;
+    margin:0 0 6px;
+    padding:3px 8px;
+    border-radius:999px;
+    background:rgba(245,202,122,.16);
+    color:#F6D48A;
+    font-size:10px;
+    font-weight:800;
+    letter-spacing:.16em;
+    text-transform:uppercase;
+}
+#profile .prof-user-meta h3{
+    font-family:"Playfair Display",Georgia,serif!important;
+    font-size:24px!important;
+    font-weight:600!important;
+    letter-spacing:-.03em;
+    line-height:1.08;
+    color:#FFF9F1!important;
+    white-space:normal!important;
+    overflow:visible!important;
+    text-overflow:unset!important;
+}
+#profile .prof-user-meta p{
+    margin-top:6px!important;
+    font-size:13px!important;
+    letter-spacing:.03em;
+    color:rgba(255,241,220,.78)!important;
+    font-variant-numeric:tabular-nums;
+}
+#profile .prof-edit-chip{
+    flex:0 0 auto;
+    border-radius:999px!important;
+    background:rgba(255,246,230,.14)!important;
+    border:1px solid rgba(246,212,138,.4)!important;
+    color:#FFF6E8!important;
+    font-weight:700!important;
+    padding:8px 12px!important;
+}
+#profile .prof-guest-title{
+    font-family:"Playfair Display",Georgia,serif!important;
+    font-size:28px!important;
+    font-weight:600!important;
+    letter-spacing:-.03em;
+    line-height:1.05;
+}
+#profile .prof-quick{
+    grid-template-columns:1fr!important;
+    gap:12px!important;
+}
+#profile .prof-qcard{
+    align-items:center;
+    gap:14px;
+    padding:16px 16px!important;
+    border-radius:22px!important;
+    background:linear-gradient(180deg,#FFFFFF,#FFF9F2)!important;
+    border:1px solid rgba(107,74,50,.1)!important;
+    box-shadow:0 16px 32px -22px rgba(45,24,12,.28)!important;
+}
+#profile .prof-qcopy{min-width:0;flex:1}
+#profile .prof-qcard strong,
+#profile .prof-qcopy strong{
+    display:block;
+    font-family:"Playfair Display",Georgia,serif!important;
+    font-size:22px!important;
+    font-weight:600!important;
+    letter-spacing:-.02em;
+    line-height:1.05;
+    color:#2A160E!important;
+}
+#profile .prof-qcard small,
+#profile .prof-qcopy small{
+    display:block;
+    margin-top:4px;
+    font-size:13px!important;
+    font-weight:600;
+    color:#7A6556!important;
+    line-height:1.35;
+}
+#profile .prof-qic{
+    width:54px!important;
+    height:54px!important;
+    border-radius:18px!important;
+    background:linear-gradient(160deg,#FFF4DE,#F0D3A2)!important;
+    color:#6A3412!important;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7);
+}
+#profile .prof-qcard-tg{
+    background:linear-gradient(135deg,#F3FBFF 0%,#FFFFFF 58%,#F7FCFF 100%)!important;
+    border-color:rgba(34,158,217,.2)!important;
+}
+#profile .prof-qic.prof-tg-logo,
+#profile .prof-qic.blue.prof-tg-logo{
+    width:58px!important;
+    height:58px!important;
+    border-radius:20px!important;
+    background:linear-gradient(160deg,#4EC3F7 0%,#1E96D4 55%,#1277B0 100%)!important;
+    color:#fff!important;
+    box-shadow:0 14px 24px -12px rgba(18,119,176,.85), inset 0 1px 0 rgba(255,255,255,.35);
+}
+#profile .prof-qic svg{width:24px!important;height:24px!important}
+#profile .prof-tg-logo svg{
+    width:30px!important;
+    height:30px!important;
+    fill:#fff!important;
+    stroke:none!important;
+}
+#profile .prof-qcard-tg em{
+    display:inline-flex;
+    margin-top:7px;
+    padding:3px 8px;
+    border-radius:999px;
+    background:rgba(30,150,212,.1);
+    color:#1478AE;
+    font-style:normal;
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:.01em;
+}
+#profile .prof-section-lbl{
+    margin:8px 0 10px 4px;
+    font-family:"Playfair Display",Georgia,serif;
+    font-size:18px!important;
+    font-weight:600!important;
+    letter-spacing:-.01em!important;
+    text-transform:none!important;
+    color:#3A2418!important;
+}
+#profile .prof-list{
+    border-radius:24px!important;
+    background:#fff!important;
+    box-shadow:0 16px 34px -24px rgba(45,24,12,.28)!important;
+}
+#profile .prof-row{padding:16px 16px!important}
+#profile .pr-ic{
+    width:46px!important;
+    height:46px!important;
+    border-radius:15px!important;
+    background:#F7EFE4!important;
+}
+#profile .pr-text strong{
+    font-family:"DM Sans","Nunito",sans-serif;
+    font-size:16px!important;
+    font-weight:750;
+    letter-spacing:-.015em;
+    color:#24140E!important;
+}
+#profile .pr-text small{
+    font-size:12.5px!important;
+    line-height:1.4;
+    color:#7A6556!important;
+}
+#profile .pr-ar{
+    width:28px;
+    height:28px;
+    border-radius:50%;
+    display:grid;
+    place-items:center;
+    background:#F7F1E8;
+    color:#8A6A52;
+    font-size:18px;
+}
 </style>
 </head>
 <body>
@@ -4215,8 +4399,6 @@ body.solid-header .navbar {
             @php
                 $p1 = $siteSettings['phone_primary'] ?? '+998 55 152 10 10';
                 $p1Href = preg_replace('/[^\d+]/', '', $p1);
-                $p2 = $siteSettings['phone_secondary'] ?? '+998 90 490 50 90';
-                $p2Href = preg_replace('/[^\d+]/', '', $p2);
             @endphp
             <div class="container findus-inner is-editorial">
 
@@ -4263,7 +4445,6 @@ body.solid-header .navbar {
                             <div>
                                 <span class="findus-ed-label">BIZ BILAN BOG‘LANING</span>
                                 <span class="findus-ed-val"><a href="tel:{{ $p1Href }}">{{ $p1 }}</a></span>
-                                <span class="findus-ed-note"><a href="tel:{{ $p2Href }}" style="color:inherit;text-decoration:none;font-weight:700">{{ $p2 }}</a></span>
                             </div>
                         </div>
                     </div>
@@ -4309,14 +4490,17 @@ body.solid-header .navbar {
             <div class="prof-hero">
                 @auth
                     <div class="prof-user">
-                        <div class="prof-avatar">
-                            @if(auth()->user()->profile_photo)
-                                <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}">
-                            @else
-                                {{ strtoupper(mb_substr(auth()->user()->name ?: 'K', 0, 1)) }}
-                            @endif
+                        <div class="prof-avatar-wrap">
+                            <div class="prof-avatar">
+                                @if(auth()->user()->profile_photo)
+                                    <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}">
+                                @else
+                                    {{ strtoupper(mb_substr(auth()->user()->name ?: 'K', 0, 1)) }}
+                                @endif
+                            </div>
                         </div>
                         <div class="prof-user-meta">
+                            <span class="prof-kicker">Kulcha a’zosi</span>
                             <h3>{{ auth()->user()->name }}</h3>
                             <p>{{ auth()->user()->phone ?: auth()->user()->email }}</p>
                         </div>
@@ -4339,11 +4523,11 @@ body.solid-header .navbar {
             <div class="prof-quick">
                 <a class="prof-qcard" href="#orders">
                     <span class="prof-qic amber"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg></span>
-                    <span><strong>Buyurtmalar</strong><small>Tarix va holat</small></span>
+                    <span class="prof-qcopy"><strong>Buyurtmalar</strong><small>Tarix va holat</small></span>
                 </a>
-                <a class="prof-qcard" href="{{ route('orders.telegram') }}" target="_blank" rel="noopener noreferrer">
-                    <span class="prof-qic blue"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2z"/></svg></span>
-                    <span><strong>Telegram bot</strong><small>@kulchauz_bot</small></span>
+                <a class="prof-qcard prof-qcard-tg" href="{{ route('orders.telegram') }}" target="_blank" rel="noopener noreferrer">
+                    <span class="prof-qic blue prof-tg-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.8 4.2 18.7 19.1c-.23 1.05-.84 1.3-1.7.81l-4.7-3.46-2.27 2.18c-.25.25-.46.46-.94.46l.34-4.78 8.7-7.86c.38-.34-.08-.52-.59-.19L6.98 12.7 2.4 11.27c-1-.31-1.02-.99.21-1.47L20.2 3.5c.83-.3 1.56.2 1.6.7Z"/></svg></span>
+                    <span class="prof-qcopy"><strong>Telegram</strong><small>Buyurtmani shu yerda kuzating</small><em>@kulchauz_bot</em></span>
                 </a>
             </div>
 
@@ -4665,8 +4849,6 @@ body.solid-header .navbar {
 @php
     $infoPhone1 = $siteSettings['phone_primary'] ?? '+998 55 152 10 10';
     $infoPhone1Href = preg_replace('/[^\d+]/', '', $infoPhone1);
-    $infoPhone2 = $siteSettings['phone_secondary'] ?? '+998 90 490 50 90';
-    $infoPhone2Href = preg_replace('/[^\d+]/', '', $infoPhone2);
     $infoMinOrder = number_format((int) ($siteSettings['min_order_amount'] ?? 30000), 0, '.', ' ');
     $infoFreeDel = number_format((int) ($siteSettings['free_delivery_from'] ?? 200000), 0, '.', ' ');
 @endphp
@@ -4695,7 +4877,6 @@ body.solid-header .navbar {
             <div style="padding:12px 14px;border-radius:14px;background:rgba(245,163,26,.09);border:1px solid rgba(90,38,16,.08);display:grid;gap:6px">
                 <div style="font-size:12px;color:var(--text-muted);font-weight:700">Bog‘lanish</div>
                 <a href="tel:{{ $infoPhone1Href }}" style="font-weight:800;color:var(--text)">📞 {{ $infoPhone1 }}</a>
-                @if($infoPhone2)<a href="tel:{{ $infoPhone2Href }}" style="font-weight:800;color:var(--text)">📞 {{ $infoPhone2 }}</a>@endif
                 <a href="https://www.instagram.com/kulcha_uzb/" target="_blank" rel="noopener noreferrer" style="font-weight:800;color:#9A4809">Instagram: @kulcha_uzb</a>
                 <a href="{{ route('orders.telegram') }}" target="_blank" rel="noopener noreferrer" style="font-weight:800;color:#0284c7">Telegram bot: @kulchauz_bot</a>
             </div>

@@ -34,7 +34,7 @@
 --surface:rgba(255,255,255,.78);--surface-strong:rgba(255,255,255,.96);--border:rgba(90,38,16,.12);--shadow:0 12px 40px rgba(90,38,16,.09);
 --chip:rgba(245,163,26,.14);--h:76px}
 *{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:clip}
 button{font-family:inherit;color:inherit;cursor:pointer}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}

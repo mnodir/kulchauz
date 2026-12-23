@@ -2170,7 +2170,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                 </div>
                 <div class="field">
                     <label for="stPhone2">Qo‘shimcha telefon raqami</label>
-                    <input id="stPhone2" name="phone_secondary" type="text" value="{{ old('phone_secondary', $siteCfg['phone_secondary']) }}" placeholder="+998 90 490 50 90">
+                    <input id="stPhone2" name="phone_secondary" type="text" value="{{ old('phone_secondary', $siteCfg['phone_secondary']) }}" placeholder="Ixtiyoriy">
                 </div>
                 <div class="field">
                     <label for="stDeletePin">Buyurtma o‘chirish PIN-kodi (faqat egasi uchun)</label>

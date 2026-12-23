@@ -8,7 +8,7 @@
     "work_open": "08:00",
     "work_close": "00:00",
     "phone_primary": "+998 55 152 10 10",
-    "phone_secondary": "+998 90 490 50 90",
+    "phone_secondary": "",
     "payment_qr": "payment-qr/uzqr-payment.png",
     "delete_pin": "1234",
     "order_sound_type": "voice",

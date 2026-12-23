@@ -149,54 +149,7 @@ Route::get('/mahsulotlar', function () {
 })->name('maxsulotlar');
 
 Route::get('/chegirmalar', function () {
-    AdminProductController::autoResetDailyStopList();
-    [$products, $categories] = Cache::remember('kulcha_products_catalog_v2', 30, function () {
-        $categoryRecords = Category::orderBy('name')->get();
-
-        $cats = $categoryRecords->map(function ($category) {
-            return [
-                'id' => (string) $category->id,
-                'name' => $category->name,
-                'name_ru' => $category->name_ru ?: $category->name,
-                'name_en' => $category->name_en ?: $category->name,
-                'image' => $category->image
-                    ? asset('storage/' . $category->image)
-                    : '',
-            ];
-        })->values()->all();
-
-        $defaultCategoryId = $categoryRecords->first()?->id;
-
-        $prods = Product::with('category')
-            ->where('is_active', true)
-            ->latest()
-            ->get()
-            ->map(function ($product) use ($defaultCategoryId) {
-                return [
-                    'id' => (int) $product->id,
-                    'cat' => (string) ($product->category_id ?? $defaultCategoryId ?? ''),
-                    'name' => $product->name,
-                    'name_ru' => $product->name_ru ?: $product->name,
-                    'name_en' => $product->name_en ?: $product->name,
-                    'description' => $product->description ?? '',
-                    'description_ru' => $product->description_ru ?: ($product->description ?? ''),
-                    'description_en' => $product->description_en ?: ($product->description ?? ''),
-                    'price' => (float) $product->price,
-                    'promo_price' => $product->promo_price,
-                    'is_promo' => (bool) $product->is_promo,
-                    'image' => $product->image
-                        ? asset('storage/' . $product->image)
-                        : '',
-                    'label' => $product->label ?? '',
-                ];
-            })->values()->all();
-
-        return [$prods, $cats];
-    });
-
-    $initialMode = 'promo';
-    return view('maxsulotlar', compact('products', 'categories', 'initialMode'));
-
+    return redirect('/#promo');
 })->name('chegirmalar');
 
 Route::get('/mahsulotlar/{product}', function (Product $product) {

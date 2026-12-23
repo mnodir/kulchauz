@@ -31,7 +31,7 @@
 --border:rgba(255,181,46,.19);--shadow:0 15px 45px rgba(0,0,0,.4);--header-bg:#28150D}
 *{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:hidden;transition:background .4s,color .4s}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);line-height:1.65;overflow-x:clip;transition:background .4s,color .4s}
 button{font-family:inherit;color:inherit;cursor:pointer}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
@@ -514,7 +514,7 @@ header{position:sticky;top:0;z-index:1000}
 
 /* Final mobile safety fixes */
 @media(max-width:900px){
-  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  html,body{width:100%;max-width:100%;overflow-x:clip}
   .page,.layout,.layout>section,.grid,.card{min-width:0;max-width:100%}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .card-body,.card-foot{min-width:0}
@@ -1004,7 +1004,7 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
     <ul class="nav-links" id="navLinks">
       <li><a href="/">Bosh sahifa</a></li>
       <li><a href="/mahsulotlar" data-nav-catalog class="{{ ($initialMode ?? '') === 'promo' ? '' : 'active' }}">Mahsulotlar</a></li>
-      <li><a href="/chegirmalar" data-nav-promo class="{{ ($initialMode ?? '') === 'promo' ? 'active' : '' }}">Chegirmalar</a></li>
+      <li><a href="/#promo">Chegirmalar</a></li>
       <li><a href="/#gallery">Galereya</a></li>
       <li><a href="/#about">Biz haqimizda</a></li>
       <li><a href="/#contact">Aloqa</a></li>
@@ -1052,7 +1052,7 @@ main.page { animation: kulchaFadeIn .36s cubic-bezier(.16, 1, .3, 1) both; }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
         <span class="mob-cart-count" id="mobCartCount" hidden>0</span>
     </button>
-    <a href="/chegirmalar" data-nav-promo class="{{ ($initialMode ?? '') === 'promo' ? 'active' : '' }}" aria-label="Chegirmalar">
+    <a href="/#promo" aria-label="Chegirmalar">
         <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a1.2 1.2 0 0 1 0 1.8Z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>
         <span>Chegirmalar</span>
     </a>
@@ -1820,11 +1820,6 @@ document.addEventListener("click", e => {
   }
   if (e.target.closest("#backToCatsBtn")) {
     setMenuMode("categories");
-    return;
-  }
-  if (e.target.closest("[data-nav-promo]")) {
-    e.preventDefault();
-    setMenuMode("promo");
     return;
   }
   if (e.target.closest("[data-nav-catalog]")) {

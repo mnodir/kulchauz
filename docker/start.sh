@@ -43,9 +43,15 @@ if [ -f database/seeders/site_settings.json ] && [ ! -f storage/app/site_setting
     cp database/seeders/site_settings.json storage/app/site_settings.json
 fi
 
+# Railway Variables berilgan bo'lsa, deploydan keyin ham Telegram sozlamasi saqlanadi.
+if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ ! -f storage/app/telegram_settings.json ]; then
+    php -r '$chat = getenv("TELEGRAM_CHAT_ID") ?: "7197398807"; file_put_contents("storage/app/telegram_settings.json", json_encode(["enabled" => true, "bot_token" => getenv("TELEGRAM_BOT_TOKEN"), "chat_id" => $chat, "bot_username" => getenv("TELEGRAM_BOT_USERNAME") ?: "kulchauz_bot"], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));'
+fi
+
 # Link public storage, run migrations & seed initial catalog/staff
 php artisan storage:link || true
 php artisan migrate --force || true
+php artisan config:clear || true
 php artisan db:seed --class=KulchaDemoSeeder --force || true
 
 # Cache config & Blade views for maximum speed

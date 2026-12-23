@@ -7,6 +7,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class OrderController extends Controller
@@ -480,7 +482,7 @@ class OrderController extends Controller
             'work_open' => '08:00',
             'work_close' => '00:00',
             'phone_primary' => '+998 55 152 10 10',
-            'phone_secondary' => '+998 90 490 50 90',
+            'phone_secondary' => '',
             'payment_qr' => '',
             'delete_pin' => '1234',
             'order_sound_type' => 'chime',
@@ -509,7 +511,7 @@ class OrderController extends Controller
             'work_open' => preg_match('/^\d{2}:\d{2}$/', (string) ($json['work_open'] ?? '')) ? (string) $json['work_open'] : $defaults['work_open'],
             'work_close' => preg_match('/^\d{2}:\d{2}$/', (string) ($json['work_close'] ?? '')) ? (string) $json['work_close'] : $defaults['work_close'],
             'phone_primary' => trim((string) ($json['phone_primary'] ?? '')) ?: $defaults['phone_primary'],
-            'phone_secondary' => trim((string) ($json['phone_secondary'] ?? '')),
+            'phone_secondary' => '',
             'payment_qr' => trim((string) ($json['payment_qr'] ?? '')),
             'delete_pin' => trim((string) ($json['delete_pin'] ?? '')) ?: $defaults['delete_pin'],
             'order_sound_type' => $soundType,
@@ -565,7 +567,7 @@ class OrderController extends Controller
             'work_open' => $data['work_open'],
             'work_close' => $data['work_close'],
             'phone_primary' => trim($data['phone_primary']),
-            'phone_secondary' => trim((string) ($data['phone_secondary'] ?? '')),
+            'phone_secondary' => '',
             'delete_pin' => trim((string) ($data['delete_pin'] ?? '')) ?: ($current['delete_pin'] ?? '1234'),
             'payment_qr' => $qrPath,
             'order_sound_type' => $soundType,
@@ -870,26 +872,16 @@ class OrderController extends Controller
     /** Telegram sozlamalarini o'qish. */
     public static function telegramSettings(): array
     {
-        $envToken = trim((string) env('TELEGRAM_BOT_TOKEN', ''));
-        $envChat = trim((string) env('TELEGRAM_CHAT_ID', ''));
-        $envUser = ltrim(trim((string) env('TELEGRAM_BOT_USERNAME', 'kulchauz_bot')), '@') ?: 'kulchauz_bot';
-        $envSecret = trim((string) env('TELEGRAM_WEBHOOK_SECRET', ''));
+        $envToken = trim((string) config('services.telegram.bot_token', ''));
+        $envChat = trim((string) config('services.telegram.chat_id', '7197398807'));
+        $envUser = ltrim(trim((string) config('services.telegram.bot_username', 'kulchauz_bot')), '@') ?: 'kulchauz_bot';
+        $envSecret = trim((string) config('services.telegram.webhook_secret', ''));
 
-        $path = storage_path('app/telegram_settings.json');
-        if (! is_file($path)) {
-            return [
-                'enabled' => $envToken !== '' && $envChat !== '',
-                'bot_token' => $envToken,
-                'chat_id' => $envChat,
-                'bot_username' => $envUser,
-                'webhook_secret' => $envSecret,
-            ];
-        }
-        $json = json_decode((string) @file_get_contents($path), true);
+        $json = self::readTelegramStore();
         $token = trim((string) ($json['bot_token'] ?? '')) ?: $envToken;
-        $chat = trim((string) ($json['chat_id'] ?? '')) ?: $envChat;
+        $chat = trim((string) ($json['chat_id'] ?? '')) ?: $envChat ?: '7197398807';
         $secret = trim((string) ($json['webhook_secret'] ?? '')) ?: $envSecret;
-        $enabled = array_key_exists('enabled', (array) $json)
+        $enabled = array_key_exists('enabled', $json)
             ? (bool) $json['enabled']
             : ($token !== '' && $chat !== '');
 
@@ -900,6 +892,65 @@ class OrderController extends Controller
             'bot_username' => ltrim(trim((string) ($json['bot_username'] ?? $envUser)), '@') ?: $envUser,
             'webhook_secret' => $secret,
         ];
+    }
+
+    /** Telegram sozlamalarini fayl va bazadan o'qish. */
+    private static function readTelegramStore(): array
+    {
+        $fromDb = [];
+        try {
+            if (Schema::hasTable('app_settings')) {
+                $raw = DB::table('app_settings')->where('key', 'telegram')->value('value');
+                $decoded = json_decode((string) $raw, true);
+                if (is_array($decoded)) {
+                    $fromDb = $decoded;
+                }
+            }
+        } catch (\Throwable $e) {
+            $fromDb = [];
+        }
+
+        $path = storage_path('app/telegram_settings.json');
+        $fromFile = [];
+        if (is_file($path)) {
+            $decoded = json_decode((string) @file_get_contents($path), true);
+            if (is_array($decoded)) {
+                $fromFile = $decoded;
+            }
+        }
+
+        $store = $fromDb ?: $fromFile;
+        if ($store && ! $fromDb) {
+            self::persistTelegramStore($store);
+        }
+
+        return $store;
+    }
+
+    /** Telegram sozlamalarini fayl va bazaga yozish. */
+    private static function persistTelegramStore(array $payload): void
+    {
+        $existing = [];
+        $path = storage_path('app/telegram_settings.json');
+        if (is_file($path)) {
+            $decoded = json_decode((string) @file_get_contents($path), true);
+            if (is_array($decoded)) {
+                $existing = $decoded;
+            }
+        }
+        $merged = array_merge($existing, $payload);
+        @file_put_contents($path, json_encode($merged, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+
+        try {
+            if (Schema::hasTable('app_settings')) {
+                DB::table('app_settings')->updateOrInsert(
+                    ['key' => 'telegram'],
+                    ['value' => json_encode($merged, JSON_UNESCAPED_UNICODE), 'updated_at' => now(), 'created_at' => now()]
+                );
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Telegram sozlamalari bazaga yozilmadi.', ['error' => $e->getMessage()]);
+        }
     }
 
     /** Mijozni Telegram botga (buyurtma kodi bilan) yo'naltirish. */
@@ -925,13 +976,10 @@ class OrderController extends Controller
         $payload = [
             'enabled' => $request->boolean('enabled'),
             'bot_token' => trim((string) ($data['bot_token'] ?? '')),
-            'chat_id' => trim((string) ($data['chat_id'] ?? '')),
+            'chat_id' => trim((string) ($data['chat_id'] ?? '')) ?: '7197398807',
         ];
 
-        file_put_contents(
-            storage_path('app/telegram_settings.json'),
-            json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
-        );
+        self::persistTelegramStore($payload);
 
         return redirect()
             ->to(route('dashboard') . '#settings')
@@ -1008,10 +1056,7 @@ class OrderController extends Controller
             'chat_id' => $chatId,
         ];
 
-        file_put_contents(
-            storage_path('app/telegram_settings.json'),
-            json_encode($payload, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)
-        );
+        self::persistTelegramStore($payload);
 
         $this->sendTelegramText(
             "✅ <b>Kulcha Admin</b>\nTelegram bildirishnomasi muvaffaqiyatli ulandi! Endi yangi buyurtmalar shu yerga keladi.",
@@ -1060,10 +1105,7 @@ class OrderController extends Controller
             $secret = (string) ($cfg['webhook_secret'] ?? '');
             if ($secret === '') {
                 $secret = Str::random(48);
-                $path = storage_path('app/telegram_settings.json');
-                $existing = is_file($path) ? (json_decode((string) @file_get_contents($path), true) ?: []) : [];
-                $existing['webhook_secret'] = $secret;
-                file_put_contents($path, json_encode($existing, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+                self::persistTelegramStore(['webhook_secret' => $secret]);
             }
             $res = Http::withoutVerifying()->timeout(6)->post("https://api.telegram.org/bot{$cfg['bot_token']}/setWebhook", [
                 'url' => $url,
@@ -1690,32 +1732,40 @@ class OrderController extends Controller
     {
         $cfg = self::telegramSettings();
         if (! $cfg['enabled'] || ! $cfg['bot_token'] || ! $cfg['chat_id']) {
+            Log::warning('Yangi buyurtma Telegramga yuborilmadi: bot sozlamalari to‘liq emas.', [
+                'order' => $order->order_number,
+                'enabled' => (bool) $cfg['enabled'],
+                'token' => $cfg['bot_token'] !== '',
+                'chat' => $cfg['chat_id'] !== '',
+            ]);
             return;
         }
 
-        $itemsText = $order->items->map(function ($it) {
+        $safeItem = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+        $itemsText = $order->items->map(function ($it) use ($safeItem) {
             $sum = number_format((float) $it->total, 0, '.', ' ');
-            return "• {$it->product_name} × {$it->quantity} — {$sum} so'm";
+            return '• ' . $safeItem($it->product_name) . ' × ' . $safeItem($it->quantity) . ' — ' . $sum . " so'm";
         })->implode("\n");
 
         $total = number_format((float) $order->total, 0, '.', ' ');
         $deliv = $order->delivery_type === 'delivery' ? '🚚 Yetkazib berish' : '🏪 Olib ketish';
         $pay = $order->payment_method === 'cash' ? 'Naqd' : ucfirst((string) $order->payment_method);
 
+        $safe = static fn ($value) => htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
         $lines = [
-            "🆕 <b>Yangi buyurtma #{$order->order_number}</b>",
-            "👤 Mijoz: <b>{$order->customer_name}</b>",
-            "📞 Telefon: {$order->customer_phone}",
-            $deliv . " · 💳 {$pay}",
+            '🆕 <b>Yangi buyurtma #' . $safe($order->order_number) . '</b>',
+            '👤 Mijoz: <b>' . $safe($order->customer_name) . '</b>',
+            '📞 Telefon: ' . $safe($order->customer_phone),
+            $deliv . ' · 💳 ' . $safe($pay),
         ];
         if ($order->address) {
-            $lines[] = "📍 Manzil: {$order->address}";
+            $lines[] = '📍 Manzil: ' . $safe($order->address);
         }
         if ($order->latitude && $order->longitude) {
-            $lines[] = "🗺 Xarita: https://yandex.com/maps/?pt={$order->longitude},{$order->latitude}&z=17&l=map";
+            $lines[] = '🗺 Xarita: https://yandex.com/maps/?pt=' . $safe($order->longitude) . ',' . $safe($order->latitude) . '&z=17&l=map';
         }
         if ($order->note) {
-            $lines[] = "💬 Izoh: {$order->note}";
+            $lines[] = '💬 Izoh: ' . $safe($order->note);
         }
         $lines[] = "\n<b>Mahsulotlar:</b>\n{$itemsText}";
         $lines[] = "\n💰 <b>Jami: {$total} so'm</b>";
@@ -1726,17 +1776,34 @@ class OrderController extends Controller
     private function sendTelegramText(string $text, array $cfg): bool
     {
         try {
-            $res = Http::withoutVerifying()->timeout(6)->post(
+            $payload = [
+                'chat_id' => $cfg['chat_id'] ?: '7197398807',
+                'text' => $text,
+                'parse_mode' => 'HTML',
+                'disable_web_page_preview' => true,
+            ];
+            $res = Http::withoutVerifying()->timeout(12)->post(
                 "https://api.telegram.org/bot{$cfg['bot_token']}/sendMessage",
-                [
-                    'chat_id' => $cfg['chat_id'],
-                    'text' => $text,
-                    'parse_mode' => 'HTML',
-                    'disable_web_page_preview' => true,
-                ]
+                $payload
             );
-            return $res->successful();
+            if ((! $res->successful() || ! $res->json('ok')) && str_contains((string) $res->json('description'), 'parse')) {
+                unset($payload['parse_mode']);
+                $payload['text'] = trim(html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+                $res = Http::withoutVerifying()->timeout(12)->post(
+                    "https://api.telegram.org/bot{$cfg['bot_token']}/sendMessage",
+                    $payload
+                );
+            }
+            if (! $res->successful() || ! $res->json('ok')) {
+                Log::warning('Telegram xabari yuborilmadi.', [
+                    'status' => $res->status(),
+                    'description' => $res->json('description'),
+                ]);
+                return false;
+            }
+            return true;
         } catch (\Throwable $e) {
+            Log::warning('Telegram xabari yuborilmadi.', ['error' => $e->getMessage()]);
             return false;
         }
     }
