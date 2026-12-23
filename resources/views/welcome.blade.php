@@ -3812,6 +3812,13 @@ body.solid-header .navbar {
         bottom:96px;
     }
 }
+#heroSlider{touch-action:pan-y}
+@media (max-width:900px){
+    body{padding-bottom:0!important}
+    body:has(.mob-nav) .footer.is-minimal{
+        padding-bottom:calc(92px + env(safe-area-inset-bottom))!important;
+    }
+}
 </style>
 </head>
 <body>
@@ -4383,13 +4390,12 @@ body.solid-header .navbar {
                 <p class="fmin-tagline">Kichik quvonchlar. Har kuni.</p>
                 <div class="fmin-social">
                     <a href="tel:{{ $p1Href }}">{{ $p1 }}</a>
-                    <a href="tel:{{ $p2Href }}">{{ $p2 }}</a>
                     <a href="https://www.instagram.com/kulcha_uzb/" target="_blank" rel="noopener noreferrer">@kulcha_uzb</a>
                     <a href="{{ route('orders.telegram') }}" target="_blank" rel="noopener noreferrer">@kulchauz_bot</a>
                 </div>
             </div>
             <div class="fmin-bottom">
-                <span>© <span id="currentYear">2026</span> Kulcha by Deya · Jizzax · <span>Barcha huquqlar himoyalangan</span></span>
+                <span>© <span id="currentYear">2026</span> Kulcha by Deya · <span>Barcha huquqlar himoyalangan</span></span>
                 <div class="fmin-links">
                     <a href="/mahsulotlar">Mahsulotlar</a>
                     <a href="#gallery">Galereya</a>
@@ -5795,25 +5801,42 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     let hsSwipeX = 0;
     let hsSwipeY = 0;
     let hsSwipeOn = false;
-    heroSlider.addEventListener("pointerdown", e => {
-        if (e.target.closest(".hs-thumbs, button, a"))
+    function heroSwipeStart(x, y, target) {
+        if (target && target.closest && target.closest(".hs-thumbs, button, a"))
             return;
         hsSwipeOn = true;
-        hsSwipeX = e.clientX;
-        hsSwipeY = e.clientY;
-        try { heroSlider.setPointerCapture(e.pointerId); } catch (err) {}
-    });
-    heroSlider.addEventListener("pointerup", e => {
+        hsSwipeX = x;
+        hsSwipeY = y;
+    }
+    function heroSwipeEnd(x, y) {
         if (!hsSwipeOn)
             return;
         hsSwipeOn = false;
-        const dx = e.clientX - hsSwipeX;
-        const dy = e.clientY - hsSwipeY;
-        if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy))
+        const dx = x - hsSwipeX;
+        const dy = y - hsSwipeY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.15)
             showHero(heroIndex + (dx < 0 ? 1 : -1));
-    });
-    heroSlider.addEventListener("pointercancel", () => {
+    }
+    heroSlider.addEventListener("touchstart", e => {
+        const t = e.changedTouches[0];
+        heroSwipeStart(t.clientX, t.clientY, e.target);
+    }, { passive: true });
+    heroSlider.addEventListener("touchend", e => {
+        const t = e.changedTouches[0];
+        heroSwipeEnd(t.clientX, t.clientY);
+    }, { passive: true });
+    heroSlider.addEventListener("touchcancel", () => {
         hsSwipeOn = false;
+    }, { passive: true });
+    heroSlider.addEventListener("pointerdown", e => {
+        if (e.pointerType === "touch")
+            return;
+        heroSwipeStart(e.clientX, e.clientY, e.target);
+    });
+    heroSlider.addEventListener("pointerup", e => {
+        if (e.pointerType === "touch")
+            return;
+        heroSwipeEnd(e.clientX, e.clientY);
     });
 
     document.addEventListener("keydown", e => {
