@@ -7,6 +7,15 @@
 <script>document.documentElement.dataset.theme="light";try{localStorage.removeItem("kulcha-theme");}catch(e){}</script>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>Katalog — Kulcha</title>
+<meta property="og:title" content="Katalog — Kulcha">
+<meta property="og:description" content="Tandirdan yangi uzilgan kulcha, somsa, kruassan va pitsa. Onlayn buyurtma — Jizzax bo'ylab yetkazib berish.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ url()->current() }}">
+<meta property="og:image" content="{{ asset('assets/images/og-kulcha.jpg') }}?v=2">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ asset('assets/images/og-kulcha.jpg') }}?v=2">
 <link rel="icon" type="image/png" href="{{ asset('kulcha-favicon.png') }}?v=4">
 <link rel="shortcut icon" href="{{ asset('kulcha-favicon.png') }}?v=4">
 <link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}?v=4">

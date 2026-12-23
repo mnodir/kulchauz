@@ -7,6 +7,22 @@
 <script>document.documentElement.dataset.theme="light";try{localStorage.removeItem("kulcha-theme");}catch(e){}</script>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $product['name'] }} — Kulcha</title>
+@php
+    $shareImage = trim((string) ($product['image'] ?? ''));
+    if ($shareImage !== '' && ! preg_match('#^https?://#i', $shareImage)) {
+        $shareImage = asset(ltrim($shareImage, '/'));
+    }
+    if ($shareImage === '') {
+        $shareImage = asset('assets/images/og-kulcha.jpg').'?v=2';
+    }
+@endphp
+<meta property="og:title" content="{{ $product['name'] }} — Kulcha">
+<meta property="og:description" content="Tandirdan yangi uzilgan kulcha, somsa, kruassan va pitsa. Onlayn buyurtma — Jizzax bo'ylab yetkazib berish.">
+<meta property="og:type" content="product">
+<meta property="og:url" content="{{ url()->current() }}">
+<meta property="og:image" content="{{ $shareImage }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{ $shareImage }}">
 <link rel="icon" type="image/png" href="{{ asset('kulcha-favicon.png') }}?v=4">
 <link rel="shortcut icon" href="{{ asset('kulcha-favicon.png') }}?v=4">
 <link rel="apple-touch-icon" href="{{ asset('assets/images/kulcha-logo.png') }}?v=4">
