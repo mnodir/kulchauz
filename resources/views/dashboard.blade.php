@@ -1043,9 +1043,11 @@ tr.is-stopped-row td:first-child{opacity:.52}
         <a href="{{ url('/') }}" target="_blank" class="top-site-btn" title="Asosiy saytni ochish">
             <i data-lucide="external-link"></i> <span>Saytga o‘tish</span>
         </a>
+        @if(!empty($siteSettings['order_sound_file']))
         <button class="top-site-btn" id="soundToggleBtn" type="button" title="Yangi buyurtma ovozli signali">
             <i data-lucide="volume-2"></i> <span id="soundToggleLabel">Ovoz: Yoniq</span>
         </button>
+        @endif
         <button class="top-icon" id="notifBell" type="button" title="Bildirishnomalar" aria-label="Bildirishnomalar">
             <i data-lucide="bell"></i>
             <span class="notif-badge" id="notifBadge" {{ ($newOrdersCount ?? 0) > 0 ? '' : 'hidden' }}>{{ $newOrdersCount ?? 0 }}</span>
@@ -2213,27 +2215,11 @@ tr.is-stopped-row td:first-child{opacity:.52}
                         </div>
                     @endif
                 </div>
-                <div class="field">
-                    <label for="stOrderSoundType">Yangi buyurtma ovozi</label>
-                    <select id="stOrderSoundType" name="order_sound_type">
-                        <option value="chime" @selected(($siteCfg['order_sound_type'] ?? 'chime') === 'chime')>Standart qo‘ng‘iroq</option>
-                        <option value="bell" @selected(($siteCfg['order_sound_type'] ?? 'chime') === 'bell')>Baland kassa signali</option>
-                        <option value="voice" @selected(($siteCfg['order_sound_type'] ?? 'chime') === 'voice')>Ovozli e’lon («Yangi buyurtma!»)</option>
-                        <option value="custom" @selected(($siteCfg['order_sound_type'] ?? 'chime') === 'custom')>Yuklangan audio fayl (MP3 / WAV / M4A)</option>
-                    </select>
-                </div>
-                <div class="field">
-                    <label for="stOrderSoundText">Ovozli e’lon matni</label>
-                    <div style="display:flex;gap:8px">
-                        <input id="stOrderSoundText" name="order_sound_text" type="text" maxlength="120" value="{{ old('order_sound_text', $siteCfg['order_sound_text'] ?? 'Yangi buyurtma!') }}" placeholder="Yangi buyurtma!">
-                        <button type="button" class="secondary-btn" id="testOrderSoundBtn" style="white-space:nowrap;flex:none">🔊 Tinglash</button>
-                    </div>
-                </div>
                 <div class="field full">
-                    <label for="stOrderSoundFile">O‘z ovozingiz / maxsus audio fayl yuklash (MP3, WAV, M4A, OGG)</label>
+                    <label for="stOrderSoundFile">Yangi buyurtma ovozi (MP3, WAV, M4A, OGG)</label>
                     <input id="stOrderSoundFile" name="order_sound_file" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a">
                     <div style="margin-top:6px;font-size:12px;color:var(--muted)">
-                        Telefondan «Yangi buyurtma!» deb yozib olib shu yerga yuklasangiz, har safar buyurtma kelganda aynan o‘sha ovoz chalinadi.
+                        Audio fayl yuklanmagan bo‘lsa, yangi buyurtma kelganda hech qanday ovoz chiqmaydi.
                     </div>
                     @if(!empty($siteCfg['order_sound_file']))
                         @php
@@ -2250,6 +2236,9 @@ tr.is-stopped-row td:first-child{opacity:.52}
                                 @endif
                                 <source src="{{ asset('storage/' . $sndRel) }}">
                             </audio>
+                            <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer">
+                                <input type="checkbox" name="order_sound_remove" value="1"> Ovozni o‘chirish
+                            </label>
                         </div>
                     @endif
                 </div>
@@ -2953,7 +2942,6 @@ if (@json((bool) session('courier_credentials'))) {
   });
 
   let lastOrderId = @json((int) ($orders->max('id') ?? 0));
-  let currentNewCount = @json((int) ($newOrdersCount ?? 0));
   const toast = document.getElementById('liveOrderToast');
   const toastMsg = document.getElementById('liveOrderMsg');
   const soundBtn = document.getElementById('soundToggleBtn');
@@ -2961,19 +2949,7 @@ if (@json((bool) session('courier_credentials'))) {
   const baseTitle = document.title;
   let soundEnabled = true;
   try { soundEnabled = localStorage.getItem('kulcha-admin-sound') !== 'off'; } catch (_) {}
-  let audioCtx = null;
   let pendingReload = false;
-
-  function ensureAudio() {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      if (!audioCtx) audioCtx = new AC();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      return audioCtx;
-    } catch (_) { return null; }
-  }
-  document.addEventListener('pointerdown', () => { ensureAudio(); }, { once: true });
 
   function updateSoundUI() {
     if (soundLbl) soundLbl.textContent = soundEnabled ? 'Ovoz: Yoniq' : 'Ovoz: O‘chiq';
@@ -2989,100 +2965,22 @@ if (@json((bool) session('courier_credentials'))) {
       : '';
   @endphp
   const soundCfg = {
-    type: @json($siteCfg['order_sound_type'] ?? 'chime'),
-    text: @json($siteCfg['order_sound_text'] ?? 'Yangi buyurtma!'),
     url: @json($aSndRel ? asset('storage/' . $aSndRel) : ''),
     cafUrl: @json($aSndCafUrl),
   };
 
-  function pickPlayableAudioUrl(cfg) {
-    if (!cfg || !cfg.url) return '';
-    if (cfg.cafUrl && /\.ogg(\?|$)/i.test(cfg.url)) {
-      const probe = document.createElement('audio');
-      if (!probe.canPlayType || !probe.canPlayType('audio/ogg; codecs="opus"')) {
-        return cfg.cafUrl;
-      }
-    }
-    return cfg.url;
-  }
-
-  function playToneSet(notes, wave = 'sine', vol = 0.16, gap = 0.13, dur = 0.36) {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    try {
-      notes.forEach((freq, i) => {
-        const osc = ctx.createOscillator(), gain = ctx.createGain();
-        osc.type = wave; osc.frequency.value = freq;
-        gain.gain.setValueAtTime(vol, ctx.currentTime + i * gap);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * gap + dur);
-        osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + i * gap); osc.stop(ctx.currentTime + i * gap + dur + 0.02);
-      });
-    } catch (_) {}
-  }
-
-  function playOrderSound(overrideCfg, forcePlay = false) {
-    if (!forcePlay && !soundEnabled) return;
-    const cfg = overrideCfg || soundCfg;
-    const customUrl = pickPlayableAudioUrl(cfg);
-    if (cfg.type === 'custom' && customUrl) {
-      try {
-        const a = new Audio(customUrl);
-        a.volume = 1;
-        a.play().catch(() => playToneSet([587.33, 880, 1046.5]));
-        return;
-      } catch (_) {}
-    }
-    if (cfg.type === 'bell') {
-      playToneSet([1046.5, 1318.5, 1046.5, 1318.5], 'triangle', 0.24, 0.16, 0.32);
-      return;
-    }
-    if (cfg.type === 'voice') {
-      playToneSet([880, 1174.66], 'sine', 0.14, 0.1, 0.18);
-      if ('speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-          const spoken = (cfg.text || 'Yangi buyurtma!').trim();
-          const u = new SpeechSynthesisUtterance(spoken);
-          u.lang = /[А-Яа-яЁё]/.test(spoken) ? 'ru-RU' : 'uz-UZ';
-          u.rate = 0.78;
-          u.volume = 1;
-          window.speechSynthesis.speak(u);
-        } catch (_) {}
-      }
-      return;
-    }
-    playToneSet([587.33, 880, 1046.5]);
-  }
-
   function playChime() {
-    playOrderSound(soundCfg, false);
-  }
-
-  // Sozlamalar bo'limidagi "Tinglash" tugmasi
-  const testSoundBtn = document.getElementById('testOrderSoundBtn');
-  if (testSoundBtn) {
-    testSoundBtn.addEventListener('click', () => {
-      const typeEl = document.getElementById('stOrderSoundType');
-      const textEl = document.getElementById('stOrderSoundText');
-      const fileEl = document.getElementById('stOrderSoundFile');
-      let previewUrl = soundCfg.url;
-      let previewType = typeEl ? typeEl.value : soundCfg.type;
-      if (fileEl && fileEl.files && fileEl.files[0]) {
-        previewUrl = URL.createObjectURL(fileEl.files[0]);
-        previewType = 'custom';
-      }
-      if (previewType === 'custom' && !previewUrl) {
-        alert('Avval audio fayl (MP3/WAV/M4A) tanlang yoki boshqa ovoz turini belgilang.');
-        return;
-      }
-      playOrderSound({
-        type: previewType,
-        text: textEl ? textEl.value : soundCfg.text,
-        url: previewUrl,
-        cafUrl: (fileEl && fileEl.files && fileEl.files[0]) ? '' : soundCfg.cafUrl,
-      }, true);
-    });
+    if (!soundEnabled || !soundCfg.url) return;
+    let url = soundCfg.url;
+    if (soundCfg.cafUrl && /\.ogg(\?|$)/i.test(url)) {
+      const probe = document.createElement('audio');
+      if (!probe.canPlayType || !probe.canPlayType('audio/ogg; codecs="opus"')) url = soundCfg.cafUrl;
+    }
+    try {
+      const a = new Audio(url);
+      a.volume = 1;
+      a.play().catch(() => {});
+    } catch (_) {}
   }
 
   if (soundBtn) {
@@ -3132,11 +3030,7 @@ if (@json((bool) session('courier_credentials'))) {
   // Sarlavha doim toza va sokin qoladi (qizil miltillash olib tashlangan)
   document.title = baseTitle;
 
-  // Qabul qilinmagan yangi buyurtma bor ekan har 15 soniyada eslatma ovozi
   setInterval(() => {
-    if (currentNewCount > 0) {
-      playChime();
-    }
     if (pendingReload && !isAdminBusy()) {
       pendingReload = false;
       reloadPreservingTab(true);
@@ -3150,7 +3044,6 @@ if (@json((bool) session('courier_credentials'))) {
       if (!res.ok) return;
       const d = await res.json();
       if (typeof d.new_count === 'number') {
-        currentNewCount = d.new_count;
         if (newStatEl) newStatEl.textContent = d.new_count;
       }
       if (typeof d.today_count === 'number') {

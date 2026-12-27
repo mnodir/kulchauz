@@ -657,8 +657,6 @@ class OrderController extends Controller
             'phone_secondary' => '',
             'payment_qr' => '',
             'delete_pin' => '1234',
-            'order_sound_type' => 'chime',
-            'order_sound_text' => 'Yangi buyurtma!',
             'order_sound_file' => '',
         ];
         $path = storage_path('app/site_settings.json');
@@ -668,10 +666,6 @@ class OrderController extends Controller
         $json = json_decode((string) @file_get_contents($path), true);
         if (! is_array($json)) {
             return $defaults;
-        }
-        $soundType = (string) ($json['order_sound_type'] ?? $defaults['order_sound_type']);
-        if (! in_array($soundType, ['chime', 'bell', 'voice', 'custom'], true)) {
-            $soundType = 'chime';
         }
 
         return [
@@ -687,9 +681,7 @@ class OrderController extends Controller
             'phone_secondary' => '',
             'payment_qr' => trim((string) ($json['payment_qr'] ?? '')),
             'delete_pin' => trim((string) ($json['delete_pin'] ?? '')) ?: $defaults['delete_pin'],
-            'order_sound_type' => $soundType,
-            'order_sound_text' => trim((string) ($json['order_sound_text'] ?? '')) ?: $defaults['order_sound_text'],
-            'order_sound_file' => trim((string) ($json['order_sound_file'] ?? '')),
+            'order_sound_file' => trim((string) ($json['order_sound_upload'] ?? '')),
         ];
     }
 
@@ -709,8 +701,7 @@ class OrderController extends Controller
             'phone_secondary' => ['nullable', 'string', 'max:40'],
             'delete_pin' => ['nullable', 'string', 'min:4', 'max:12'],
             'payment_qr' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp,pdf', 'max:10240'],
-            'order_sound_type' => ['nullable', 'in:chime,bell,voice,custom'],
-            'order_sound_text' => ['nullable', 'string', 'max:120'],
+            'order_sound_remove' => ['nullable', 'boolean'],
             'order_sound_file' => ['nullable', 'file', 'mimes:mp3,wav,ogg,m4a,aac,webm', 'max:10240'],
         ]);
 
@@ -721,13 +712,11 @@ class OrderController extends Controller
         }
 
         $soundPath = $current['order_sound_file'] ?? '';
-        $soundType = (string) ($data['order_sound_type'] ?? ($current['order_sound_type'] ?? 'chime'));
+        if ($request->boolean('order_sound_remove')) {
+            $soundPath = '';
+        }
         if ($request->hasFile('order_sound_file')) {
             $soundPath = $request->file('order_sound_file')->store('sounds', 'public');
-            $soundType = 'custom';
-        }
-        if ($soundType === 'custom' && $soundPath === '') {
-            $soundType = 'chime';
         }
 
         $payload = [
@@ -743,9 +732,7 @@ class OrderController extends Controller
             'phone_secondary' => '',
             'delete_pin' => trim((string) ($data['delete_pin'] ?? '')) ?: ($current['delete_pin'] ?? '1234'),
             'payment_qr' => $qrPath,
-            'order_sound_type' => $soundType,
-            'order_sound_text' => trim((string) ($data['order_sound_text'] ?? '')) ?: 'Yangi buyurtma!',
-            'order_sound_file' => $soundPath,
+            'order_sound_upload' => $soundPath,
         ];
 
         file_put_contents(

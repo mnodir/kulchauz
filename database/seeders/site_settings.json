@@ -11,7 +11,5 @@
     "phone_secondary": "",
     "payment_qr": "payment-qr/uzqr-payment.png",
     "delete_pin": "1234",
-    "order_sound_type": "voice",
-    "order_sound_text": "Новый заказ!",
-    "order_sound_file": ""
+    "order_sound_upload": ""
 }

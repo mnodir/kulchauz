@@ -1234,9 +1234,11 @@
         </div>
 
         <div class="top-right">
+            @if(!empty($siteSettings['order_sound_file']))
             <button type="button" class="logout" id="courierSoundToggleBtn" title="Yangi yoki tayyor buyurtmalarda ovozli signal" style="background:#EAF1E5;color:#2E5125;border-color:#C6DFBA">
                 🔔 Ovoz
             </button>
+            @endif
             <button type="button" class="logout js-open-qr" data-order="" data-total="" style="background:#0F2B6B;color:#fff;border-color:#0F2B6B">
                 QR
             </button>
@@ -2177,21 +2179,10 @@
         const soundBtn = document.getElementById('courierSoundToggleBtn');
         const baseTitle = document.title;
         let soundOn = localStorage.getItem('kulcha-courier-sound') !== 'off';
-        let audioCtx = null;
         let lastSig = null;
         let readyCount = {{ (int) $orders->where('status', 'ready')->count() }};
         let pendingCount = {{ (int) $orders->whereIn('status', ['processing', 'ready'])->count() }};
         let blinkFlip = false;
-
-        function ensureAudio() {
-            const Ctx = window.AudioContext || window.webkitAudioContext;
-            if (!Ctx) return null;
-            if (!audioCtx) audioCtx = new Ctx();
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
-            }
-            return audioCtx;
-        }
 
         @php
             $cSndRel = $siteSettings['order_sound_file'] ?? '';
@@ -2201,8 +2192,6 @@
                 : '';
         @endphp
         const soundCfg = {
-            type: @json($siteSettings['order_sound_type'] ?? 'chime'),
-            text: @json($siteSettings['order_sound_text'] ?? 'Yangi buyurtma!'),
             url: @json($cSndRel ? asset('storage/' . $cSndRel) : ''),
             cafUrl: @json($cSndCafUrl),
         };
@@ -2218,58 +2207,14 @@
             return cfg.url;
         }
 
-        function playToneSet(notes, type = 'sine', vol = 0.18, gap = 0.12, dur = 0.24) {
-            const ctx = ensureAudio();
-            if (!ctx) return;
-            const now = ctx.currentTime;
-            notes.forEach((freq, idx) => {
-                try {
-                    const osc = ctx.createOscillator();
-                    const gain = ctx.createGain();
-                    osc.type = type;
-                    osc.frequency.setValueAtTime(freq, now + idx * gap);
-                    gain.gain.setValueAtTime(0.0001, now + idx * gap);
-                    gain.gain.exponentialRampToValueAtTime(vol, now + idx * gap + 0.02);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * gap + dur);
-                    osc.connect(gain);
-                    gain.connect(ctx.destination);
-                    osc.start(now + idx * gap);
-                    osc.stop(now + idx * gap + dur + 0.02);
-                } catch (_) {}
-            });
-        }
-
         function playChime() {
-            if (!soundOn) return;
             const customUrl = pickPlayableAudioUrl(soundCfg);
-            if (soundCfg.type === 'custom' && customUrl) {
-                try {
-                    const a = new Audio(customUrl);
-                    a.volume = 1;
-                    a.play().catch(() => playToneSet([659.25, 880, 1046.5]));
-                    return;
-                } catch (_) {}
-            }
-            if (soundCfg.type === 'bell') {
-                playToneSet([1046.5, 1318.5, 1046.5, 1318.5], 'triangle', 0.24, 0.16, 0.28);
-                return;
-            }
-            if (soundCfg.type === 'voice') {
-                playToneSet([880, 1174.66], 'sine', 0.14, 0.1, 0.18);
-                if ('speechSynthesis' in window) {
-                    try {
-                        window.speechSynthesis.cancel();
-                        const spoken = (soundCfg.text || 'Yangi buyurtma!').trim();
-                        const u = new SpeechSynthesisUtterance(spoken);
-                        u.lang = /[А-Яа-яЁё]/.test(spoken) ? 'ru-RU' : 'uz-UZ';
-                        u.rate = 0.78;
-                        u.volume = 1;
-                        window.speechSynthesis.speak(u);
-                    } catch (_) {}
-                }
-                return;
-            }
-            playToneSet([659.25, 880, 1046.5]);
+            if (!soundOn || !customUrl) return;
+            try {
+                const a = new Audio(customUrl);
+                a.volume = 1;
+                a.play().catch(() => {});
+            } catch (_) {}
         }
 
         function renderSoundBtn() {
@@ -2301,7 +2246,6 @@
             }
         });
 
-        document.addEventListener('pointerdown', () => { if (soundOn) ensureAudio(); }, { once: true });
 
         function notifyDesktop(title, body) {
             if (!('Notification' in window) || Notification.permission !== 'granted') return;
