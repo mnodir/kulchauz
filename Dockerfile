@@ -11,10 +11,11 @@ RUN apt-get update && apt-get install -y \
     libpng-dev \
     libjpeg62-turbo-dev \
     libfreetype6-dev \
+    libwebp-dev \
     nodejs \
     npm \
     ffmpeg \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j$(nproc) pdo_sqlite pdo_mysql zip gd bcmath opcache \
     && a2enmod rewrite headers expires \
     && apt-get clean && rm -rf /var/lib/apt/lists/*

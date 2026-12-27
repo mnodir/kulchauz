@@ -1301,6 +1301,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                                 'customer_phone' => $order->customer_phone,
                                 'address' => $order->address,
                                 'note' => $order->note,
+                                'scheduled_at' => $order->scheduled_at?->format('d.m.Y H:i'),
                                 'latitude' => $order->latitude,
                                 'longitude' => $order->longitude,
                                 'delivery_type' => $order->delivery_type,
@@ -1331,6 +1332,9 @@ tr.is-stopped-row td:first-child{opacity:.52}
                             <td>
                                 <span class="ord-code">#{{ $order->order_number }}</span>
                                 <span class="ord-date">{{ $order->created_at->format('d.m.Y · H:i') }}</span>
+                                @if($order->scheduled_at)
+                                    <span class="ord-pre">🗓 {{ $order->scheduled_at->format('d.m · H:i') }}</span>
+                                @endif
                             </td>
 
                             <td>
@@ -1476,7 +1480,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 <!-- PRODUCTS -->
 @php
     \App\Http\Controllers\Admin\ProductController::autoResetDailyStopList();
-    $allProducts = \App\Models\Product::with('category')->orderByDesc('id')->get();
+    $allProducts = \App\Models\Product::with('category')->inCatalogOrder()->get();
     $stoppedCount = $allProducts->filter(fn($item) => !((bool) ($item->is_active ?? true)))->count();
     $canEditProducts = \Illuminate\Support\Facades\Route::has('admin.products.update')
         && \Illuminate\Support\Facades\Route::has('admin.products.destroy');
@@ -1506,19 +1510,20 @@ tr.is-stopped-row td:first-child{opacity:.52}
     @endunless
 
     <div class="panel">
-        <div class="filters"><input type="text" class="table-search" placeholder="Mahsulot nomi..."></div>
+        <div class="filters"><input type="text" class="table-search" placeholder="Mahsulot nomi..."><span class="ps-hint" id="psHint" role="status">⋮⋮ belgisidan ushlab sudrang — saytdagi tartib shunday bo‘ladi</span></div>
         <div class="table-wrap">
         <table style="min-width:760px">
             <thead><tr><th>Mahsulot</th><th>Narxi</th><th>Kategoriya</th><th>Holati</th><th>Amallar</th></tr></thead>
-            <tbody>
+            <tbody id="psBody" data-url="{{ route('admin.products.reorder') }}">
             @forelse($allProducts as $p)
             @php
                 $img = $p->image ? asset('storage/'.$p->image) : '';
                 $isPromo = $p->is_promo && (float) $p->promo_price > 0 && (float) $p->promo_price < (float) $p->price;
                 $isAvail = (bool) ($p->is_active ?? true);
             @endphp
-            <tr class="{{ $isAvail ? '' : 'is-stopped-row' }}">
+            <tr class="{{ $isAvail ? '' : 'is-stopped-row' }}" data-pid="{{ $p->id }}">
                 <td><div class="product-cell">
+                    <button type="button" class="ps-handle" title="Tartibni o‘zgartirish" aria-label="{{ $p->name }} tartibini o‘zgartirish">⋮⋮</button>
                     @if($img)<img class="product-img" loading="lazy" decoding="async" src="{{ $img }}" alt="">@else<div class="product-img"></div>@endif
                     <div>
                         <strong>{{ $p->name }}</strong>
@@ -1799,6 +1804,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
         $courierKmRate = (int) (($siteSettings['courier_km_rate'] ?? 2500));
         $courierMinFee = (int) (($siteSettings['courier_min_fee'] ?? 0));
     @endphp
+    @include('partials.admin-courier-settlements')
     <div class="panel">
         <div class="panel-head">
             <div>
@@ -1883,6 +1889,8 @@ tr.is-stopped-row td:first-child{opacity:.52}
         </div>
     </div>
 </section>
+
+@include('partials.admin-product-sort')
 
 <!-- ADD PRODUCT -->
 <section class="page" id="add-product">
@@ -2790,6 +2798,7 @@ if (@json((bool) session('courier_credentials'))) {
         : null;
       addBox('Manzil', data.address, { full: true, mapHref });
     }
+    if (data.scheduled_at) addBox('Oldindan buyurtma vaqti', data.scheduled_at, { full: true });
     if (data.note) addBox('Mijoz izohi', data.note, { full: true });
 
     odItems.textContent = '';
@@ -2896,6 +2905,7 @@ if (@json((bool) session('courier_credentials'))) {
       '<div class="meta-row"><b>Turi:</b><span>' + delivLabel + '</span></div>' +
       '<div class="meta-row"><b>To\'lov:</b><span>' + payLabel + '</span></div>' +
       (d.address ? '<div class="addr"><b>Manzil:</b> ' + escH(d.address) + '</div>' : '') +
+      (d.scheduled_at ? '<div class="addr"><b>Belgilangan vaqt:</b> ' + escH(d.scheduled_at) + '</div>' : '') +
       (d.note ? '<div class="addr"><b>Izoh:</b> ' + escH(d.note) + '</div>' : '') +
       '</div><hr class="dash">' +
       '<table class="items"><thead><tr><th>Mahsulot</th><th class="r">Summa</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +

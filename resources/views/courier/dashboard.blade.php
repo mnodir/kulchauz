@@ -1062,6 +1062,10 @@
         @media(max-width:760px){
             .orders{grid-template-columns:1fr}
         }
+        .settle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
+        .settle-grid div{padding:10px 12px;border:1px solid var(--line);border-radius:10px}
+        .settle-grid span{display:block;font-size:12px;color:var(--muted)}
+        .settle-grid b{display:block;margin-top:2px;font-size:15px}
         .earn-card{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px;box-shadow:0 4px 16px rgba(58,43,27,.04)}
         .earn-head{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
         .earn-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--ink);margin:0}
@@ -1326,6 +1330,26 @@
         }
     @endphp
 
+    @php
+        $myAccount = app(\App\Services\CourierAccounts::class)->pendingFor(auth()->user());
+        $somText = fn ($value): string => number_format(abs((float) $value), 0, '.', ' ').' so‘m';
+    @endphp
+    @if($myAccount['orders'] > 0)
+        <section class="earn-card" aria-label="Hisob-kitob">
+            <div class="earn-head">
+                <div>
+                    <h3 class="earn-title">Hisob-kitob</h3>
+                    <div class="earn-sub">{{ $myAccount['orders'] }} ta buyurtma bo‘yicha</div>
+                </div>
+            </div>
+            <div class="settle-grid">
+                <div><span>Olingan naqd</span><b>{{ $somText($myAccount['cash']) }}</b></div>
+                <div><span>Sizning haqqingiz</span><b>{{ $somText($myAccount['pay']) }}</b></div>
+                <div><span>{{ $myAccount['balance'] >= 0 ? 'Kassaga topshirasiz' : 'Sizga to‘lanadi' }}</span><b style="color:var(--green)">{{ $somText($myAccount['balance']) }}</b></div>
+            </div>
+        </section>
+    @endif
+
     <section class="earn-card" aria-label="Kunlik daromad shkalasi">
         <div class="earn-head">
             <div>
@@ -1549,6 +1573,13 @@
                                         {{ number_format((float) ($order->courier_pay ?? 0), 0, '.', ' ') }} so‘m
                                         <span style="font-size:11px;color:var(--muted);font-weight:500">({{ number_format((int) ($siteSettings['courier_km_rate'] ?? 2500), 0, '.', ' ') }} so‘m/km)</span>
                                     </div>
+                                </div>
+                            @endif
+
+                            @if($order->scheduled_at)
+                                <div class="detail">
+                                    <div class="detail-label">Belgilangan vaqt</div>
+                                    <div class="detail-value"><b>{{ $order->scheduled_at->format('d.m.Y H:i') }}</b></div>
                                 </div>
                             @endif
 

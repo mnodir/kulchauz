@@ -91,6 +91,7 @@
 #kitchen .kt-item.kt-hit{background:var(--gold-soft)}
 #kitchen .kt-note{display:flex;gap:10px;margin:8px 20px 0;padding:11px 13px;border-radius:13px;background:var(--t-soft);border:1px dashed var(--t-accent);font-size:14px;font-weight:600;color:var(--t-main);overflow-wrap:anywhere}
 #kitchen .kt-note svg.i{width:16px;height:16px;margin-top:2px}
+#kitchen .kt-pre{margin:0 20px 8px;border-style:solid;font-weight:800}
 #kitchen .kt-progress{display:flex;align-items:center;gap:10px;padding:14px 20px 0;font-size:12px;font-weight:700;color:var(--muted)}
 #kitchen .kt-progress .kt-meter{flex:1;margin:0}
 #kitchen .kt-progress .kt-meter i{background:linear-gradient(90deg,#5FA77A,var(--green));transition:width .25s}
@@ -236,7 +237,9 @@ html[data-theme] #kitchen .kt-kpi.kt-processing{--c:var(--t-main2);--c-soft:var(
     const months = ['yanvar','fevral','mart','aprel','may','iyun','iyul','avgust','sentabr','oktabr','noyabr','dekabr'];
     const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const showError = (msg) => { errorEl.textContent = msg; errorEl.style.display = msg ? 'block' : 'none'; };
-    const isLate = (o) => Date.now() - new Date(o.created_at).getTime() > LATE;
+    const isLate = (o) => o.scheduled_at
+        ? Date.now() > new Date(o.scheduled_at).getTime()
+        : Date.now() - new Date(o.created_at).getTime() > LATE;
     const thumb = (src, name) => src
         ? '<img class="kt-thumb" src="' + esc(src) + '" alt="" loading="lazy" decoding="async">'
         : '<span class="kt-thumb">' + esc((name || '?').charAt(0).toUpperCase()) + '</span>';
@@ -248,6 +251,15 @@ html[data-theme] #kitchen .kt-kpi.kt-processing{--c:var(--t-main2);--c-soft:var(
         if (minutes < 60) return minutes + ' daq';
         if (minutes < 1440) return Math.floor(minutes / 60) + ' soat ' + (minutes % 60) + ' daq';
         return Math.floor(minutes / 1440) + ' kun';
+    }
+
+    function dueLabel(o) {
+        if (!o.scheduled_at) return waitLabel(o.created_at);
+        const left = Math.ceil((new Date(o.scheduled_at).getTime() - Date.now()) / 60000);
+        if (left <= 0) return waitLabel(o.scheduled_at) + ' kech';
+        if (left < 60) return left + ' daq qoldi';
+        if (left < 1440) return Math.floor(left / 60) + ' soat qoldi';
+        return Math.floor(left / 1440) + ' kun qoldi';
     }
 
     function whenLabel(o) {
@@ -304,6 +316,7 @@ html[data-theme] #kitchen .kt-kpi.kt-processing{--c:var(--t-main2);--c-soft:var(
             + '<span class="kt-tag">' + (o.status === 'new' ? 'Yangi' : 'Tayyorlanmoqda') + '</span></div>'
             + '<span class="kt-wait">' + icon('clock') + '<span></span></span></div>'
             + '<div class="kt-meta">' + meta + '</div>'
+            + (o.scheduled_label ? '<div class="kt-note kt-pre">' + icon('cal') + '<span>Oldindan buyurtma: ' + esc(o.scheduled_label) + '</span></div>' : '')
             + '<div class="kt-items-list">' + items + '</div>'
             + (o.note ? '<div class="kt-note">' + icon('note') + '<span>' + esc(o.note) + '</span></div>' : '')
             + '<div class="kt-progress"><div class="kt-meter"><i style="width:' + pct + '%"></i></div>' + finished + ' / ' + o.items.length + '</div>'
@@ -384,7 +397,7 @@ html[data-theme] #kitchen .kt-kpi.kt-processing{--c:var(--t-main2);--c-soft:var(
         boardEl.querySelectorAll('.kt-card').forEach((el) => {
             const o = board.orders.find((x) => String(x.id) === el.dataset.id);
             if (!o) return;
-            el.querySelector('.kt-wait span').textContent = waitLabel(o.created_at);
+            el.querySelector('.kt-wait span').textContent = dueLabel(o);
             el.classList.toggle('kt-late', isLate(o));
         });
     }

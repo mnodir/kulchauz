@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -21,6 +22,7 @@ class Product extends Model
         'is_active',
         'is_promo',
         'promo_price',
+        'sort_order',
     ];
 
     protected $casts = [
@@ -28,6 +30,14 @@ class Product extends Model
         'is_promo' => 'boolean',
         'promo_price' => 'integer',
     ];
+
+    /**
+     * @param  Builder<Product>  $query
+     */
+    public function scopeInCatalogOrder(Builder $query): void
+    {
+        $query->orderBy('sort_order')->orderByDesc('id');
+    }
 
     public function category(): BelongsTo
     {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CourierSettlementController;
 use App\Http\Controllers\Admin\KitchenController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\PromoCodeController;
@@ -12,6 +13,7 @@ use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PromoController;
+use App\Http\Controllers\SavedAddressController;
 use App\Http\Controllers\UserController;
 use App\Models\Category;
 use App\Models\Product;
@@ -29,6 +31,7 @@ Route::get('/', function () {
         $promos = collect(PromoController::promoProducts())->values()->all();
         $products = Product::with('category')
             ->where('is_active', true)
+            ->inCatalogOrder()
             ->get()
             ->map(function ($product) {
                 return [
@@ -123,7 +126,7 @@ Route::get('/mahsulotlar', function () {
 
         $prods = Product::with('category')
             ->where('is_active', true)
-            ->latest()
+            ->inCatalogOrder()
             ->get()
             ->map(function ($product) use ($defaultCategoryId) {
                 return [
@@ -181,7 +184,7 @@ Route::get('/mahsulotlar/{product}', function (Product $product) {
     ];
 
     $allProducts = Cache::remember('kulcha_all_products_lite_v2', 30, function () {
-        return Product::where('is_active', true)->get()->map(function ($p) {
+        return Product::where('is_active', true)->inCatalogOrder()->get()->map(function ($p) {
             return [
                 'id' => (int) $p->id,
                 'name' => $p->name,
@@ -262,6 +265,8 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
             ->name('products.toggle-active');
         Route::post('/products/restore-all', [AdminProductController::class, 'restoreAllActive'])
             ->name('products.restore-all');
+        Route::post('/products/reorder', [AdminProductController::class, 'reorder'])
+            ->name('products.reorder');
         Route::delete('/products/{product}', [AdminProductController::class, 'destroy'])
             ->name('products.destroy');
 
@@ -334,6 +339,9 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
         Route::post('/couriers', [AdminCourierController::class, 'store'])
             ->name('couriers.store');
 
+        Route::post('/couriers/{courier}/settle', [CourierSettlementController::class, 'store'])
+            ->name('couriers.settle');
+
         Route::delete('/couriers/{courier}', [AdminCourierController::class, 'destroy'])
             ->name('couriers.destroy');
 
@@ -405,6 +413,13 @@ Route::middleware('auth')->group(function () {
     Route::post('/api/promo-code', [CustomerOrderController::class, 'checkPromo'])
         ->middleware('throttle:10,1,promo-code')
         ->name('orders.promo');
+
+    Route::post('/api/addresses', [SavedAddressController::class, 'store'])
+        ->middleware('throttle:20,1,saved-address')
+        ->name('addresses.store');
+
+    Route::delete('/api/addresses/{savedAddress}', [SavedAddressController::class, 'destroy'])
+        ->name('addresses.destroy');
 
     Route::get('/api/my-orders', [CustomerOrderController::class, 'index'])
         ->name('orders.mine');

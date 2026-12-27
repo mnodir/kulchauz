@@ -4233,25 +4233,7 @@ body.profile-page-open{background:#F6F3EF!important}
 }
 </style>
 <style>
-/* Mobil: slayder va galereya rasmlari to'liq ko'rinadi */
-@media (max-width:900px){
-    .hero-screen{height:calc(var(--header-h) + 56.25vw + 156px)!important;min-height:0!important;max-height:80svh!important}
-    #heroSlider{height:100%!important;aspect-ratio:auto!important}
-    #heroSlider .hs-slide::before{content:"";display:block!important;position:absolute;inset:-30px;z-index:0;background:var(--hs-fill) center/cover no-repeat;filter:blur(22px) brightness(.55);pointer-events:none}
-    #heroSlider .hs-slide .hs-bg{position:absolute!important;left:0;top:var(--header-h);z-index:1;width:100%!important;height:min(56.25vw,calc(100% - var(--header-h) - 156px))!important;object-fit:contain!important;object-position:center!important;background:transparent!important;transform:none!important;animation:none!important}
-    #heroSlider .hs-slide::after{display:block!important;z-index:1;pointer-events:none;background:linear-gradient(0deg,rgba(20,9,4,.82) 0%,rgba(20,9,4,.45) 28%,transparent 52%)!important}
-    #heroSlider .hs-slide .hs-text,
-    #heroSlider .hs-slide:nth-child(3) .hs-text{top:auto!important;left:16px!important;right:16px!important;bottom:62px!important;height:92px;display:flex;flex-direction:column;justify-content:center;width:auto!important;padding:0!important;transform:none!important;text-align:center!important}
-    #heroSlider .hs-text h1{font-size:clamp(15px,4.4vw,20px)!important;line-height:1.2!important;margin:0 0 3px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    #heroSlider .hs-text p{font-size:clamp(11.5px,3.2vw,14px)!important;line-height:1.35!important;max-width:100%!important;margin:0 auto!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-    #heroSlider .hs-thumbs{--thumb-size:40px!important;--thumb-gap:6px!important;bottom:8px!important;z-index:5}
-}
-@media (max-width:900px) and (max-height:500px) and (orientation:landscape){
-    .hero-screen{height:100svh!important;max-height:none!important}
-    #heroSlider .hs-slide .hs-bg{top:0;height:100%!important}
-    #heroSlider .hs-slide .hs-text,
-    #heroSlider .hs-slide:nth-child(3) .hs-text{bottom:60px!important;height:auto}
-}
+/* Mobil: galereya rasmlari to'liq ko'rinadi */
 @media (max-width:860px){
     #gallery .gallery-grid{padding:4px 0 12px!important;overscroll-behavior-x:contain}
     #gallery .gallery-grid .gallery-item,
@@ -4931,6 +4913,7 @@ body.profile-page-open{background:#F6F3EF!important}
                         <button type="button" class="of-opt" data-branch="orom_bozor">Orom bozor</button>
                     </div>
                     <div id="ofAddrWrap" class="of-location-wrap">
+                        @include('partials.checkout-addresses')
                         <label class="of-field">Yetkazib berish manzili
                             <input id="ofAddr" type="text" placeholder="Xaritadan joyni tanlang, keyin uy/xonadonni qo'shing" autocomplete="street-address">
                         </label>
@@ -6159,16 +6142,6 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     let heroIndex = 0,
         heroTimer = null;
 
-    function fillHeroBackdrop(slide) {
-        if (!slide || slide.dataset.filled || window.innerWidth > 900) return;
-        const media = slide.querySelector(".hs-bg");
-        const src = media && (media.getAttribute("poster") || media.getAttribute("src"));
-        if (!src) return;
-        slide.dataset.filled = "1";
-        slide.style.setProperty("--hs-fill", `url("${src}")`);
-    }
-    fillHeroBackdrop(heroSlides[0]);
-
     const heroThumbTrack = $(".hs-thumb-track");
     let heroThumbVirtualIndex = heroThumbs.length;
     let heroThumbGap = 0;
@@ -6314,7 +6287,6 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         }
 
         const s = heroSlides[heroIndex];
-        fillHeroBackdrop(s);
         const video = s.querySelector("video");
         if (video) {
             video.muted = true;
@@ -6905,6 +6877,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         orderModal.classList.add("open");
         orderModal.setAttribute("aria-hidden", "false");
         document.body.style.overflow = "hidden";
+        if (window.kulchaAddresses && deliveryMode === "delivery") window.kulchaAddresses.opened();
     }
     function closeOrderModal() {
         orderModal.classList.remove("open");
@@ -7232,6 +7205,28 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             toast(err.code === 1 ? "Joylashuvga ruxsat berilmadi" : "Joylashuvni aniqlab bo'lmadi");
         }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     });
+    if (window.kulchaAddresses) {
+        window.kulchaAddresses.connect({
+            read: () => (orderLatitude !== null && orderLongitude !== null && ofAddr.value.trim().length >= 4)
+                ? { address: ofAddr.value.trim(), latitude: orderLatitude, longitude: orderLongitude } : null,
+            apply: (a, status) => {
+                orderLatitude = Number(a.latitude);
+                orderLongitude = Number(a.longitude);
+                KMAP.lat = orderLatitude; KMAP.lng = orderLongitude; KMAP.addr = a.address;
+                ofAddr.value = a.address;
+                ofLocationStatus.textContent = status;
+                ofMapLink.href = `https://www.google.com/maps?q=${orderLatitude},${orderLongitude}`;
+                ofMapLink.hidden = false;
+                ofPickMap.textContent = "✓ Joy belgilandi (o'zgartirish)";
+                ofPickMap.classList.add("is-set");
+                ofAddrWrap.classList.remove("of-invalid");
+                loadLeaflet().then(kmapRenderPreview).catch(() => {});
+            }
+        });
+        ofAddr.addEventListener("input", () => window.kulchaAddresses.clear());
+        if (ofGetLocation) ofGetLocation.addEventListener("click", () => window.kulchaAddresses.clear());
+        kmapConfirmBtn.addEventListener("click", () => window.kulchaAddresses.clear());
+    }
     ofPickMap.addEventListener("click", kmapOpen);
     $("#kmapClose").addEventListener("click", kmapClose);
     $("#kmapCancel").addEventListener("click", kmapClose);
@@ -7348,7 +7343,8 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                     address: deliveryMode === "delivery" ? addr : null,
                     latitude: deliveryMode === "delivery" ? orderLatitude : null,
                     longitude: deliveryMode === "delivery" ? orderLongitude : null,
-                    note: (typeof window.__kulchaComposeNote === "function" ? window.__kulchaComposeNote(ofNote.value) : ofNote.value.trim()),
+                    note: ofNote.value.trim(),
+                    scheduled_at: (typeof window.__kulchaScheduledAt === "function" ? window.__kulchaScheduledAt() : null),
                     delivery_type: deliveryMode,
                     pickup_branch: deliveryMode === "pickup" ? (window.__kulchaPickupBranch || "oratepalik") : null,
                     payment_method: payMode,
@@ -9040,6 +9036,8 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         const tmrStr = `${tmr.getFullYear()}-${pad2(tmr.getMonth() + 1)}-${pad2(tmr.getDate())}`;
         if (preDate) {
             preDate.min = todayStr;
+            const last = new Date(now.getTime() + 58 * 86400000);
+            preDate.max = `${last.getFullYear()}-${pad2(last.getMonth() + 1)}-${pad2(last.getDate())}`;
             if (!preDate.value) preDate.value = tmrStr;
         }
         window.__kulchaTimingMode = "now";
@@ -9050,16 +9048,11 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             timingRow.querySelectorAll("[data-timing]").forEach(b => b.classList.toggle("active", b === btn));
             preWrap.hidden = window.__kulchaTimingMode !== "preorder";
         });
-        window.__kulchaComposeNote = function (rawNote) {
-            const clean = String(rawNote || "").trim();
-            if (window.__kulchaTimingMode !== "preorder") return clean;
+        window.__kulchaScheduledAt = function () {
+            if (window.__kulchaTimingMode !== "preorder") return null;
             const dVal = (document.getElementById("ofPreDate")?.value || "").trim();
             const tVal = (document.getElementById("ofPreTime")?.value || "18:00").trim();
-            if (!dVal) return clean;
-            const parts = dVal.split("-");
-            const niceDate = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : dVal;
-            const prefix = `[Oldindan buyurtma: ${niceDate} · ${tVal}]`;
-            return clean ? `${prefix} ${clean}` : prefix;
+            return dVal ? `${dVal} ${tVal}` : null;
         };
     })();
 

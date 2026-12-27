@@ -46,8 +46,8 @@ class PromoController extends Controller
         Cache::forget('kulcha_all_products_lite_v2');
 
         return redirect()
-            ->to(route('dashboard') . '#promos')
-            ->with('promo_success', $saved . ' ta mahsulot chegirmaga saqlandi');
+            ->to(route('dashboard').'#promos')
+            ->with('promo_success', $saved.' ta mahsulot chegirmaga saqlandi');
     }
 
     // Bitta mahsulotni chegirmadan chiqarish
@@ -64,7 +64,7 @@ class PromoController extends Controller
         Cache::forget('kulcha_all_products_lite_v2');
 
         return redirect()
-            ->to(route('dashboard') . '#promos')
+            ->to(route('dashboard').'#promos')
             ->with('promo_success', 'Mahsulot chegirmadan chiqarildi. Mahsulot katalogda saqlanib qoldi.');
     }
 
@@ -74,23 +74,24 @@ class PromoController extends Controller
         return Product::with('category')
             ->where('is_active', true)->where('is_promo', true)
             ->whereNotNull('promo_price')
+            ->inCatalogOrder()
             ->get()
             ->map(fn ($p) => [
-                'id'             => $p->id,
-                'name'           => $p->name,
-                'name_ru'        => $p->name_ru ?: $p->name,
-                'name_en'        => $p->name_en ?: $p->name,
-                'description'    => $p->description,
+                'id' => $p->id,
+                'name' => $p->name,
+                'name_ru' => $p->name_ru ?: $p->name,
+                'name_en' => $p->name_en ?: $p->name,
+                'description' => $p->description,
                 'description_ru' => $p->description_ru ?: $p->description,
                 'description_en' => $p->description_en ?: $p->description,
-                'price'          => (float) $p->price,
-                'promo_price'    => (int) $p->promo_price,
-                'image'          => $p->image
-                    ? asset('storage/' . $p->image)
+                'price' => (float) $p->price,
+                'promo_price' => (int) $p->promo_price,
+                'image' => $p->image
+                    ? asset('storage/'.$p->image)
                     : 'images/pizza1.jpg',
-                'category'       => $p->category->name ?? null,
-                'category_ru'    => $p->category->name_ru ?? ($p->category->name ?? null),
-                'category_en'    => $p->category->name_en ?? ($p->category->name ?? null),
+                'category' => $p->category->name ?? null,
+                'category_ru' => $p->category->name_ru ?? ($p->category->name ?? null),
+                'category_en' => $p->category->name_en ?? ($p->category->name ?? null),
             ])
             ->values();
     }

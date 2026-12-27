@@ -3,11 +3,14 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Product;
 use App\Models\Category;
+use App\Models\Product;
+use App\Services\ImageOptimizer;
 use App\Services\Translator;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
@@ -35,9 +38,10 @@ class ProductController extends Controller
 
         $imagePath = $request->file('image')->store('products', 'public');
         $this->normalizeProductImage(Storage::disk('public')->path($imagePath));
+        $imagePath = app(ImageOptimizer::class)->optimize($imagePath, 800);
         $desc = (string) ($validated['description'] ?? '');
 
-        $product = new Product();
+        $product = new Product;
 
         $product->name = $validated['name'];
         $product->name_ru = trim((string) ($validated['name_ru'] ?? '')) ?: Translator::translate($validated['name'], 'ru');
@@ -53,7 +57,7 @@ class ProductController extends Controller
         self::clearCatalogCache();
 
         return redirect()
-            ->to(route('dashboard') . '#add-product')
+            ->to(route('dashboard').'#add-product')
             ->with('success', 'Mahsulot muvaffaqiyatli qo‘shildi!');
     }
 
@@ -96,7 +100,7 @@ class ProductController extends Controller
             }
             $newImagePath = $request->file('image')->store('products', 'public');
             $this->normalizeProductImage(Storage::disk('public')->path($newImagePath));
-            $product->image = $newImagePath;
+            $product->image = app(ImageOptimizer::class)->optimize($newImagePath, 800);
         }
 
         if ($product->is_promo && (float) $product->promo_price >= (float) $product->price) {
@@ -108,8 +112,25 @@ class ProductController extends Controller
         self::clearCatalogCache();
 
         return redirect()
-            ->to(route('dashboard') . '#products')
+            ->to(route('dashboard').'#products')
             ->with('product_success', 'Mahsulot yangilandi.');
+    }
+
+    public function reorder(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'max:1000'],
+            'ids.*' => ['integer', 'distinct', 'exists:products,id'],
+        ]);
+
+        DB::transaction(function () use ($data): void {
+            foreach (array_values($data['ids']) as $index => $id) {
+                Product::query()->whereKey($id)->update(['sort_order' => $index + 1]);
+            }
+        });
+        self::clearCatalogCache();
+
+        return response()->json(['ok' => true]);
     }
 
     public function toggleActive(Product $product, Request $request)
@@ -127,7 +148,7 @@ class ProductController extends Controller
         }
 
         return redirect()
-            ->to(route('dashboard') . '#products')
+            ->to(route('dashboard').'#products')
             ->with('product_success', $product->is_active ? 'Mahsulot menyuga qaytarildi.' : 'Mahsulot vaqtincha yashirildi.');
     }
 
@@ -141,7 +162,7 @@ class ProductController extends Controller
         self::clearCatalogCache();
 
         return redirect()
-            ->to(route('dashboard') . '#products')
+            ->to(route('dashboard').'#products')
             ->with('product_success', 'Mahsulot o‘chirildi.');
     }
 
@@ -155,7 +176,7 @@ class ProductController extends Controller
         }
 
         return redirect()
-            ->to(route('dashboard') . '#products')
+            ->to(route('dashboard').'#products')
             ->with('product_success', 'Barcha yashirilgan mahsulotlar menyuga qaytarildi!');
     }
 
@@ -209,6 +230,7 @@ class ProductController extends Controller
         $h = imagesy($src);
         if ($w <= 0 || $h <= 0) {
             imagedestroy($src);
+
             return;
         }
 
@@ -247,6 +269,7 @@ class ProductController extends Controller
 
             imagedestroy($src);
             imagedestroy($dst);
+
             return;
         }
 
@@ -265,10 +288,18 @@ class ProductController extends Controller
                 $g = ($rgba >> 8) & 0xFF;
                 $b = $rgba & 0xFF;
                 if ($a < 115 && ($r < 244 || $g < 244 || $b < 244)) {
-                    if ($x < $minX) $minX = $x;
-                    if ($x > $maxX) $maxX = $x;
-                    if ($y < $minY) $minY = $y;
-                    if ($y > $maxY) $maxY = $y;
+                    if ($x < $minX) {
+                        $minX = $x;
+                    }
+                    if ($x > $maxX) {
+                        $maxX = $x;
+                    }
+                    if ($y < $minY) {
+                        $minY = $y;
+                    }
+                    if ($y > $maxY) {
+                        $maxY = $y;
+                    }
                 }
             }
         }

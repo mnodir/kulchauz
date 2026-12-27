@@ -71,6 +71,11 @@ class User extends Authenticatable
             ->values();
     }
 
+    public function savedAddresses(): HasMany
+    {
+        return $this->hasMany(SavedAddress::class);
+    }
+
     public function courierOrders(): HasMany
     {
         return $this->hasMany(Order::class, 'courier_id');

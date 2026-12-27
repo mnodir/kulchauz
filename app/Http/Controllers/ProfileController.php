@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\ImageOptimizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -54,7 +55,7 @@ class ProfileController extends Controller
 
         if ($request->hasFile('profile_photo')) {
             $oldPhoto = $user->profile_photo;
-            $newPhoto = $request->file('profile_photo')->store('profile-photos', 'public');
+            $newPhoto = app(ImageOptimizer::class)->store($request->file('profile_photo'), 'profile-photos', 512);
 
             $user->profile_photo = $newPhoto;
 

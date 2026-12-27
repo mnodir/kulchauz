@@ -34,6 +34,9 @@ class Order extends Model
         'promo_discount',
         'bonus_used',
         'bonus_earned',
+        'scheduled_at',
+        'courier_settlement_id',
+        'courier_settled',
     ];
 
     protected function casts(): array
@@ -49,6 +52,8 @@ class Order extends Model
             'promo_discount' => 'integer',
             'bonus_used' => 'integer',
             'bonus_earned' => 'integer',
+            'scheduled_at' => 'datetime',
+            'courier_settled' => 'boolean',
         ];
     }
 

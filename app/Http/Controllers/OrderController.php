@@ -7,9 +7,11 @@ use App\Models\Product;
 use App\Models\ProductSet;
 use App\Models\User;
 use App\Services\AdminInsights;
+use App\Services\ImageOptimizer;
 use App\Services\OrderDiscounts;
 use App\Services\PhonePasswordReset;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -51,12 +53,17 @@ class OrderController extends Controller
             'payment_method' => ['required', 'in:cash,card,payme,click'],
             'promo_code' => ['nullable', 'string', 'max:32'],
             'use_bonus' => ['nullable', 'boolean'],
+            'scheduled_at' => ['nullable', 'date_format:Y-m-d H:i', 'after:now', 'before:'.now()->addDays(60)->toDateString()],
             'items' => ['required', 'array', 'min:1'],
             'items.*.name' => ['required', 'string', 'max:255'],
             'items.*.price' => ['required', 'numeric', 'min:0'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:99'],
             'items.*.product_id' => ['nullable', 'integer'],
             'items.*.set_id' => ['nullable', 'integer'],
+        ], [
+            'scheduled_at.after' => 'Oldindan buyurtma uchun kelajakdagi vaqtni tanlang.',
+            'scheduled_at.before' => 'Oldindan buyurtmani 60 kun ichidagi sanaga berish mumkin.',
+            'scheduled_at.date_format' => 'Oldindan buyurtma sanasi yoki vaqti noto‘g‘ri.',
         ]);
 
         if ($data['delivery_type'] === 'delivery' && empty($data['address'])) {
@@ -196,6 +203,7 @@ class OrderController extends Controller
                 'customer_phone' => $data['customer_phone'],
                 'address' => $data['address'] ?? null,
                 'note' => $data['note'] ?? null,
+                'scheduled_at' => isset($data['scheduled_at']) ? Carbon::createFromFormat('Y-m-d H:i', $data['scheduled_at'])->startOfMinute() : null,
                 'latitude' => $data['latitude'] ?? null,
                 'longitude' => $data['longitude'] ?? null,
                 'branch_name' => $data['branch_name'] ?? ($routeInfo['branch_name'] ?? null),
@@ -918,7 +926,7 @@ class OrderController extends Controller
             $file = $request->file('media_file');
             $ext = strtolower($file->getClientOriginalExtension());
             $isVid = in_array($ext, ['mp4', 'webm', 'mov'], true);
-            $stored = 'storage/'.$file->store('hero', 'public');
+            $stored = 'storage/'.($isVid ? $file->store('hero', 'public') : app(ImageOptimizer::class)->store($file, 'hero', 1920));
             $slides = self::heroSlides();
             $slides[] = [
                 'type' => $isVid ? 'video' : 'image',
@@ -945,7 +953,7 @@ class OrderController extends Controller
             ]);
             $items = self::galleryImages();
             $items[] = [
-                'src' => 'storage/'.$request->file('gallery_file')->store('gallery', 'public'),
+                'src' => 'storage/'.app(ImageOptimizer::class)->store($request->file('gallery_file'), 'gallery', 1600),
                 'alt' => trim((string) $request->input('alt', '')) ?: 'Kulcha',
             ];
             file_put_contents(
@@ -992,7 +1000,7 @@ class OrderController extends Controller
                 $file = $request->file('media_file');
                 $ext = strtolower($file->getClientOriginalExtension());
                 $isVid = in_array($ext, ['mp4', 'webm', 'mov'], true);
-                $stored = 'storage/'.$file->store('hero', 'public');
+                $stored = 'storage/'.($isVid ? $file->store('hero', 'public') : app(ImageOptimizer::class)->store($file, 'hero', 1920));
                 $slides[$idx]['type'] = $isVid ? 'video' : 'image';
                 $slides[$idx]['src'] = $stored;
                 if (! $isVid) {
@@ -1000,7 +1008,7 @@ class OrderController extends Controller
                 }
             }
             if ($request->hasFile('thumb_file')) {
-                $slides[$idx]['thumb'] = 'storage/'.$request->file('thumb_file')->store('hero', 'public');
+                $slides[$idx]['thumb'] = 'storage/'.app(ImageOptimizer::class)->store($request->file('thumb_file'), 'hero', 1280);
             }
             file_put_contents(
                 storage_path('app/hero_slides.json'),
@@ -1038,7 +1046,7 @@ class OrderController extends Controller
                 $items[$idx]['alt'] = trim((string) $request->input('alt'));
             }
             if ($request->hasFile('gallery_file')) {
-                $items[$idx]['src'] = 'storage/'.$request->file('gallery_file')->store('gallery', 'public');
+                $items[$idx]['src'] = 'storage/'.app(ImageOptimizer::class)->store($request->file('gallery_file'), 'gallery', 1600);
             }
             file_put_contents(
                 storage_path('app/gallery_images.json'),
@@ -1532,6 +1540,9 @@ class OrderController extends Controller
         if (is_numeric($order->latitude) && is_numeric($order->longitude)) {
             $mapHost = 'https://'.'yandex.com';
             $lines[] = "🗺 Xarita: {$mapHost}/maps/?pt={$order->longitude},{$order->latitude}&z=17&l=map";
+        }
+        if ($order->scheduled_at) {
+            $lines[] = '🗓 Oldindan buyurtma: '.$order->scheduled_at->format('d.m.Y H:i');
         }
         if (! empty($order->note)) {
             $lines[] = "💬 Izoh: {$order->note}";
@@ -2111,6 +2122,9 @@ class OrderController extends Controller
         }
         if ($order->latitude && $order->longitude) {
             $lines[] = '🗺 Xarita: https://yandex.com/maps/?pt='.$safe($order->longitude).','.$safe($order->latitude).'&z=17&l=map';
+        }
+        if ($order->scheduled_at) {
+            $lines[] = '🗓 Oldindan buyurtma: '.$order->scheduled_at->format('d.m.Y H:i');
         }
         if ($order->note) {
             $lines[] = '💬 Izoh: '.$safe($order->note);

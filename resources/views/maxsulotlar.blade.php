@@ -1177,6 +1177,7 @@ main.page { animation: none; }
                         <button type="button" class="of-opt" data-branch="orom_bozor">Orom bozor</button>
                     </div>
                     <div id="ofAddrWrap" class="of-location-wrap">
+                        @include('partials.checkout-addresses')
                         <label class="of-field">Yetkazib berish manzili
                             <input id="ofAddr" type="text" placeholder="Xaritadan joyni tanlang, keyin uy/xonadonni qo'shing" autocomplete="street-address">
                         </label>
@@ -2222,6 +2223,7 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
         orderModal.classList.add("open");
         orderModal.setAttribute("aria-hidden", "false");
         document.body.style.overflow = "hidden";
+        if (window.kulchaAddresses && deliveryMode === "delivery") window.kulchaAddresses.opened();
     }
     function closeOrderModal() {
         orderModal.classList.remove("open");
@@ -2449,6 +2451,7 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
 
     /* --- Yagona kirish nuqtasi: GPS ham, xarita ham shu orqali koordinatani yangilaydi --- */
     function kmapSetLocation(lat, lng, source, accuracy) {
+        if (window.kulchaAddresses) window.kulchaAddresses.clear();
         orderLatitude = kmapRound(lat);
         orderLongitude = kmapRound(lng);
         const seq = ++kmapSeq;
@@ -2482,6 +2485,28 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
         });
     }
     if (ofAddr) ofAddr.addEventListener("input", () => { kmapAddrEdited = true; });
+    if (window.kulchaAddresses) {
+        window.kulchaAddresses.connect({
+            read: () => (orderLatitude !== null && orderLongitude !== null && !kmapAddrPending && ofAddr.value.trim().length >= 4)
+                ? { address: ofAddr.value.trim(), latitude: orderLatitude, longitude: orderLongitude } : null,
+            apply: (a, status) => {
+                kmapSeq++;
+                orderLatitude = kmapRound(Number(a.latitude));
+                orderLongitude = kmapRound(Number(a.longitude));
+                kmapAddrPending = false;
+                kmapAddrEdited = true;
+                ofAddr.value = a.address;
+                if (ofMapLink) {
+                    ofMapLink.href = `https://www.google.com/maps?q=${orderLatitude},${orderLongitude}`;
+                    ofMapLink.hidden = false;
+                }
+                $("#ofAddrWrap").classList.remove("of-invalid");
+                kmapStatus(status);
+                kmapShowPreview();
+            }
+        });
+        ofAddr.addEventListener("input", () => window.kulchaAddresses.clear());
+    }
 
     /* --- 1) GPS --- */
     if (ofGetLocation) {
@@ -2741,6 +2766,7 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
         if (deliveryMode === "pickup") {
             orderLatitude = null;
             orderLongitude = null;
+            if (window.kulchaAddresses) window.kulchaAddresses.clear();
         } else if (orderLatitude === null && ofGetLocation) {
             ofGetLocation.disabled = false;
             ofGetLocation.innerHTML = "📍 Turgan joyimni aniqlash";
@@ -2832,7 +2858,8 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
                     address: deliveryMode === "delivery" ? addr : null,
                     latitude: deliveryMode === "delivery" ? orderLatitude : null,
                     longitude: deliveryMode === "delivery" ? orderLongitude : null,
-                    note: (typeof window.__kulchaComposeNote === "function" ? window.__kulchaComposeNote(ofNote.value) : ofNote.value.trim()),
+                    note: ofNote.value.trim(),
+                    scheduled_at: (typeof window.__kulchaScheduledAt === "function" ? window.__kulchaScheduledAt() : null),
                     delivery_type: deliveryMode,
                     pickup_branch: deliveryMode === "pickup" ? (window.__kulchaPickupBranch || "oratepalik") : null,
                     payment_method: payMode,
@@ -3083,6 +3110,8 @@ document.querySelectorAll("#catList img").forEach(img => img.addEventListener("e
         const tmrStr = `${tmr.getFullYear()}-${pad2(tmr.getMonth() + 1)}-${pad2(tmr.getDate())}`;
         if (preDate) {
             preDate.min = todayStr;
+            const last = new Date(now.getTime() + 58 * 86400000);
+            preDate.max = `${last.getFullYear()}-${pad2(last.getMonth() + 1)}-${pad2(last.getDate())}`;
             if (!preDate.value) preDate.value = tmrStr;
         }
         window.__kulchaTimingMode = "now";
@@ -3093,16 +3122,11 @@ document.querySelectorAll("#catList img").forEach(img => img.addEventListener("e
             timingRow.querySelectorAll("[data-timing]").forEach(b => b.classList.toggle("active", b === btn));
             preWrap.hidden = window.__kulchaTimingMode !== "preorder";
         });
-        window.__kulchaComposeNote = function (rawNote) {
-            const clean = String(rawNote || "").trim();
-            if (window.__kulchaTimingMode !== "preorder") return clean;
+        window.__kulchaScheduledAt = function () {
+            if (window.__kulchaTimingMode !== "preorder") return null;
             const dVal = (document.getElementById("ofPreDate")?.value || "").trim();
             const tVal = (document.getElementById("ofPreTime")?.value || "18:00").trim();
-            if (!dVal) return clean;
-            const parts = dVal.split("-");
-            const niceDate = parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : dVal;
-            const prefix = `[Oldindan buyurtma: ${niceDate} · ${tVal}]`;
-            return clean ? `${prefix} ${clean}` : prefix;
+            return dVal ? `${dVal} ${tVal}` : null;
         };
     })();
 

@@ -37,7 +37,9 @@ class KitchenController extends Controller
             ->with('items.product:id,image')
             ->whereIn('status', ['new', 'processing'])
             ->oldest('id')
-            ->get();
+            ->get()
+            ->sortBy(fn (Order $order): int => ($order->scheduled_at ?? $order->created_at)->getTimestamp())
+            ->values();
 
         $setIds = $orders->flatMap->items->pluck('product_set_id')->filter()->unique();
         $sets = ProductSet::query()->with('items.product')->whereIn('id', $setIds)->get()->keyBy('id');
@@ -81,6 +83,8 @@ class KitchenController extends Controller
                 'note' => (string) $order->note,
                 'time' => $order->created_at->format('H:i'),
                 'created_at' => $order->created_at->toIso8601String(),
+                'scheduled_at' => $order->scheduled_at?->toIso8601String(),
+                'scheduled_label' => $order->scheduled_at?->format('d.m H:i'),
                 'status_url' => route('admin.orders.status', $order),
                 'items' => $items,
             ];

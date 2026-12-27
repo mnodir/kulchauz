@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Services\ImageOptimizer;
 use App\Services\Translator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
@@ -30,7 +31,7 @@ class CategoryController extends Controller
         ]);
 
         if ($request->hasFile('image')) {
-            $validated['image'] = $request->file('image')->store('categories', 'public');
+            $validated['image'] = app(ImageOptimizer::class)->store($request->file('image'), 'categories', 800);
         }
         $validated['name_ru'] = trim((string) ($validated['name_ru'] ?? '')) ?: Translator::translate($validated['name'], 'ru');
         $validated['name_en'] = trim((string) ($validated['name_en'] ?? '')) ?: Translator::translate($validated['name'], 'en');
@@ -63,8 +64,7 @@ class CategoryController extends Controller
                 Storage::disk('public')->delete($category->image);
             }
 
-            $validated['image'] = $request->file('image')
-                ->store('categories', 'public');
+            $validated['image'] = app(ImageOptimizer::class)->store($request->file('image'), 'categories', 800);
         }
 
         $category->update($validated);
