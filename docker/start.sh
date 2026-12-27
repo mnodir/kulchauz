@@ -40,10 +40,15 @@ if [ -n "$VOLUME" ] && [ -d "$VOLUME" ]; then
         export APP_KEY
     fi
 
-    cp -rn storage/app/. "$VOLUME/app/" 2>/dev/null || true
-    rm -rf storage/app storage/framework/sessions
-    ln -s "$VOLUME/app" storage/app
-    ln -s "$VOLUME/sessions" storage/framework/sessions
+    if [ ! -L storage/app ]; then
+        cp -rn storage/app/. "$VOLUME/app/" 2>/dev/null || true
+        rm -rf storage/app
+        ln -s "$VOLUME/app" storage/app
+    fi
+    if [ ! -L storage/framework/sessions ]; then
+        rm -rf storage/framework/sessions
+        ln -s "$VOLUME/sessions" storage/framework/sessions
+    fi
 fi
 
 # Generate APP_KEY if not provided via Railway Variables
@@ -91,4 +96,7 @@ if [ -n "$VOLUME" ] && [ -d "$VOLUME" ]; then
 fi
 
 echo "Starting Kulcha Apache + PHP 8.4 OPcache server on port 8000..."
+a2dismod mpm_event mpm_worker >/dev/null 2>&1 || true
+rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*
+a2enmod mpm_prefork >/dev/null 2>&1 || true
 exec apache2-foreground
