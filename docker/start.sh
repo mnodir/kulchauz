@@ -17,9 +17,33 @@ sed -i 's/^APP_NAME=.*/APP_NAME=Kulcha/' .env || true
 sed -i 's/^APP_ENV=.*/APP_ENV=production/' .env || true
 sed -i 's/^APP_DEBUG=.*/APP_DEBUG=false/' .env || true
 sed -i 's/^SESSION_DRIVER=.*/SESSION_DRIVER=file/' .env || true
+sed -i 's/^SESSION_LIFETIME=.*/SESSION_LIFETIME=43200/' .env || true
 sed -i 's/^CACHE_STORE=.*/CACHE_STORE=file/' .env || true
 if [ -n "$RAILWAY_PUBLIC_DOMAIN" ]; then
     sed -i "s|^APP_URL=.*|APP_URL=https://${RAILWAY_PUBLIC_DOMAIN}|" .env || true
+fi
+
+# Railway volume ulangan bo'lsa, baza, kalit, sessiyalar va yuklangan fayllar deploydan keyin ham saqlanadi.
+VOLUME="${RAILWAY_VOLUME_MOUNT_PATH:-}"
+SQLITE_PATH="database/database.sqlite"
+if [ -n "$VOLUME" ] && [ -d "$VOLUME" ]; then
+    mkdir -p "$VOLUME/database" "$VOLUME/app" "$VOLUME/sessions"
+    SQLITE_PATH="$VOLUME/database/database.sqlite"
+    export DB_DATABASE="$SQLITE_PATH"
+
+    if [ -z "$APP_KEY" ]; then
+        if [ ! -s "$VOLUME/app_key" ]; then
+            php artisan key:generate --show > "$VOLUME/app_key"
+            chmod 600 "$VOLUME/app_key"
+        fi
+        APP_KEY="$(cat "$VOLUME/app_key")"
+        export APP_KEY
+    fi
+
+    cp -rn storage/app/. "$VOLUME/app/" 2>/dev/null || true
+    rm -rf storage/app storage/framework/sessions
+    ln -s "$VOLUME/app" storage/app
+    ln -s "$VOLUME/sessions" storage/framework/sessions
 fi
 
 # Generate APP_KEY if not provided via Railway Variables
@@ -30,8 +54,8 @@ fi
 # Ensure SQLite database exists & enable WAL mode for high concurrency
 if [ "${DB_CONNECTION:-sqlite}" = "sqlite" ]; then
     mkdir -p database
-    touch database/database.sqlite
-    sqlite3 database/database.sqlite "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=15000;" || true
+    touch "$SQLITE_PATH"
+    sqlite3 "$SQLITE_PATH" "PRAGMA journal_mode=WAL; PRAGMA synchronous=NORMAL; PRAGMA busy_timeout=15000;" || true
 fi
 
 # Copy bundled product/category/QR media and default site settings if missing
@@ -61,6 +85,10 @@ php artisan view:cache || true
 # Ensure Apache (www-data) owns all writable directories and database
 chown -R www-data:www-data storage bootstrap/cache database public/storage 2>/dev/null || true
 chmod -R 775 storage bootstrap/cache database
+if [ -n "$VOLUME" ] && [ -d "$VOLUME" ]; then
+    chown -R www-data:www-data "$VOLUME/database" "$VOLUME/app" "$VOLUME/sessions" 2>/dev/null || true
+    chmod -R 775 "$VOLUME/database" "$VOLUME/app" "$VOLUME/sessions" || true
+fi
 
 echo "Starting Kulcha Apache + PHP 8.4 OPcache server on port 8000..."
 exec apache2-foreground

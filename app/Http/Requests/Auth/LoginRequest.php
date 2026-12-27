@@ -2,10 +2,11 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\User;
 use Illuminate\Auth\Events\Lockout;
-use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -30,28 +31,23 @@ class LoginRequest extends FormRequest
         $this->ensureIsNotRateLimited();
 
         $login = trim((string) $this->input('email'));
-        $email = $login;
+        $password = (string) $this->input('password');
 
-        if (! str_contains($login, '@')) {
-            $digits = preg_replace('/\D+/', '', $login);
-            $matched = $digits !== ''
-                ? \App\Models\User::get()->first(fn ($u) => preg_replace('/\D+/', '', (string) $u->phone) === $digits)
-                : null;
-            $email = $matched?->email ?? $login;
-        }
+        $candidates = str_contains($login, '@')
+            ? User::query()->whereRaw('LOWER(email) = ?', [Str::lower($login)])->get()
+            : User::withPhone($login);
 
-        $credentials = [
-            'email' => $email,
-            'password' => $this->input('password'),
-        ];
+        $user = $candidates->first(fn (User $candidate): bool => Hash::check($password, $candidate->password));
 
-        if (! Auth::attempt($credentials, $this->boolean('remember'))) {
+        if ($user === null) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
-                'email' => trans('auth.failed'),
+                'email' => 'Telefon raqam (email) yoki parol noto‘g‘ri. Hisobingiz bo‘lmasa, ro‘yxatdan o‘ting.',
             ]);
         }
+
+        Auth::login($user, $this->boolean('remember'));
 
         RateLimiter::clear($this->throttleKey());
     }
@@ -76,8 +72,9 @@ class LoginRequest extends FormRequest
 
     public function throttleKey(): string
     {
-        return Str::transliterate(
-            Str::lower($this->string('email')) . '|' . $this->ip()
-        );
+        $login = (string) $this->input('email');
+        $identity = str_contains($login, '@') ? Str::lower($login) : User::phoneKey($login);
+
+        return Str::transliterate($identity.'|'.$this->ip());
     }
 }

@@ -21,6 +21,27 @@ class ProfileTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_profile_update_without_phone_keeps_the_existing_phone(): void
+    {
+        $user = User::factory()->create(['phone' => '+998 90 123 45 67']);
+
+        $response = $this->actingAs($user)->patchJson('/profile', ['name' => 'Test User']);
+
+        $response->assertOk();
+        $this->assertSame('+998 90 123 45 67', $user->refresh()->phone);
+    }
+
+    public function test_profile_update_rejects_a_phone_used_by_another_customer(): void
+    {
+        User::factory()->create(['phone' => '+998901234567']);
+        $user = User::factory()->create(['phone' => '+998 91 000 00 00']);
+
+        $response = $this->actingAs($user)->patchJson('/profile', ['name' => 'Test User', 'phone' => '+998 90 123 45 67']);
+
+        $response->assertUnprocessable()->assertJsonValidationErrors('phone');
+        $this->assertSame('+998 91 000 00 00', $user->refresh()->phone);
+    }
+
     public function test_profile_information_can_be_updated(): void
     {
         $user = User::factory()->create();

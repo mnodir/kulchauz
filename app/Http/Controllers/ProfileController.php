@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ProfileController extends Controller
@@ -33,7 +35,22 @@ class ProfileController extends Controller
 
         $user = $request->user();
         $user->name = $validated['name'];
-        $user->phone = $validated['phone'] ?? null;
+        if ($request->has('phone')) {
+            $phone = $validated['phone'] ?? null;
+            $key = User::phoneKey($phone);
+            if ($key === '' || $key === '998') {
+                $phone = null;
+            } elseif ($key !== User::phoneKey($user->phone)) {
+                if (strlen($key) < 12) {
+                    throw ValidationException::withMessages(['phone' => 'Telefon raqamni to‘liq kiriting.']);
+                }
+                $isTaken = User::withPhone($phone)->contains(fn (User $other): bool => $other->id !== $user->id && ! $other->is_courier);
+                if ($isTaken) {
+                    throw ValidationException::withMessages(['phone' => 'Bu telefon raqam boshqa hisobga biriktirilgan.']);
+                }
+            }
+            $user->phone = $phone;
+        }
 
         if ($request->hasFile('profile_photo')) {
             $oldPhoto = $user->profile_photo;

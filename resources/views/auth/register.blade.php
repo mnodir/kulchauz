@@ -3,6 +3,7 @@
         $isCheckoutFlow = (bool) old('checkout', request()->boolean('checkout'));
         $returnToPath = old('return_to', request()->query('return_to', '/mahsulotlar'));
     @endphp
+    @include('partials.auth-tabs', ['active' => 'register'])
     @if($isCheckoutFlow)
         <div style="margin-bottom:16px;padding:11px 14px;border-radius:8px;background:#FEF6E4;border:1px solid #F2D184;color:#5B3508;font-size:13px;font-weight:600;line-height:1.45">
             Buyurtmani rasmiylashtirish uchun ro‘yxatdan o‘ting yoki hisobingizga kiring — savatchangiz saqlanib qoladi.
@@ -64,7 +65,7 @@
 
         <!-- Password -->
         <div class="mt-4">
-            <x-input-label for="password" value="Parol" />
+            <x-input-label for="password" value="Parol (kamida 8 ta belgi)" />
             <x-text-input
                 id="password"
                 class="block mt-1 w-full"
@@ -101,7 +102,7 @@
         <div class="flex items-center justify-end mt-4">
             <a
                 class="underline text-sm text-gray-600 hover:text-gray-900 rounded-md"
-                href="{{ request()->boolean('checkout') ? route('login', ['checkout' => 1, 'return_to' => request()->query('return_to', url('/'))]) : route('login') }}"
+                href="{{ $isCheckoutFlow ? route('login', ['checkout' => 1, 'return_to' => $returnToPath]) : route('login') }}"
             >
                 Akkauntingiz bormi? Kirish
             </a>

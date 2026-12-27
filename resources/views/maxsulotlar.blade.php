@@ -2198,11 +2198,11 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
             ofTotal.textContent = fmt(sub + fee);
     }
     const KULCHA_IS_AUTH = @json(auth()->check());
-    const KULCHA_REGISTER_URL = @json(route('register'));
-    function redirectToRegisterForCheckout() {
-        toast("Buyurtma berish uchun avval ro‘yxatdan o‘ting");
+    const KULCHA_LOGIN_URL = @json(route('login'));
+    function redirectToLoginForCheckout() {
+        toast("Buyurtma berish uchun hisobingizga kiring");
         const ret = encodeURIComponent(window.location.pathname || '/mahsulotlar');
-        window.location.href = KULCHA_REGISTER_URL + "?checkout=1&return_to=" + ret;
+        window.location.href = KULCHA_LOGIN_URL + "?checkout=1&return_to=" + ret;
     }
     function openOrderModal() {
         if (!cart.length) {
@@ -2210,7 +2210,7 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
             return;
         }
         if (!KULCHA_IS_AUTH) {
-            redirectToRegisterForCheckout();
+            redirectToLoginForCheckout();
             return;
         }
         orderFormView.hidden = false;
@@ -2840,7 +2840,7 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
 
             const result = await response.json().catch(() => ({}));
             if (response.status === 401 && result.auth_required) {
-                redirectToRegisterForCheckout();
+                redirectToLoginForCheckout();
                 return;
             }
             if (!response.ok) {

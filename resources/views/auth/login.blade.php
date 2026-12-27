@@ -3,6 +3,7 @@
         $isCheckoutFlow = (bool) old('checkout', request()->boolean('checkout'));
         $returnToPath = old('return_to', request()->query('return_to', '/mahsulotlar'));
     @endphp
+    @include('partials.auth-tabs', ['active' => 'login'])
     @if($isCheckoutFlow)
         <div style="margin-bottom:16px;padding:11px 14px;border-radius:8px;background:#FEF6E4;border:1px solid #F2D184;color:#5B3508;font-size:13px;font-weight:600;line-height:1.45">
             Buyurtmani rasmiylashtirish uchun hisobingizga kiring yoki ro‘yxatdan o‘ting — savatchangiz saqlanib qoladi.
@@ -21,7 +22,7 @@
         <!-- Email or Phone -->
         <div>
             <x-input-label for="email" value="Telefon raqam yoki Email" />
-            <x-text-input id="email" class="block mt-1 w-full" type="text" name="email" :value="old('email', '+998 ')" required autofocus autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="+998 90 123 45 67 yoki email" />
+            <x-text-input id="email" class="block mt-1 w-full" type="text" name="email" :value="old('email', '+998 ')" required :autofocus="! session('status')" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="+998 90 123 45 67 yoki email" />
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
@@ -32,7 +33,7 @@
             <x-text-input id="password" class="block mt-1 w-full"
                             type="password"
                             name="password"
-                            required autocomplete="current-password" />
+                            required :autofocus="(bool) session('status')" autocomplete="current-password" />
 
             <x-input-error :messages="$errors->get('password')" class="mt-2" />
         </div>
@@ -65,7 +66,7 @@
         @if (Route::has('register'))
             <div class="mt-5 pt-4 border-t border-gray-200 text-center text-sm text-gray-600">
                 Hisobingiz yo'qmi?
-                <a class="underline font-medium text-indigo-600 hover:text-indigo-800 ms-1" href="{{ request()->boolean('checkout') ? route('register', ['checkout' => 1, 'return_to' => request()->query('return_to', url('/'))]) : route('register') }}">
+                <a class="underline font-medium text-indigo-600 hover:text-indigo-800 ms-1" href="{{ $isCheckoutFlow ? route('register', ['checkout' => 1, 'return_to' => $returnToPath]) : route('register') }}">
                     Ro‘yxatdan o‘tish
                 </a>
             </div>
