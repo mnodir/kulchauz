@@ -2,6 +2,11 @@
 (function () {
     try {
         const saved = JSON.parse(localStorage.getItem('kulcha-admin-look') || '{}');
+        if (saved.version !== 2) {
+            saved.theme = 'kulcha';
+            saved.version = 2;
+            localStorage.setItem('kulcha-admin-look', JSON.stringify(saved));
+        }
         const root = document.documentElement;
         if (saved.theme && saved.theme !== 'kulcha') root.dataset.theme = saved.theme;
         if (saved.banner && saved.banner !== 'sky') root.dataset.banner = saved.banner;

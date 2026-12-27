@@ -50,4 +50,8 @@ Options -Indexes
     <FilesMatch "\.(jpg|jpeg|png|webp|gif|svg|ico|woff2|glb|mp4|webm|mov)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
+
+    <FilesMatch "^lucide-[0-9.]+\.min\.js$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
 </IfModule>

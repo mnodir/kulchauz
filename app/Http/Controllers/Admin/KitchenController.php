@@ -33,12 +33,12 @@ class KitchenController extends Controller
 
     /**
      * @param  array{key: string, name: string}|null  $branch
-     * @return array{orders: list<array<string, mixed>>, totals: list<array{name: string, quantity: int}>}
+     * @return array{orders: list<array<string, mixed>>, ready: list<array<string, mixed>>, totals: list<array{name: string, quantity: int, image: string|null}>}
      */
     private function board(AdminInsights $insights, ?array $branch): array
     {
         $orders = $insights->scopeToBranch(Order::query(), $branch)
-            ->with('items')
+            ->with('items.product:id,image')
             ->whereIn('status', ['new', 'processing'])
             ->oldest('id')
             ->get();
@@ -47,19 +47,27 @@ class KitchenController extends Controller
         $sets = ProductSet::query()->with('items.product')->whereIn('id', $setIds)->get()->keyBy('id');
 
         $totals = [];
-        $cards = $orders->map(function (Order $order) use ($sets, &$totals): array {
-            $items = $order->items->map(function (OrderItem $item) use ($sets, &$totals): array {
+        $images = [];
+        $branchNames = collect(OrderController::branches())->pluck('name', 'key');
+        $cards = $orders->map(function (Order $order) use ($sets, $branchNames, &$totals, &$images): array {
+            $items = $order->items->map(function (OrderItem $item) use ($sets, &$totals, &$images): array {
                 $parts = $this->setParts($sets, $item);
                 $quantity = (int) $item->quantity;
+                $set = $item->product_set_id ? $sets->get($item->product_set_id) : null;
+                $image = $this->imageUrl($set ? $set->image : $item->product?->image);
 
                 if ($parts === []) {
                     $totals[$item->product_name] = ($totals[$item->product_name] ?? 0) + $quantity;
+                    $images[$item->product_name] ??= $image;
                 }
                 foreach ($parts as $part) {
                     $totals[$part['name']] = ($totals[$part['name']] ?? 0) + $part['quantity'] * $quantity;
+                    $images[$part['name']] ??= $part['image'];
                 }
 
                 return [
+                    'id' => $item->id,
+                    'image' => $image,
                     'name' => (string) $item->product_name,
                     'quantity' => $quantity,
                     'parts' => $parts,
@@ -72,7 +80,8 @@ class KitchenController extends Controller
                 'status' => $order->status,
                 'customer' => (string) $order->customer_name,
                 'delivery_type' => $order->delivery_type,
-                'branch' => (string) $order->branch_name,
+                'branch' => (string) ($order->branch_name ?: $branchNames->get($order->pickup_branch)),
+                'payment_method' => (string) $order->payment_method,
                 'note' => (string) $order->note,
                 'time' => $order->created_at->format('H:i'),
                 'created_at' => $order->created_at->toIso8601String(),
@@ -83,18 +92,39 @@ class KitchenController extends Controller
 
         arsort($totals);
 
+        $ready = $insights->scopeToBranch(Order::query(), $branch)
+            ->where('status', 'ready')
+            ->latest('updated_at')
+            ->limit(8)
+            ->get(['id', 'order_number', 'customer_name', 'delivery_type', 'updated_at'])
+            ->map(fn (Order $order): array => [
+                'id' => $order->id,
+                'number' => (string) $order->order_number,
+                'customer' => (string) $order->customer_name,
+                'delivery_type' => $order->delivery_type,
+                'time' => $order->updated_at->format('H:i'),
+            ])
+            ->values()
+            ->all();
+
         return [
             'orders' => $cards,
+            'ready' => $ready,
             'totals' => collect($totals)
-                ->map(fn (int $quantity, string|int $name): array => ['name' => (string) $name, 'quantity' => $quantity])
+                ->map(fn (int $quantity, string|int $name): array => ['name' => (string) $name, 'quantity' => $quantity, 'image' => $images[$name] ?? null])
                 ->values()
                 ->all(),
         ];
     }
 
+    private function imageUrl(?string $path): ?string
+    {
+        return $path ? asset('storage/'.$path) : null;
+    }
+
     /**
      * @param  Collection<int, ProductSet>  $sets
-     * @return list<array{name: string, quantity: int}>
+     * @return list<array{name: string, quantity: int, image: string|null}>
      */
     private function setParts(Collection $sets, OrderItem $item): array
     {
@@ -105,7 +135,7 @@ class KitchenController extends Controller
 
         return $set->items
             ->filter(fn ($part): bool => $part->product !== null)
-            ->map(fn ($part): array => ['name' => (string) $part->product->name, 'quantity' => (int) $part->quantity])
+            ->map(fn ($part): array => ['name' => (string) $part->product->name, 'quantity' => (int) $part->quantity, 'image' => $this->imageUrl($part->product->image)])
             ->values()
             ->all();
     }

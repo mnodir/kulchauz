@@ -97,7 +97,7 @@
     });
     paintNotes();
 
-    const look = Object.assign({ theme: 'kulcha', banner: 'sky' }, read('kulcha-admin-look', {}));
+    const look = Object.assign({ theme: 'kulcha', banner: 'sky', version: 2 }, read('kulcha-admin-look', {}));
     const applyLook = () => {
         const root = document.documentElement;
         if (look.theme === 'kulcha') delete root.dataset.theme; else root.dataset.theme = look.theme;

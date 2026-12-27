@@ -38,8 +38,8 @@
 
 <div class="wx-banner" id="adminWeather">
     <video class="wx-video" id="wxVideo" muted playsinline preload="auto" aria-hidden="true"
-        data-day="{{ asset('assets/weather/quyosh_video.mp4') }}"
-        data-night="{{ asset('assets/weather/kecha_video.mp4') }}"></video>
+        data-day="{{ asset('assets/weather/quyosh_video.mp4') }}?v=2"
+        data-night="{{ asset('assets/weather/kecha_video.mp4') }}?v=2"></video>
     <div class="wx-scrim" aria-hidden="true"></div>
     <div class="wx-chip" id="wxChip" aria-live="polite"></div>
     <div class="wx-body">
@@ -163,7 +163,10 @@
         return now >= rise && now <= set;
     }
 
+    let skyReady = false;
+
     function updateSky() {
+        if (!skyReady || document.documentElement.dataset.banner) return;
         const now = Date.now();
         const { rise, set } = solarWindow(now);
         const day = now >= rise && now <= set;
@@ -261,7 +264,9 @@
     ['loadedmetadata', 'loadeddata', 'canplay'].forEach((event) => video.addEventListener(event, seek));
     video.addEventListener('seeked', () => video.pause());
     let wasDay = isDayNow(Date.now());
-    updateSky();
+    const startSky = () => setTimeout(() => { skyReady = true; updateSky(); }, 250);
+    if (document.readyState === 'complete') startSky(); else window.addEventListener('load', startSky, { once: true });
+    new MutationObserver(updateSky).observe(document.documentElement, { attributes: true, attributeFilter: ['data-banner'] });
     load().then(position).then(async (pos) => {
         if (!pos) return;
         const lat = pos.coords.latitude;

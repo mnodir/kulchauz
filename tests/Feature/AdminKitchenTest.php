@@ -18,7 +18,7 @@ class AdminKitchenTest extends TestCase
         $admin = User::factory()->create(['is_admin' => true]);
         $new = $this->makeOrder('new', 2);
         $processing = $this->makeOrder('processing', 3);
-        $this->makeOrder('ready', 4);
+        $ready = $this->makeOrder('ready', 4);
         $this->makeOrder('cancelled', 5);
 
         $this->actingAs($admin)->get(route('admin.kitchen'))->assertOk();
@@ -28,7 +28,9 @@ class AdminKitchenTest extends TestCase
             ->assertJsonCount(2, 'orders')
             ->assertJsonPath('orders.0.id', $new->id)
             ->assertJsonPath('orders.1.id', $processing->id)
-            ->assertJsonPath('totals.0', ['name' => 'Kulcha', 'quantity' => 5]);
+            ->assertJsonCount(1, 'ready')
+            ->assertJsonPath('ready.0.id', $ready->id)
+            ->assertJsonPath('totals.0', ['name' => 'Kulcha', 'quantity' => 5, 'image' => null]);
     }
 
     public function test_kitchen_expands_sets_into_products(): void
@@ -56,7 +58,8 @@ class AdminKitchenTest extends TestCase
 
         $this->getJson(route('admin.kitchen.poll'))
             ->assertJsonCount(1, 'orders')
-            ->assertJsonPath('orders.0.id', $other->id);
+            ->assertJsonPath('orders.0.id', $other->id)
+            ->assertJsonPath('orders.0.branch', 'Orom bozor filiali');
     }
 
     public function test_customers_cannot_open_the_kitchen(): void

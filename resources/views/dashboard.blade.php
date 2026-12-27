@@ -3,6 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light only">
+<meta name="darkreader-lock">
+<meta name="theme-color" content="#F7F2E8">
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>Kulcha — Admin panel</title>
 <link rel="icon" type="image/png" href="{{ asset('kulcha-favicon.png') }}?v=4">
@@ -11,9 +14,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://unpkg.com/lucide@0.462.0/dist/umd/lucide.min.js"></script>
+<script src="{{ asset('assets/js/lucide-0.462.0.min.js') }}" defer onload="window.lucide&&window.lucide.createIcons()"></script>
 <style>
 :root{
+  color-scheme:light only;
   --cream:#F6F0E4; --bg:#F6F0E4; --surface:#FFFFFF; --line:#DDD0B8; --line-soft:#EFE6D4;
   --ink:#26211C; --text:#3D342B; --muted:#7A6D60;
   --amber:#B8923F; --amber-soft:#F1E6CB; --amber-deep:#8A6A22;
@@ -1505,7 +1509,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
             @endphp
             <tr class="{{ $isAvail ? '' : 'is-stopped-row' }}">
                 <td><div class="product-cell">
-                    @if($img)<img class="product-img" src="{{ $img }}" alt="">@else<div class="product-img"></div>@endif
+                    @if($img)<img class="product-img" loading="lazy" decoding="async" src="{{ $img }}" alt="">@else<div class="product-img"></div>@endif
                     <div>
                         <strong>{{ $p->name }}</strong>
                         @if($p->description)<span class="pd-desc">{{ $p->description }}</span>@endif
@@ -1951,7 +1955,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
             <tr>
                 <td><div class="product-cell">
                     @if($cat->image)
-                    <img class="product-img" src="{{ asset('storage/'.$cat->image) }}" alt="">
+                    <img class="product-img" loading="lazy" decoding="async" src="{{ asset('storage/'.$cat->image) }}" alt="">
                     @else <div class="product-img"></div> @endif
                     <input class="inline-input" form="cat-upd-{{ $cat->id }}" name="name" value="{{ $cat->name }}" required>
                 </div></td>
@@ -2009,7 +2013,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                     <div class="promo-row {{ $p->is_promo ? 'checked' : '' }}"
                          data-name="{{ $p->name }}" data-img="{{ $img }}" data-old="{{ $old }}">
                         <input type="checkbox" class="pr-check" name="product_ids[]" value="{{ $p->id }}" {{ $p->is_promo ? 'checked' : '' }}>
-                        @if($img)<img class="product-img" src="{{ $img }}" alt="">@else<div class="product-img"></div>@endif
+                        @if($img)<img class="product-img" loading="lazy" decoding="async" src="{{ $img }}" alt="">@else<div class="product-img"></div>@endif
                         <span class="pr-name">{{ $p->name }}<small class="pr-old">{{ number_format($old) }} so‘m</small></span>
                         <input type="number" class="pr-new" name="promo_price[{{ $p->id }}]" min="1" max="{{ (int) $old - 1 }}"
                                placeholder="Chegirma narxi" value="{{ $new > 0 ? (int) $new : '' }}" {{ $p->is_promo ? '' : 'disabled' }}>
@@ -2033,7 +2037,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                 <div class="panel-head"><div><h3>Chegirma ko‘rinishi</h3><p>Saytda shunday ko‘rinadi</p></div></div>
                 <div class="pv-empty" id="pvEmpty">Chap tomondan mahsulotni bosing</div>
                 <div id="pvBody" hidden>
-                    <img class="pv-img" id="pvImg" alt="">
+                    <img class="pv-img" id="pvImg" loading="lazy" decoding="async" alt="">
                     <div class="pv-name" id="pvName"></div>
                     <div class="pv-prices">
                         <span class="pv-old" id="pvOld"></span>
@@ -2072,9 +2076,9 @@ tr.is-stopped-row td:first-child{opacity:.52}
                     </div>
                     <div style="aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#1A0D07;border:1px solid var(--line-soft)">
                         @if($sl['type'] === 'video')
-                            <video id="slidePrev{{ $idx }}" data-src="{{ asset($sl['src']) }}" poster="{{ asset($sl['thumb'] ?? $sl['src']) }}" muted playsinline controls preload="none" style="width:100%;height:100%;object-fit:cover"></video>
+                            <video id="slidePrev{{ $idx }}" data-src="{{ asset($sl['src']) }}" data-poster="{{ asset($sl['thumb'] ?? $sl['src']) }}" muted playsinline controls preload="none" style="width:100%;height:100%;object-fit:cover"></video>
                         @else
-                            <img id="slidePrev{{ $idx }}" src="{{ asset($sl['src']) }}" alt="" style="width:100%;height:100%;object-fit:cover">
+                            <img id="slidePrev{{ $idx }}" loading="lazy" decoding="async" src="{{ asset($sl['src']) }}" alt="" style="width:100%;height:100%;object-fit:cover">
                         @endif
                     </div>
                     <div class="field">
@@ -2146,7 +2150,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                     <input type="hidden" name="gallery_index" value="{{ $gIdx }}">
                     <strong style="color:var(--ink)">Galereya #{{ $gIdx + 1 }}</strong>
                     <div style="aspect-ratio:4/3;border-radius:8px;overflow:hidden;background:#FAF6EE;border:1px solid var(--line-soft)">
-                        <img id="galPrev{{ $gIdx }}" src="{{ asset($g['src']) }}" alt="" style="width:100%;height:100%;object-fit:cover">
+                        <img id="galPrev{{ $gIdx }}" loading="lazy" decoding="async" src="{{ asset($g['src']) }}" alt="" style="width:100%;height:100%;object-fit:cover">
                     </div>
                     <div class="field">
                         <label>Yangi rasm</label>
@@ -2347,9 +2351,6 @@ tr.is-stopped-row td:first-child{opacity:.52}
 </div>
 
 <script>
-if (window.lucide && typeof window.lucide.createIcons === 'function') {
- try { window.lucide.createIcons(); } catch (_) {}
-}
 
 const titles = {
  overview:'Bosh sahifa', orders:'Buyurtmalar', products:'Mahsulotlar', users:'Foydalanuvchilar', couriers:'Kuryerlar',
@@ -2380,6 +2381,7 @@ function openPage(name){
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.remove('active'));
  page.classList.add('active');
+ if(name==='media') page.querySelectorAll('video[data-poster]').forEach(v=>{v.poster=v.dataset.poster;delete v.dataset.poster;});
  const nav = document.querySelector('.nav-item[data-page="'+name+'"]');
  if(nav) nav.classList.add('active');
  document.getElementById('pageTitle').textContent = titles[name] || 'Dashboard';
