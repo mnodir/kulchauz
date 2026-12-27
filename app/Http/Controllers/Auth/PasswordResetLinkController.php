@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\OrderController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
@@ -16,7 +17,16 @@ class PasswordResetLinkController extends Controller
      */
     public function create(): View
     {
-        return view('auth.forgot-password');
+        if (app()->isProduction()) {
+            OrderController::secureTelegramWebhook();
+        }
+
+        $telegram = OrderController::telegramSettings();
+
+        return view('auth.forgot-password', [
+            'resetBotUrl' => $telegram['bot_token'] !== '' ? 'https://t.me/'.$telegram['bot_username'].'?start=reset' : null,
+            'supportPhone' => OrderController::siteSettings()['phone_primary'],
+        ]);
     }
 
     /**

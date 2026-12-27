@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\KitchenController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
+use App\Http\Controllers\Admin\PromoCodeController;
 use App\Http\Controllers\AdminCourierController;
 use App\Http\Controllers\AdminDashboardController;
 use App\Http\Controllers\CourierAuthController;
@@ -234,6 +236,9 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
     // FOYDALANUVCHILAR
     // ========================================
 
+    Route::post('/users/reset-password', [UserController::class, 'resetPassword'])
+        ->name('users.reset-password');
+
     Route::delete('/users/{user}', [UserController::class, 'destroy'])
         ->name('users.destroy');
 
@@ -266,6 +271,26 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
 
         Route::delete('/promos/{product}', [PromoController::class, 'destroy'])
             ->name('promos.destroy');
+
+        // PROMOKODLAR VA BONUS
+        Route::post('/promo-codes', [PromoCodeController::class, 'store'])
+            ->name('promo-codes.store');
+
+        Route::patch('/promo-codes/{promoCode}/toggle', [PromoCodeController::class, 'toggle'])
+            ->name('promo-codes.toggle');
+
+        Route::delete('/promo-codes/{promoCode}', [PromoCodeController::class, 'destroy'])
+            ->name('promo-codes.destroy');
+
+        Route::post('/loyalty', [PromoCodeController::class, 'saveLoyalty'])
+            ->name('loyalty.save');
+
+        // OSHXONA
+        Route::get('/kitchen', [KitchenController::class, 'index'])
+            ->name('kitchen');
+
+        Route::get('/kitchen/poll', [KitchenController::class, 'poll'])
+            ->name('kitchen.poll');
 
         // BUYURTMALAR
         Route::get('/orders/poll', [OrderController::class, 'poll'])
@@ -376,6 +401,10 @@ Route::middleware('courier')
 // ========================================
 
 Route::middleware('auth')->group(function () {
+
+    Route::post('/api/promo-code', [CustomerOrderController::class, 'checkPromo'])
+        ->middleware('throttle:10,1,promo-code')
+        ->name('orders.promo');
 
     Route::get('/api/my-orders', [CustomerOrderController::class, 'index'])
         ->name('orders.mine');

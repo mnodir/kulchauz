@@ -4762,6 +4762,15 @@ body.profile-page-open{background:#F6F3EF!important}
                 @endauth
                 <button class="prof-row" type="button" data-addresses-open><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="pr-text"><strong>Mening manzillarim</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
                 <a class="prof-row" href="#orders"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg></span><span class="pr-text"><strong>Buyurtmalar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
+                @auth
+                    @php
+                        $profileDiscounts = app(\App\Services\OrderDiscounts::class);
+                        $profileLoyalty = $profileDiscounts->loyaltySettings();
+                    @endphp
+                    @if($profileLoyalty['earn_percent'] > 0)
+                        <div class="prof-row" style="cursor:default" title="Har bir buyurtmadan {{ $profileLoyalty['earn_percent'] }}% bonus yig‘iladi"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H8a2.5 2.5 0 1 1 0-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 1 0 0-5c-3 0-4 5-4 5z"/></svg></span><span class="pr-text"><strong>Bonuslarim</strong></span><span class="pr-val" id="profBonusValue">{{ number_format($profileDiscounts->bonusBalance(auth()->user()), 0, '.', ' ') }} so'm</span></div>
+                    @endif
+                @endauth
             </div>
 
             <div class="prof-section-lbl">Sozlamalar</div>
@@ -4927,6 +4936,7 @@ body.profile-page-open{background:#F6F3EF!important}
                         <button type="button" class="of-opt" data-pay="click">QR (borganda)</button>
                     </div>
                     <div class="of-card" id="ofPayNote">Buyurtma yetkazib berilganda tanlangan usulda to‘lov qilasiz. Oldindan to‘lash shart emas.</div>
+                    @include('partials.checkout-discounts')
                     <div class="of-summary" id="ofSummary"></div>
                     <div class="of-total"><span>Jami</span><b id="ofTotal">0 so'm</b></div>
                     <input type="text" id="ofWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
@@ -5335,6 +5345,7 @@ body.profile-page-open{background:#F6F3EF!important}
             "Ism, telefon va profil rasmi": "Имя, телефон и фото профиля",
             "Hisobga kirish yoki ro‘yxatdan o‘tish": "Войти или зарегистрироваться",
             "Mening manzillarim": "Мои адреса",
+            "Bonuslarim": "Мои бонусы",
             "Saqlangan yetkazib berish manzillari": "Сохранённые адреса доставки",
             "Filiallar, xarita va telefon": "Филиалы, карта и телефон",
             "Ma’lumot": "Информация",
@@ -5559,6 +5570,7 @@ body.profile-page-open{background:#F6F3EF!important}
             "Ism, telefon va profil rasmi": "Name, phone & profile photo",
             "Hisobga kirish yoki ro‘yxatdan o‘tish": "Sign in or create an account",
             "Mening manzillarim": "My addresses",
+            "Bonuslarim": "My bonuses",
             "Saqlangan yetkazib berish manzillari": "Saved delivery addresses",
             "Filiallar, xarita va telefon": "Branches, map & phone",
             "Ma’lumot": "Information",
@@ -6804,16 +6816,18 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     function renderOrderSummary() {
         const sub = cartSubtotal();
         const fee = deliveryCost(sub);
+        const discount = window.kulchaDiscount ? window.kulchaDiscount.render(sub, formatPrice, renderOrderSummary) : { html: "", total: 0 };
         if (ofSummary) {
             ofSummary.innerHTML = cart.map(i => {
                 const p = PRODUCTS.find(x => x.id === i.id);
                 return p ? `<div class="of-line"><span>${p.name} × ${i.quantity}</span><b>${formatPrice(priceOf(p) * i.quantity)}</b></div>` : "";
             }).join("") +
                 `<div class="of-line"><span>Mahsulotlar</span><b>${formatPrice(sub)}</b></div>` +
+                discount.html +
                 (fee > 0 ? `<div class="of-line"><span>Yetkazib berish</span><b>${formatPrice(fee)}</b></div>` : "");
         }
         if (ofTotal)
-            ofTotal.textContent = formatPrice(sub + fee);
+            ofTotal.textContent = formatPrice(sub - discount.total + fee);
     }
     const KULCHA_IS_AUTH = @json(auth()->check());
     const KULCHA_LOGIN_URL = @json(route('login'));
@@ -7284,6 +7298,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                     delivery_type: deliveryMode,
                     pickup_branch: deliveryMode === "pickup" ? (window.__kulchaPickupBranch || "oratepalik") : null,
                     payment_method: payMode,
+                    ...(window.kulchaDiscount ? window.kulchaDiscount.payload() : {}),
                     website: (document.getElementById("ofWebsite")?.value || ""),
                     items: items
                 })
@@ -7321,6 +7336,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 doneBox.innerHTML = items.map(item =>
                     `<div class="dl"><span>${item.name} × ${item.quantity}</span><b>${formatPrice(item.price * item.quantity)}</b></div>`
                 ).join("") +
+                (window.kulchaDiscount ? window.kulchaDiscount.done(result, formatPrice) : "") +
                 (delivery > 0 ? `<div class="dl"><span>Yetkazish</span><b>${formatPrice(delivery)}</b></div>` : "") +
                 `<div class="dl"><span>To'lov</span><b>Borganda to'lanadi</b></div>` +
                 `<div class="dl" style="border-top:1px dashed var(--border);padding-top:6px"><span>Jami</span><b>${formatPrice(total)}</b></div>`;

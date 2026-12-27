@@ -29,6 +29,11 @@ class Order extends Model
         'status',
         'courier_id',
         'user_id',
+        'promo_code_id',
+        'promo_code',
+        'promo_discount',
+        'bonus_used',
+        'bonus_earned',
     ];
 
     protected function casts(): array
@@ -41,7 +46,15 @@ class Order extends Model
             'subtotal' => 'decimal:2',
             'delivery_fee' => 'decimal:2',
             'total' => 'decimal:2',
+            'promo_discount' => 'integer',
+            'bonus_used' => 'integer',
+            'bonus_earned' => 'integer',
         ];
+    }
+
+    public function discountTotal(): int
+    {
+        return (int) $this->promo_discount + (int) $this->bonus_used;
     }
 
     public function items(): HasMany

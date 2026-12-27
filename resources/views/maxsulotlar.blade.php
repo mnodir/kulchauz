@@ -1225,6 +1225,7 @@ main.page { animation: none; }
                         <button type="button" class="of-opt" data-pay="click">QR (borganda)</button>
                     </div>
                     <div class="of-card" id="ofPayNote">Buyurtma yetkazib berilganda tanlangan usulda to‘lov qilasiz. Oldindan to‘lash shart emas.</div>
+                    @include('partials.checkout-discounts')
                     <div class="of-summary" id="ofSummary"></div>
                     <div class="of-total"><span>Jami</span><b id="ofTotal">0 so'm</b></div>
                     <input type="text" id="ofWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
@@ -2186,16 +2187,18 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
     function renderOrderSummary() {
         const sub = cartSubtotal();
         const fee = deliveryCost(sub);
+        const discount = window.kulchaDiscount ? window.kulchaDiscount.render(sub, fmt, renderOrderSummary) : { html: "", total: 0 };
         if (ofSummary) {
             ofSummary.innerHTML = cart.map(i => {
                 const p = find(i.id);
                 return p ? `<div class="of-line"><span>${p.name} × ${i.quantity}</span><b>${fmt(priceOf(p) * i.quantity)}</b></div>` : "";
             }).join("") +
                 `<div class="of-line"><span>${tr("Mahsulotlar")}</span><b>${fmt(sub)}</b></div>` +
+                discount.html +
                 (fee > 0 ? `<div class="of-line"><span>Yetkazib berish</span><b>${fmt(fee)}</b></div>` : "");
         }
         if (ofTotal)
-            ofTotal.textContent = fmt(sub + fee);
+            ofTotal.textContent = fmt(sub - discount.total + fee);
     }
     const KULCHA_IS_AUTH = @json(auth()->check());
     const KULCHA_LOGIN_URL = @json(route('login'));
@@ -2833,6 +2836,7 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
                     delivery_type: deliveryMode,
                     pickup_branch: deliveryMode === "pickup" ? (window.__kulchaPickupBranch || "oratepalik") : null,
                     payment_method: payMode,
+                    ...(window.kulchaDiscount ? window.kulchaDiscount.payload() : {}),
                     website: (document.getElementById("ofWebsite")?.value || ""),
                     items: items
                 })
@@ -2870,6 +2874,7 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
                 doneBox.innerHTML = items.map(item =>
                     `<div class="dl"><span>${item.name} × ${item.quantity}</span><b>${fmt(item.price * item.quantity)}</b></div>`
                 ).join("") +
+                (window.kulchaDiscount ? window.kulchaDiscount.done(result, fmt) : "") +
                 (delivery > 0 ? `<div class="dl"><span>Yetkazish</span><b>${fmt(delivery)}</b></div>` : "") +
                 `<div class="dl"><span>To'lov</span><b>${payMode === "payme" ? "Payme" : payMode === "click" ? "Click" : "Naqd"}</b></div>` +
                 `<div class="dl" style="border-top:1px dashed var(--border);padding-top:6px"><span>Jami</span><b>${fmt(total)}</b></div>`;

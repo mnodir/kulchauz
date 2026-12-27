@@ -1599,7 +1599,7 @@
 
                         @php
                             $courierDeliveryCost = (float) ($order->delivery_fee > 0 ? $order->delivery_fee : ($order->courier_pay ?? 0));
-                            $grandWithCourier = (float) ($order->subtotal ?? 0) + $courierDeliveryCost;
+                            $grandWithCourier = (float) ($order->subtotal ?? 0) - $order->discountTotal() + $courierDeliveryCost;
                         @endphp
 
                         <div class="items-box">
@@ -1620,6 +1620,13 @@
                             @empty
                                 <div class="item-name">Mahsulotlar topilmadi.</div>
                             @endforelse
+
+                            @if($order->discountTotal() > 0)
+                                <div class="item-row">
+                                    <div class="item-name">Chegirma</div>
+                                    <div class="item-price">−{{ number_format($order->discountTotal(), 0, '.', ' ') }} so‘m</div>
+                                </div>
+                            @endif
 
                             @if($courierDeliveryCost > 0)
                                 <div class="item-row">
@@ -1652,6 +1659,7 @@
                                 'distance_km' => $order->distance_km ? (float) $order->distance_km : null,
                                 'payment_method' => $order->payment_method ?? 'cash',
                                 'subtotal' => (float) ($order->subtotal ?? 0),
+                                'discount' => $order->discountTotal(),
                                 'delivery_fee' => $courierDeliveryCost,
                                 'total' => $grandWithCourier,
                                 'items' => $order->items->map(fn($it) => [
@@ -1884,6 +1892,7 @@
                 '<div><strong>To‘lov turi:</strong> ' + esc(payLabel(d.payment_method)) + '</div>' +
                 '<hr style="border:0;border-top:1px dashed #999;margin:10px 0">' +
                 rows +
+                (d.discount > 0 ? '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px"><span>Chegirma</span><strong>−' + fmt(d.discount) + '</strong></div>' : '') +
                 (d.delivery_fee > 0 ? '<div style="display:flex;justify-content:space-between;gap:8px;margin-top:4px"><span>Yetkazib berish (kuryer)</span><strong>' + fmt(d.delivery_fee) + '</strong></div>' : '') +
                 '<hr style="border:0;border-top:1px dashed #999;margin:10px 0">' +
                 '<div style="display:flex;justify-content:space-between;font-size:15px;font-weight:800"><span>JAMI (Click/QR):</span><span>' + fmt(d.total) + '</span></div>' +

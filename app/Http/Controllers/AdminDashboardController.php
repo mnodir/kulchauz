@@ -4,14 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\PromoCode;
 use App\Models\User;
 use App\Services\AdminInsights;
+use App\Services\OrderDiscounts;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
 class AdminDashboardController extends Controller
 {
-    public function index(Request $request, AdminInsights $insights)
+    public function index(Request $request, AdminInsights $insights, OrderDiscounts $discounts)
     {
         $users = User::latest()->paginate(10);
         $recentUsers = User::latest()->take(5)->get();
@@ -55,7 +57,19 @@ class AdminDashboardController extends Controller
         $customerCards = $insights->customers($orders, $users->getCollection()->merge($recentUsers)->unique('id'));
         $notifications = $insights->notifications($orders);
 
+        $promoCodes = PromoCode::query()
+            ->withCount(['orders as usages_count' => fn ($query) => $query->where('status', '!=', 'cancelled')])
+            ->latest('id')
+            ->get();
+        $loyalty = $discounts->loyaltySettings();
+        $loyaltyIssued = (int) Order::query()->where('status', 'completed')->sum('bonus_earned');
+        $loyaltySpent = (int) Order::query()->where('status', '!=', 'cancelled')->sum('bonus_used');
+
         return view('dashboard', compact(
+            'promoCodes',
+            'loyalty',
+            'loyaltyIssued',
+            'loyaltySpent',
             'users',
             'recentUsers',
             'usersCount',

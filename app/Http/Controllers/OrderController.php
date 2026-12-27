@@ -7,7 +7,10 @@ use App\Models\Product;
 use App\Models\ProductSet;
 use App\Models\User;
 use App\Services\AdminInsights;
+use App\Services\OrderDiscounts;
+use App\Services\PhonePasswordReset;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -18,7 +21,7 @@ use Illuminate\Validation\ValidationException;
 class OrderController extends Controller
 {
     /** Mijozdan buyurtma qabul qilish. */
-    public function store(Request $request)
+    public function store(Request $request, OrderDiscounts $discounts)
     {
         // Botlarga qarshi yashirin honeypot himoyasi
         if (trim((string) $request->input('website', '')) !== '') {
@@ -46,6 +49,8 @@ class OrderController extends Controller
             'delivery_type' => ['required', 'in:delivery,pickup'],
             'pickup_branch' => ['nullable', 'in:oratepalik,orom_bozor'],
             'payment_method' => ['required', 'in:cash,card,payme,click'],
+            'promo_code' => ['nullable', 'string', 'max:32'],
+            'use_bonus' => ['nullable', 'boolean'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.name' => ['required', 'string', 'max:255'],
             'items.*.price' => ['required', 'numeric', 'min:0'],
@@ -111,7 +116,7 @@ class OrderController extends Controller
             ], 422);
         }
 
-        $order = DB::transaction(function () use ($data, $siteCfg) {
+        $order = DB::transaction(function () use ($data, $siteCfg, $discounts) {
             $subtotal = 0;
             $items = [];
 
@@ -176,7 +181,15 @@ class OrderController extends Controller
                 );
             }
 
-            $order = Order::create([
+            $customer = User::query()->lockForUpdate()->findOrFail(auth()->id());
+            $discount = $discounts->calculate(
+                $customer,
+                $subtotal,
+                $data['promo_code'] ?? null,
+                (bool) ($data['use_bonus'] ?? false)
+            );
+
+            $order = Order::create($discount + [
                 'user_id' => auth()->id(),
                 'order_number' => $orderNumber,
                 'customer_name' => $data['customer_name'],
@@ -191,7 +204,7 @@ class OrderController extends Controller
                 'courier_pay' => $routeInfo['courier_pay'] ?? null,
                 'subtotal' => $subtotal,
                 'delivery_fee' => $deliveryFee,
-                'total' => $subtotal + $deliveryFee,
+                'total' => $subtotal - $discount['promo_discount'] - $discount['bonus_used'] + $deliveryFee,
                 'delivery_type' => $data['delivery_type'],
                 'payment_method' => $data['payment_method'],
                 'status' => 'new',
@@ -212,6 +225,8 @@ class OrderController extends Controller
             'order_number' => $order->order_number,
             'track_url' => route('orders.track', ['code' => $order->order_number]),
             'total' => (float) $order->total,
+            'discount' => $order->discountTotal(),
+            'bonus_balance' => $discounts->bonusBalance($request->user()),
         ]);
     }
 
@@ -311,7 +326,7 @@ class OrderController extends Controller
         $fee = (float) $data['delivery_fee'];
         $order->update([
             'delivery_fee' => $fee,
-            'total' => (float) $order->subtotal + $fee,
+            'total' => (float) $order->subtotal - $order->discountTotal() + $fee,
         ]);
 
         $telegramSent = self::notifyCustomerTelegramDeliveryFee($order);
@@ -1254,9 +1269,45 @@ class OrderController extends Controller
                 return response()->json(['message' => 'Unauthorized webhook.'], 403);
             }
         }
-        $this->handleTelegramUpdate($request->all(), $cfg);
+        $this->handleTelegramUpdate($request->all(), $cfg, $expectedSecret !== '');
+
+        if ($expectedSecret === '') {
+            self::secureTelegramWebhook();
+        }
 
         return response()->json(['ok' => true]);
+    }
+
+    /**
+     * Maxfiy tokensiz ulangan webhookni token bilan qayta ulaydi.
+     */
+    public static function secureTelegramWebhook(): void
+    {
+        $cfg = self::telegramSettings();
+        if ($cfg['bot_token'] === '' || $cfg['webhook_secret'] !== '') {
+            return;
+        }
+        if (! Cache::add('telegram-webhook-secure', true, now()->addMinutes(5))) {
+            return;
+        }
+
+        try {
+            $api = "https://api.telegram.org/bot{$cfg['bot_token']}";
+            $url = (string) Http::withoutVerifying()->timeout(4)->get("{$api}/getWebhookInfo")->json('result.url', '');
+            if ($url !== self::publicAppBase().'/api/telegram/webhook') {
+                return;
+            }
+            $secret = Str::random(48);
+            $res = Http::withoutVerifying()->timeout(4)->post("{$api}/setWebhook", [
+                'url' => $url,
+                'secret_token' => $secret,
+            ]);
+            if ($res->successful() && $res->json('ok')) {
+                self::persistTelegramStore(['webhook_secret' => $secret]);
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Telegram webhook himoyasini yoqib bo‘lmadi.');
+        }
     }
 
     /** Hosting uchun Telegram webhookni avtomatik ro'yxatdan o'tkazish. */
@@ -1489,6 +1540,9 @@ class OrderController extends Controller
         if ($items !== '') {
             $lines[] = "\n<b>Mahsulotlar:</b>\n{$items}";
         }
+        if ($order->discountTotal() > 0) {
+            $lines[] = "\n🎁 Chegirma: −".number_format($order->discountTotal(), 0, '.', ' ')." so'm";
+        }
         $lines[] = "\n💰 <b>Jami: {$total} so'm</b>";
 
         return implode("\n", $lines);
@@ -1520,13 +1574,16 @@ class OrderController extends Controller
         if ($items !== '') {
             $lines[] = "\n{$items}";
         }
+        if ($order->discountTotal() > 0) {
+            $lines[] = "\n🎁 Chegirma: −".number_format($order->discountTotal(), 0, '.', ' ')." so'm";
+        }
         $lines[] = "\n💰 <b>Jami: {$total} so'm</b>";
         $lines[] = '🔎 Kuzatish: '.self::trackingMiniAppUrl($order->order_number);
 
         return implode("\n", $lines);
     }
 
-    private function handleTelegramUpdate(array $upd, array $cfg): void
+    private function handleTelegramUpdate(array $upd, array $cfg, bool $isTrusted = true): void
     {
         $msg = $upd['message'] ?? null;
         if (! is_array($msg) || empty($msg['chat']['id'])) {
@@ -1558,6 +1615,24 @@ class OrderController extends Controller
             ],
             'resize_keyboard' => true,
         ];
+
+        $resetKey = 'telegram-password-reset:'.$chatId;
+        if ($text === '/start reset') {
+            Cache::put($resetKey, true, now()->addMinutes(PhonePasswordReset::LIFETIME_MINUTES));
+            $this->sendTelegramPayload(
+                $chatId,
+                '🔑 Parolni tiklash uchun pastdagi <b>📱 Telefon raqamni ulashish</b> tugmasini bosing.',
+                $cfg,
+                ['keyboard' => [[['text' => '📱 Telefon raqamni ulashish', 'request_contact' => true]]], 'resize_keyboard' => true]
+            );
+
+            return;
+        }
+        if (is_array($contact) && ! empty($contact['phone_number']) && Cache::pull($resetKey)) {
+            $this->sendPasswordResetCode($msg, $chatId, $cfg, $isTrusted, $knownCourier ? $courierKeyboard : $keyboard);
+
+            return;
+        }
 
         if (is_array($contact) && ! empty($contact['phone_number'])) {
             $tail = self::phoneTail($contact['phone_number']);
@@ -1703,6 +1778,48 @@ class OrderController extends Controller
             }
             $this->sendTelegramPayload($chatId, $caption, $cfg, $knownCourier ? $courierKeyboard : $keyboard);
         }
+    }
+
+    /**
+     * @param  array<string, mixed>  $msg
+     * @param  array<string, mixed>  $cfg
+     * @param  array<string, mixed>  $keyboard
+     */
+    private function sendPasswordResetCode(array $msg, string $chatId, array $cfg, bool $isTrusted, array $keyboard): void
+    {
+        $contact = $msg['contact'];
+        $senderId = (string) ($msg['from']['id'] ?? '');
+        $isOwnContact = $senderId !== ''
+            && (string) ($contact['user_id'] ?? '') === $senderId
+            && ($msg['chat']['type'] ?? '') === 'private';
+
+        if (! $isTrusted) {
+            $this->sendTelegramPayload($chatId, 'Hozir parolni tiklab bo‘lmadi. Birozdan keyin qayta urinib ko‘ring.', $cfg, $keyboard);
+
+            return;
+        }
+        if (! $isOwnContact) {
+            $this->sendTelegramPayload($chatId, '❌ Faqat o‘zingizning Telegram raqamingizni ulashing.', $cfg, $keyboard);
+
+            return;
+        }
+
+        $resets = app(PhonePasswordReset::class);
+        $user = $resets->findCustomer((string) $contact['phone_number']);
+        if (! $user) {
+            $this->sendTelegramPayload($chatId, '❌ Bu raqam bilan ro‘yxatdan o‘tgan mijoz hisobi topilmadi.', $cfg, $keyboard);
+
+            return;
+        }
+
+        $code = $resets->issueCode($user);
+        $minutes = PhonePasswordReset::LIFETIME_MINUTES;
+        $this->sendTelegramPayload(
+            $chatId,
+            "🔑 Parolni tiklash kodi: <code>{$code}</code>\n\nKod {$minutes} daqiqa amal qiladi. Uni hech kimga bermang.",
+            $cfg,
+            $keyboard
+        );
     }
 
     /** Kuryerga zakaz biriktirilganda yoki buyurtma Tayyor bo'lganda Telegram orqali xabar yuborish. */
@@ -1999,6 +2116,9 @@ class OrderController extends Controller
             $lines[] = '💬 Izoh: '.$safe($order->note);
         }
         $lines[] = "\n<b>Mahsulotlar:</b>\n{$itemsText}";
+        if ($order->discountTotal() > 0) {
+            $lines[] = "\n🎁 Chegirma: −".number_format($order->discountTotal(), 0, '.', ' ')." so'm".($order->promo_code ? ' ('.$safe($order->promo_code).')' : '');
+        }
         $lines[] = "\n💰 <b>Jami: {$total} so'm</b>";
 
         $this->sendTelegramText(implode("\n", $lines), $cfg);

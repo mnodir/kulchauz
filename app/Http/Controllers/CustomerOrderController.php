@@ -3,11 +3,29 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Services\OrderDiscounts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CustomerOrderController extends Controller
 {
+    public function checkPromo(Request $request, OrderDiscounts $discounts): JsonResponse
+    {
+        $data = $request->validate([
+            'promo_code' => ['required', 'string', 'max:32'],
+            'subtotal' => ['required', 'numeric', 'min:0'],
+        ]);
+
+        $promo = $discounts->findUsablePromo($data['promo_code'], $request->user(), (float) $data['subtotal']);
+
+        return response()->json([
+            'code' => $promo->code,
+            'type' => $promo->type,
+            'value' => $promo->value,
+            'min_order' => $promo->min_order,
+        ]);
+    }
+
     public function index(): JsonResponse
     {
         $orders = Order::query()

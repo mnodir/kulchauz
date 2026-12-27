@@ -995,6 +995,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
         <i data-lucide="shopping-bag"></i> Buyurtmalar
         <span class="nav-count">{{ $ordersCount ?? 0 }}</span>
     </button>
+    <a class="nav-item" href="{{ route('admin.kitchen') }}" style="text-decoration:none"><i data-lucide="chef-hat"></i> Oshxona</a>
     <button class="nav-item" data-page="finance"><i data-lucide="wallet"></i> Moliya</button>
     <button class="nav-item" data-page="notifications">
         <i data-lucide="bell"></i> Bildirishnomalar
@@ -1008,6 +1009,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
     <button class="nav-item" data-page="categories"><i data-lucide="layers"></i> Kategoriyalar</button>
     <button class="nav-item" data-page="add-product"><i data-lucide="plus-square"></i> Mahsulot qo‘shish</button>
     <button class="nav-item" data-page="promos"><i data-lucide="percent"></i> Chegirmalar qo‘shish</button>
+    <button class="nav-item" data-page="rewards"><i data-lucide="ticket-percent"></i> Promokod va bonus</button>
     <button class="nav-item" data-page="media"><i data-lucide="clapperboard"></i> Slayder / Galereya</button>
 
     <div class="sidebar-bottom">
@@ -1290,6 +1292,8 @@ tr.is-stopped-row td:first-child{opacity:.52}
                                 'delivery_type' => $order->delivery_type,
                                 'payment_method' => $order->payment_method,
                                 'subtotal' => (float) $order->subtotal,
+                                'discount' => $order->discountTotal(),
+                                'promo_code' => $order->promo_code,
                                 'delivery_fee' => (float) $order->delivery_fee,
                                 'total' => (float) $order->total,
                                 'status' => $order->status,
@@ -1613,6 +1617,38 @@ tr.is-stopped-row td:first-child{opacity:.52}
     </div>
 
     @if(session('error'))<div class="alert err">{{ session('error') }}</div>@endif
+    @if(session('user_reset_error'))<div class="alert err">{{ session('user_reset_error') }}</div>@endif
+    @if($errors->getBag('userReset')->any())<div class="alert err">{{ $errors->getBag('userReset')->first() }}</div>@endif
+
+    @if(session('user_reset'))
+        <div class="panel" style="margin-bottom:20px;border-left:3px solid var(--green)">
+            <div class="panel-head">
+                <div><h3>{{ session('user_reset.name') }} uchun yangi parol</h3><p>Bu ma’lumotlarni mijozga ayting. Parol keyin qayta ko‘rsatilmaydi.</p></div>
+            </div>
+            <div class="form-grid">
+                <div class="field"><label for="resetUserLogin">Login</label><input id="resetUserLogin" readonly value="{{ session('user_reset.login') }}"></div>
+                <div class="field"><label for="resetUserPassword">Yangi parol</label><input id="resetUserPassword" readonly value="{{ session('user_reset.password') }}"></div>
+            </div>
+        </div>
+    @endif
+
+    <div class="panel" style="margin-bottom:20px">
+        <div class="panel-head">
+            <div><h3>Mijoz parolini tiklash</h3><p>Qo‘ng‘iroq qilgan mijozning telefon raqamini kiriting</p></div>
+        </div>
+        <form action="{{ route('users.reset-password') }}" method="POST" onsubmit="return confirm('Bu mijozga yangi parol berilsinmi?')">
+            @csrf
+            <div class="form-grid">
+                <div class="field">
+                    <label for="resetUserPhone">Telefon raqami</label>
+                    <input id="resetUserPhone" name="phone" type="tel" value="+998 " required maxlength="20" placeholder="+998 90 123 45 67">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="primary-btn" type="submit"><i data-lucide="key-round"></i> Yangi parol berish</button>
+            </div>
+        </form>
+    </div>
 
     <div class="stats" style="grid-template-columns:minmax(0,320px)">
         <div class="stat">
@@ -1654,6 +1690,13 @@ tr.is-stopped-row td:first-child{opacity:.52}
                             <td>
                               <div class="cust-actions">
                                 <button type="button" class="ord-detail-btn" data-customer="{{ $user->id }}"><i data-lucide="id-card" style="width:15px;height:15px"></i> Karta</button>
+                                @if(!$user->is_admin && !$user->is_courier)
+                                    <form action="{{ route('users.reset-password') }}" method="POST" onsubmit="return confirm('Bu mijozga yangi parol berilsinmi?')">
+                                        @csrf
+                                        <input type="hidden" name="user_id" value="{{ $user->id }}">
+                                        <button type="submit" class="ord-detail-btn"><i data-lucide="key-round" style="width:15px;height:15px"></i> Parol</button>
+                                    </form>
+                                @endif
                                 @if(auth()->id() !== $user->id)
                                     <form action="{{ route('users.destroy', $user->id) }}" method="POST"
                                           onsubmit="return confirm('{{ $user->name }} foydalanuvchisini o‘chirmoqchimisiz?')">
@@ -2150,6 +2193,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
     $siteCfg = $siteSettings ?? \App\Http\Controllers\OrderController::siteSettings();
 @endphp
 @include('partials.admin-insights')
+@include('partials.admin-rewards')
 
 <section class="page" id="settings">
     <div class="section-heading"><div><h2>Sozlamalar</h2><p>Sayt ma’lumotlari, yetkazib berish va Telegram bildirishnomalari</p></div></div>
@@ -2310,7 +2354,7 @@ if (window.lucide && typeof window.lucide.createIcons === 'function') {
 const titles = {
  overview:'Bosh sahifa', orders:'Buyurtmalar', products:'Mahsulotlar', users:'Foydalanuvchilar', couriers:'Kuryerlar',
  categories:'Kategoriyalar', 'add-product':'Mahsulot qo‘shish', promos:'Chegirmalar', media:'Slayder / Galereya', settings:'Sozlamalar',
- finance:'Moliya', notifications:'Bildirishnomalar', appearance:'Ko‘rinish'
+ finance:'Moliya', notifications:'Bildirishnomalar', appearance:'Ko‘rinish', rewards:'Promokod va bonus'
 };
 const sidebar = document.getElementById('sidebar');
 let savedScrollY = 0;
@@ -2492,6 +2536,8 @@ if (hasCourierError) {
     openPage('add-product');
 }
 if (hasPromoSuccess) openPage('promos');
+if (@json($errors->getBag('promoCode')->any())) openPage('rewards');
+if (@json($errors->getBag('userReset')->any())) openPage('users');
 if (hasProductSuccess || hasProductEditError) openPage('products');
 
 function copyCourierCredentials(){
@@ -2748,6 +2794,13 @@ if (@json((bool) session('courier_credentials'))) {
       rSub.innerHTML = '<span>Mahsulotlar</span><span>' + fmtMoney(d.subtotal) + ' so‘m</span>';
       odTotals.appendChild(rSub);
 
+      if (d.discount > 0) {
+        const rDisc = document.createElement('div');
+        rDisc.className = 'row';
+        rDisc.innerHTML = '<span>Chegirma' + (d.promo_code ? ' (' + d.promo_code + ')' : '') + '</span><span>−' + fmtMoney(d.discount) + ' so‘m</span>';
+        odTotals.appendChild(rDisc);
+      }
+
       const rFee = document.createElement('div');
       rFee.className = 'row';
       rFee.innerHTML = '<span>Yetkazib berish</span><span>' + (d.delivery_fee > 0 ? fmtMoney(d.delivery_fee) + ' so‘m' : 'Bepul') + '</span>';
@@ -2831,6 +2884,7 @@ if (@json((bool) session('courier_credentials'))) {
       '<table class="items"><thead><tr><th>Mahsulot</th><th class="r">Summa</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
       '<hr class="dash"><table class="totals">' +
       '<tr><td>Mahsulotlar:</td><td>' + fmtMoney(d.subtotal) + ' so\'m</td></tr>' +
+      (d.discount > 0 ? '<tr><td>Chegirma:</td><td>-' + fmtMoney(d.discount) + ' so\'m</td></tr>' : '') +
       '<tr><td>Yetkazib berish:</td><td>' + (d.delivery_fee > 0 ? fmtMoney(d.delivery_fee) + ' so\'m' : 'Bepul') + '</td></tr>' +
       '<tr class="grand"><td>JAMI:</td><td>' + fmtMoney(d.total) + ' so\'m</td></tr></table>' +
       '<div class="foot"><strong>Xaridingiz uchun rahmat!</strong></div>' +

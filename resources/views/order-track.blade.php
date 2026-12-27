@@ -145,6 +145,9 @@
                 @foreach($order->items as $item)
                     <div class="track-row"><span>{{ $item->product_name }} × {{ $item->quantity }}</span><strong>{{ number_format((float) $item->total, 0, '.', ' ') }} so‘m</strong></div>
                 @endforeach
+                @if($order->discountTotal() > 0)
+                    <div class="track-row"><span>Chegirma</span><strong>−{{ number_format($order->discountTotal(), 0, '.', ' ') }} so‘m</strong></div>
+                @endif
                 @if((float) $order->delivery_fee > 0)
                     <div class="track-row"><span>Yetkazib berish</span><strong>{{ number_format((float) $order->delivery_fee, 0, '.', ' ') }} so‘m</strong></div>
                 @endif
