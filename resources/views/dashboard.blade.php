@@ -479,9 +479,16 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
 .crop-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .crop-head h3{font:700 19px/1.2 var(--f-head);color:var(--ink)}
 .crop-stage-wrap{display:flex;justify-content:center;margin-bottom:14px}
-.crop-stage{position:relative;width:300px;height:300px;background:#fff;border:2px solid var(--amber);overflow:hidden;cursor:grab;touch-action:none;user-select:none}
+.crop-stage{position:relative;width:min(100%,400px);height:auto;aspect-ratio:1;background:#fff;border:2px solid var(--amber);overflow:hidden;cursor:grab;touch-action:none;user-select:none}
 .crop-stage:active{cursor:grabbing}
-.crop-stage canvas{display:block;width:100%;height:100%}
+.crop-stage canvas{position:absolute;inset:0;display:block;width:100%;height:100%}
+.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--media-min)),1fr));gap:16px}
+.media-grid>form{min-width:0;grid-template-columns:minmax(0,1fr);align-content:start}
+.media-grid .field,.media-grid input,.media-grid select{min-width:0;max-width:100%}
+.media-grid img,.media-grid video{display:block}
+.media-grid img[hidden]{display:none}
+.media-grid img:not([hidden])~span,.media-grid video~span{display:none}
+@media(max-width:520px){.crop-modal{padding:10px}.crop-card{padding:14px!important}.crop-actions>*{flex:1;justify-content:center}}
 .crop-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(to right,rgba(255,255,255,.4) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.4) 1px,transparent 1px);background-size:33.333% 33.333%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .crop-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
 .crop-mode-btn{height:36px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:12.5px;font-weight:700}
@@ -999,7 +1006,10 @@ tr.is-stopped-row td:first-child{opacity:.52}
         <i data-lucide="shopping-bag"></i> Buyurtmalar
         <span class="nav-count">{{ $ordersCount ?? 0 }}</span>
     </button>
-    <a class="nav-item" href="{{ route('admin.kitchen') }}" style="text-decoration:none"><i data-lucide="chef-hat"></i> Oshxona</a>
+    <button class="nav-item" data-page="kitchen">
+        <i data-lucide="chef-hat"></i> Oshxona
+        <span class="nav-count" id="kitchenNavCount" @if(count($kitchenBoard['orders']) === 0) hidden @endif>{{ count($kitchenBoard['orders']) }}</span>
+    </button>
     <button class="nav-item" data-page="finance"><i data-lucide="wallet"></i> Moliya</button>
     <button class="nav-item" data-page="notifications">
         <i data-lucide="bell"></i> Bildirishnomalar
@@ -2062,10 +2072,11 @@ tr.is-stopped-row td:first-child{opacity:.52}
 
     @if(session('media_success'))<div class="alert ok" style="margin-bottom:16px">{{ session('media_success') }}</div>@endif
     @if(session('media_error'))<div class="alert err" style="margin-bottom:16px">{{ session('media_error') }}</div>@endif
+    @if($errors->hasAny(['media_file', 'gallery_file', 'thumb_file']))<div class="alert err" style="margin-bottom:16px">Faylni saqlab bo‘lmadi. Rasm JPG, PNG yoki WEBP, video esa MP4, WEBM yoki MOV formatida bo‘lishi kerak (80 MB gacha).</div>@endif
 
     <div class="panel" style="margin-bottom:22px">
         <div class="panel-head"><div><h3>Bosh sahifa slayderi ({{ count($heroSlidesList) }} ta slayd — Rasm yoki Video)</h3><p>Yangi slayd qo‘shing, mavjudini tahrirlang yoki o‘chiring. Rasm tanlasangiz 16:9 ramkaga qo‘lda moslash oynasi ochiladi.</p></div></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px">
+        <div class="media-grid" style="--media-min:310px">
             @foreach($heroSlidesList as $idx => $sl)
                 <form method="POST" action="{{ route('admin.media.save') }}" enctype="multipart/form-data" style="border:1px solid var(--line-soft);border-radius:12px;padding:14px;background:#FFFDFA;display:grid;gap:10px">
                     @csrf
@@ -2109,7 +2120,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                 </form>
             @endforeach
 
-            <form method="POST" action="{{ route('admin.media.save') }}" enctype="multipart/form-data" style="border:2px dashed var(--gold);border-radius:12px;padding:14px;background:#FAF6EE;display:grid;gap:10px;align-content:start">
+            <form method="POST" action="{{ route('admin.media.save') }}" enctype="multipart/form-data" style="border:2px dashed var(--amber);border-radius:12px;padding:14px;background:#FAF6EE;display:grid;gap:10px;align-content:start">
                 @csrf
                 <input type="hidden" name="action" value="add_slide">
                 <strong style="color:var(--brown)">+ Yangi slayd qo‘shish</strong>
@@ -2143,7 +2154,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 
     <div class="panel">
         <div class="panel-head"><div><h3>Galereya rasmlari ({{ count($galleryList) }} ta rasm)</h3><p>Yangi rasm qo‘shing, mavjudini almashtiring yoki o‘chiring — har bir rasm 4:3 ramkaga qo‘lda moslanadi</p></div></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px">
+        <div class="media-grid" style="--media-min:250px">
             @foreach($galleryList as $gIdx => $g)
                 <form method="POST" action="{{ route('admin.media.save') }}" enctype="multipart/form-data" style="border:1px solid var(--line-soft);border-radius:12px;padding:14px;background:#FFFDFA;display:grid;gap:10px">
                     @csrf
@@ -2160,7 +2171,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                         <label>Rasm nomi (ustida chiqadi)</label>
                         <input type="text" name="alt" value="{{ $g['alt'] }}">
                     </div>
-                    <div style="display:flex;gap:6px">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
                         <button type="submit" class="primary-btn" style="flex:1;justify-content:center"><i data-lucide="save"></i> Saqlash</button>
                         @if(count($galleryList) > 1)
                             <button type="submit" name="delete" value="1" class="secondary-btn" style="color:#b91c1c;border-color:#fecaca" onclick="return confirm('Galereya #{{ $gIdx + 1 }} o‘chirilsinmi?')">O‘chirish</button>
@@ -2169,7 +2180,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                 </form>
             @endforeach
 
-            <form method="POST" action="{{ route('admin.media.save') }}" enctype="multipart/form-data" style="border:2px dashed var(--gold);border-radius:12px;padding:14px;background:#FAF6EE;display:grid;gap:10px;align-content:start">
+            <form method="POST" action="{{ route('admin.media.save') }}" enctype="multipart/form-data" style="border:2px dashed var(--amber);border-radius:12px;padding:14px;background:#FAF6EE;display:grid;gap:10px;align-content:start">
                 @csrf
                 <input type="hidden" name="action" value="add_gallery">
                 <strong style="color:var(--brown)">+ Galereyaga rasm qo‘shish</strong>
@@ -2198,6 +2209,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 @endphp
 @include('partials.admin-insights')
 @include('partials.admin-rewards')
+@include('partials.admin-kitchen')
 
 <section class="page" id="settings">
     <div class="section-heading"><div><h2>Sozlamalar</h2><p>Sayt ma’lumotlari, yetkazib berish va Telegram bildirishnomalari</p></div></div>
@@ -2355,7 +2367,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 const titles = {
  overview:'Bosh sahifa', orders:'Buyurtmalar', products:'Mahsulotlar', users:'Foydalanuvchilar', couriers:'Kuryerlar',
  categories:'Kategoriyalar', 'add-product':'Mahsulot qo‘shish', promos:'Chegirmalar', media:'Slayder / Galereya', settings:'Sozlamalar',
- finance:'Moliya', notifications:'Bildirishnomalar', appearance:'Ko‘rinish', rewards:'Promokod va bonus'
+ finance:'Moliya', notifications:'Bildirishnomalar', appearance:'Ko‘rinish', rewards:'Promokod va bonus', kitchen:'Oshxona'
 };
 const sidebar = document.getElementById('sidebar');
 let savedScrollY = 0;
@@ -2387,6 +2399,7 @@ function openPage(name){
  document.getElementById('pageTitle').textContent = titles[name] || 'Dashboard';
  setSidebarOpen(false, true);
  window.scrollTo(0, 0);
+ document.dispatchEvent(new CustomEvent('admin:page', { detail: name }));
 }
 
 document.querySelectorAll('.nav-item').forEach(btn=>btn.addEventListener('click',()=>openPage(btn.dataset.page)));
@@ -2534,6 +2547,8 @@ const hasProductEditError = @json($errors->getBag('productEdit')->any());
 
 if (hasCourierError) {
     openPage('couriers');
+} else if (@json($errors->hasAny(['media_file', 'gallery_file', 'thumb_file']))) {
+    openPage('media');
 } else if (hasDefaultError) {
     openPage('add-product');
 }
@@ -3054,6 +3069,7 @@ if (@json((bool) session('courier_credentials'))) {
   }
 
   function isAdminBusy() {
+    if (document.getElementById('kitchen')?.classList.contains('active')) return true;
     const ae = document.activeElement;
     if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return true;
     const openModal = document.querySelector('.od-modal.open, .crop-modal.open, .modal.open');
@@ -3162,6 +3178,7 @@ if (@json((bool) session('courier_credentials'))) {
       }
       if (d.latest_id > lastOrderId) {
         lastOrderId = d.latest_id;
+        document.dispatchEvent(new Event('admin:new-order'));
         playChime();
         if ('Notification' in window && Notification.permission === 'granted') {
           try {
@@ -3281,6 +3298,7 @@ if (@json((bool) session('courier_credentials'))) {
     canvas.width = previewW;
     canvas.height = previewH;
     stage.style.aspectRatio = outW + ' / ' + outH;
+    stage.style.width = 'min(100%, ' + Math.round(Math.min(400, 360 * outW / outH)) + 'px)';
     origName = file.name || 'product.jpg';
     rawFileMap.set(input, file);
     const url = URL.createObjectURL(file);
@@ -3366,8 +3384,10 @@ if (@json((bool) session('courier_credentials'))) {
       if (prevId) {
         const prevImg = document.getElementById(prevId);
         if (prevImg) {
-          prevImg.src = URL.createObjectURL(blob);
-          prevImg.hidden = false;
+          const target = swapPreview(prevImg, 'IMG');
+          target.src = URL.createObjectURL(blob);
+          target.hidden = false;
+          syncSlideType(activeInput, 'image');
         }
       }
       if (wrapId) {
@@ -3378,16 +3398,38 @@ if (@json((bool) session('courier_credentials'))) {
     }, 'image/jpeg', 0.92);
   });
 
+  function swapPreview(el, tag) {
+    if (el.tagName === tag || !el.closest('.media-grid')) return el;
+    const next = document.createElement(tag);
+    next.id = el.id;
+    next.style.cssText = 'width:100%;height:100%;object-fit:cover';
+    if (tag === 'VIDEO') { next.muted = true; next.playsInline = true; next.controls = true; }
+    else next.alt = '';
+    el.replaceWith(next);
+    return next;
+  }
+
+  function syncSlideType(inp, type) {
+    const sel = inp.form && inp.form.querySelector('select[name="type"]');
+    if (sel) sel.value = type;
+  }
+
   document.querySelectorAll('.js-crop-input').forEach(inp => {
     inp.addEventListener('change', () => {
       const f = inp.files && inp.files[0];
       if (!f) return;
       if (f.type && f.type.startsWith('video/')) {
         const prev = document.getElementById(inp.dataset.preview || '');
-        if (prev && prev.tagName === 'VIDEO') {
-          prev.src = URL.createObjectURL(f);
-          prev.preload = 'metadata';
+        if (prev) {
+          const video = swapPreview(prev, 'VIDEO');
+          if (video.tagName === 'VIDEO') {
+            video.removeAttribute('poster');
+            delete video.dataset.src;
+            video.src = URL.createObjectURL(f);
+            video.preload = 'metadata';
+          }
         }
+        syncSlideType(inp, 'video');
         return;
       }
       openCropper(inp, f);
@@ -3497,10 +3539,20 @@ document.querySelectorAll('.alert.ok').forEach(el => {
       return;
     }
     form.dataset.submitting = '1';
+    const submitter = e.submitter;
+    let kept = null;
+    if (submitter && submitter.name) {
+      kept = document.createElement('input');
+      kept.type = 'hidden';
+      kept.name = submitter.name;
+      kept.value = submitter.value;
+      form.appendChild(kept);
+    }
     const btns = form.querySelectorAll('button[type="submit"], input[type="submit"], button:not([type])');
     btns.forEach(b => { b.disabled = true; b.style.opacity = '0.72'; });
     setTimeout(() => {
       form.dataset.submitting = '0';
+      kept?.remove();
       btns.forEach(b => { b.disabled = false; b.style.opacity = ''; });
     }, 6000);
   });

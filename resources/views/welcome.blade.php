@@ -4232,6 +4232,49 @@ body.profile-page-open{background:#F6F3EF!important}
     #profile .prof-logout-bar{margin-bottom:8px!important}
 }
 </style>
+<style>
+/* Mobil: slayder va galereya rasmlari to'liq ko'rinadi */
+@media (max-width:900px){
+    .hero-screen{height:calc(var(--header-h) + 56.25vw + 156px)!important;min-height:0!important;max-height:80svh!important}
+    #heroSlider{height:100%!important;aspect-ratio:auto!important}
+    #heroSlider .hs-slide::before{content:"";display:block!important;position:absolute;inset:-30px;z-index:0;background:var(--hs-fill) center/cover no-repeat;filter:blur(22px) brightness(.55);pointer-events:none}
+    #heroSlider .hs-slide .hs-bg{position:absolute!important;left:0;top:var(--header-h);z-index:1;width:100%!important;height:min(56.25vw,calc(100% - var(--header-h) - 156px))!important;object-fit:contain!important;object-position:center!important;background:transparent!important;transform:none!important;animation:none!important}
+    #heroSlider .hs-slide::after{display:block!important;z-index:1;pointer-events:none;background:linear-gradient(0deg,rgba(20,9,4,.82) 0%,rgba(20,9,4,.45) 28%,transparent 52%)!important}
+    #heroSlider .hs-slide .hs-text,
+    #heroSlider .hs-slide:nth-child(3) .hs-text{top:auto!important;left:16px!important;right:16px!important;bottom:62px!important;height:92px;display:flex;flex-direction:column;justify-content:center;width:auto!important;padding:0!important;transform:none!important;text-align:center!important}
+    #heroSlider .hs-text h1{font-size:clamp(15px,4.4vw,20px)!important;line-height:1.2!important;margin:0 0 3px!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    #heroSlider .hs-text p{font-size:clamp(11.5px,3.2vw,14px)!important;line-height:1.35!important;max-width:100%!important;margin:0 auto!important;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    #heroSlider .hs-thumbs{--thumb-size:40px!important;--thumb-gap:6px!important;bottom:8px!important;z-index:5}
+}
+@media (max-width:900px) and (max-height:500px) and (orientation:landscape){
+    .hero-screen{height:100svh!important;max-height:none!important}
+    #heroSlider .hs-slide .hs-bg{top:0;height:100%!important}
+    #heroSlider .hs-slide .hs-text,
+    #heroSlider .hs-slide:nth-child(3) .hs-text{bottom:60px!important;height:auto}
+}
+@media (max-width:860px){
+    #gallery .gallery-grid{padding:4px 0 12px!important;overscroll-behavior-x:contain}
+    #gallery .gallery-grid .gallery-item,
+    #gallery .gallery-grid .gallery-item:nth-child(n){flex:0 0 100%!important;height:auto!important;aspect-ratio:4/3;scroll-snap-align:start;scroll-snap-stop:always;border-radius:18px!important;background:#2a1409!important}
+    #gallery .gallery-grid .gallery-item img{object-fit:contain!important;transform:none!important;animation:none!important}
+    #gallery .gallery-item .g-overlay{left:10px;right:10px;bottom:10px;padding:7px 10px;border-radius:12px}
+    #gallery .g-title{font-size:13px}
+    #gallery .g-zoom{width:28px;height:28px}
+    #gallery .gallery-bar{gap:10px;margin-top:10px;padding:0}
+    #gallery .g-counter,#gallery .g-nav{flex:none}
+    #gallery .g-dots{min-width:0;max-width:none;gap:4px;overflow:hidden}
+    #gallery .g-dot{flex:1 1 0;width:auto;min-width:3px;max-width:18px}
+    #gallery .g-dot.is-active{flex:2.5 1 0;width:auto;max-width:40px}
+    #gallery .g-nav{gap:8px}
+    #gallery .g-arrow{width:40px;height:40px}
+    .lightbox{padding:calc(64px + env(safe-area-inset-top)) 10px calc(76px + env(safe-area-inset-bottom))}
+    .lightbox img{max-width:100%;max-height:calc(100dvh - 150px);border-radius:10px}
+    .lightbox-close{top:calc(12px + env(safe-area-inset-top));right:12px}
+    .lightbox-prev,.lightbox-next{top:auto;bottom:calc(16px + env(safe-area-inset-bottom))}
+    .lightbox-prev{left:calc(50% - 60px)}
+    .lightbox-next{right:calc(50% - 60px)}
+}
+</style>
 </head>
 <body>
     <script>(function(){var page=document.documentElement.getAttribute("data-app-page");if(!page||!document.body)return;document.body.classList.add("app-mode");if(page!=="home")document.body.classList.add("solid-header");if(page==="profile"||page==="orders")document.body.classList.add("profile-page-open");})();</script>
@@ -6116,6 +6159,16 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     let heroIndex = 0,
         heroTimer = null;
 
+    function fillHeroBackdrop(slide) {
+        if (!slide || slide.dataset.filled || window.innerWidth > 900) return;
+        const media = slide.querySelector(".hs-bg");
+        const src = media && (media.getAttribute("poster") || media.getAttribute("src"));
+        if (!src) return;
+        slide.dataset.filled = "1";
+        slide.style.setProperty("--hs-fill", `url("${src}")`);
+    }
+    fillHeroBackdrop(heroSlides[0]);
+
     const heroThumbTrack = $(".hs-thumb-track");
     let heroThumbVirtualIndex = heroThumbs.length;
     let heroThumbGap = 0;
@@ -6261,6 +6314,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         }
 
         const s = heroSlides[heroIndex];
+        fillHeroBackdrop(s);
         const video = s.querySelector("video");
         if (video) {
             video.muted = true;
@@ -8849,7 +8903,9 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                     gCur.textContent = String(activeIdx + 1).padStart(2, "0");
                 }
                 if (opts.scrollIntoView && isMobile()) {
-                    gItems[activeIdx].scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+                    const item = gItems[activeIdx];
+                    const delta = item.getBoundingClientRect().left - gGrid.getBoundingClientRect().left;
+                    gGrid.scrollTo({ left: gGrid.scrollLeft + delta, behavior: "smooth" });
                 }
             }
 
@@ -8866,7 +8922,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 autoTimer = setInterval(() => {
                     const lb = document.getElementById("lightbox");
                     if (lb && lb.classList.contains("open")) return;
-                    setActive(activeIdx + 1, { scrollIntoView: false });
+                    setActive(activeIdx + 1, { scrollIntoView: true });
                 }, 5600);
             }
 
@@ -8920,11 +8976,14 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 if (!isMobile() || gScrollRaf) return;
                 gScrollRaf = requestAnimationFrame(() => {
                     gScrollRaf = 0;
-                    const mid = gGrid.scrollLeft + gGrid.clientWidth / 2;
+                    const start = gGrid.getBoundingClientRect().left;
                     let best = 0, bestDist = Infinity;
+                    if (gGrid.scrollLeft > 0 && gGrid.scrollLeft + gGrid.clientWidth >= gGrid.scrollWidth - 2) {
+                        if (activeIdx !== total - 1) setActive(total - 1);
+                        return;
+                    }
                     gItems.forEach((el, i) => {
-                        const c = el.offsetLeft + el.offsetWidth / 2;
-                        const d = Math.abs(c - mid);
+                        const d = Math.abs(el.getBoundingClientRect().left - start);
                         if (d < bestDist) { bestDist = d; best = i; }
                     });
                     if (best !== activeIdx) setActive(best);

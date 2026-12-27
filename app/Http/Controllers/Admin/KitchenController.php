@@ -9,21 +9,17 @@ use App\Models\OrderItem;
 use App\Models\ProductSet;
 use App\Services\AdminInsights;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\View\View;
 
 class KitchenController extends Controller
 {
-    public function index(Request $request, AdminInsights $insights): View
+    public function index(Request $request, AdminInsights $insights): RedirectResponse
     {
-        $branch = $insights->selectedBranch($request);
+        $insights->selectedBranch($request);
 
-        return view('admin.kitchen', [
-            'branches' => OrderController::branches(),
-            'activeBranch' => $branch,
-            'board' => $this->board($insights, $branch),
-        ]);
+        return redirect()->to(route('dashboard').'#kitchen');
     }
 
     public function poll(Request $request, AdminInsights $insights): JsonResponse
@@ -35,7 +31,7 @@ class KitchenController extends Controller
      * @param  array{key: string, name: string}|null  $branch
      * @return array{orders: list<array<string, mixed>>, ready: list<array<string, mixed>>, totals: list<array{name: string, quantity: int, image: string|null}>}
      */
-    private function board(AdminInsights $insights, ?array $branch): array
+    public function board(AdminInsights $insights, ?array $branch): array
     {
         $orders = $insights->scopeToBranch(Order::query(), $branch)
             ->with('items.product:id,image')

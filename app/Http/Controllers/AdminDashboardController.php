@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Admin\KitchenController;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\PromoCode;
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Schema;
 
 class AdminDashboardController extends Controller
 {
-    public function index(Request $request, AdminInsights $insights, OrderDiscounts $discounts)
+    public function index(Request $request, AdminInsights $insights, OrderDiscounts $discounts, KitchenController $kitchen)
     {
         $users = User::latest()->paginate(10);
         $recentUsers = User::latest()->take(5)->get();
@@ -65,7 +66,10 @@ class AdminDashboardController extends Controller
         $loyaltyIssued = (int) Order::query()->where('status', 'completed')->sum('bonus_earned');
         $loyaltySpent = (int) Order::query()->where('status', '!=', 'cancelled')->sum('bonus_used');
 
+        $kitchenBoard = $kitchen->board($insights, $activeBranch);
+
         return view('dashboard', compact(
+            'kitchenBoard',
             'promoCodes',
             'loyalty',
             'loyaltyIssued',

@@ -19,6 +19,7 @@
 .wx-city{display:flex;align-items:center;gap:4px;font-size:11px;font-weight:500;color:rgba(255,255,255,.9)}
 .wx-city span{max-width:9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wx-label{font-size:12px;font-weight:600;white-space:nowrap}
+.wx-feels{font-size:11px;font-weight:500;color:rgba(255,255,255,.8);white-space:nowrap}
 .wx-extra{font-size:11px;font-weight:500;line-height:1.35;white-space:nowrap;color:rgba(255,255,255,.9)}
 .wx-rays{transform-origin:32px 32px;animation:wxSpin 28s linear infinite}
 @keyframes wxSpin{to{transform:rotate(360deg)}}
@@ -53,7 +54,9 @@
 (function () {
     const video = document.getElementById('wxVideo');
     const chip = document.getElementById('wxChip');
-    const FALLBACK = { lat: 40.1158, lon: 67.8422, city: 'Jizzax' };
+    @php $weatherBranch = $activeBranch ?? ($branches[0] ?? ['lat' => 40.1400, 'lng' => 67.8309]); @endphp
+    const place = { lat: @json(round((float) $weatherBranch['lat'], 3)), lon: @json(round((float) $weatherBranch['lng'], 3)), city: 'Jizzax' };
+    const CACHE_KEY = 'kulcha-weather-' + place.lat + '-' + place.lon;
     const HOUR = 3600000;
     const DAY = 24 * HOUR;
     let weather = null;
@@ -62,6 +65,7 @@
     let progress = 0;
 
     const icons = {
+        partly: '<path d="M12 2v2M4.93 4.93l1.41 1.41M20 12h2M19.07 4.93l-1.41 1.41M15.947 12.65a4 4 0 0 0-5.925-4.128"/><path d="M13 22H7a5 5 0 1 1 4.9-6H13a3 3 0 0 1 0 6Z"/>',
         cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
         fog: '<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M16 17H7"/><path d="M17 21H9"/>',
         drizzle: '<path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2"/><path d="M8 19v1M8 14v1M16 19v1M16 14v1M12 21v1M12 16v1"/>',
@@ -79,15 +83,22 @@
     const sun = `<svg width="36" height="36" viewBox="0 0 64 64" style="overflow:visible;filter:drop-shadow(0 2px 8px rgba(255,200,80,.45))" aria-hidden="true"><defs><radialGradient id="wxSunCore"><stop offset="0%" stop-color="#FFE9A8"/><stop offset="55%" stop-color="#FFC94A"/><stop offset="100%" stop-color="#F5A623"/></radialGradient></defs><g class="wx-rays">${rays}</g><circle cx="32" cy="32" r="12" fill="url(#wxSunCore)"/></svg>`;
     const moon = '<svg width="36" height="36" viewBox="0 0 64 64" style="overflow:visible;filter:drop-shadow(0 2px 10px rgba(180,200,255,.45))" aria-hidden="true"><defs><radialGradient id="wxMoonCore" cx="38%" cy="35%" r="55%"><stop offset="0%" stop-color="#F7F9FC"/><stop offset="55%" stop-color="#D8DEE8"/><stop offset="100%" stop-color="#A8B4C8"/></radialGradient></defs><circle cx="32" cy="32" r="22" fill="rgba(180,200,255,.22)"/><circle cx="32" cy="32" r="14" fill="url(#wxMoonCore)"/><circle cx="40" cy="28" r="12" fill="rgba(12,18,32,.55)"/></svg>';
 
-    function describe(code) {
-        if (code === 0) return ['Ochiq', 'clear'];
-        if (code <= 3) return ['Qisman bulutli', 'cloud'];
+    function describe(code, cloud) {
+        if (code <= 3) {
+            if (cloud < 20) return ['Ochiq', 'clear'];
+            if (cloud < 45) return ['Kam bulutli', 'partly'];
+            if (cloud < 80) return ['Qisman bulutli', 'partly'];
+            return ['Bulutli', 'cloud'];
+        }
         if (code <= 48) return ['Tumanli', 'fog'];
         if (code <= 57) return ['Mayda yomg‘ir', 'drizzle'];
-        if (code <= 67) return ['Yomg‘ir', 'rain'];
-        if (code <= 77) return ['Qor', 'snow'];
-        if (code <= 82) return ['Jala', 'rain'];
-        if (code <= 86) return ['Qorli jala', 'snow'];
+        if (code === 61 || code === 80) return ['Yengil yomg‘ir', 'rain'];
+        if (code === 65 || code === 82) return ['Kuchli yomg‘ir', 'rain'];
+        if (code === 66 || code === 67) return ['Muzli yomg‘ir', 'rain'];
+        if (code <= 63 || code === 81) return ['Yomg‘ir', 'rain'];
+        if (code === 71 || code === 85) return ['Yengil qor', 'snow'];
+        if (code === 75 || code === 86) return ['Kuchli qor', 'snow'];
+        if (code <= 86) return ['Qor', 'snow'];
         if (code >= 95) return ['Momaqaldiroq', 'storm'];
         return ['O‘zgaruvchan', 'cloud'];
     }
@@ -103,11 +114,16 @@
             const shift = Math.floor((now - sky.dayStart) / DAY) * DAY;
             return { rise: sky.sunrise + shift, set: sky.sunset + shift };
         }
-        const d = new Date(now);
-        return {
-            rise: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 6, 45).getTime(),
-            set: new Date(d.getFullYear(), d.getMonth(), d.getDate(), 17, 42).getTime()
-        };
+        const offset = 5 * HOUR;
+        const local = new Date(now + offset);
+        const dayStart = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()) - offset;
+        const dayOfYear = (dayStart + offset - Date.UTC(local.getUTCFullYear(), 0, 0)) / DAY;
+        const rad = Math.PI / 180;
+        const decl = -23.44 * Math.cos(2 * Math.PI * (dayOfYear + 10) / 365) * rad;
+        const lat = place.lat * rad;
+        const half = Math.acos(Math.max(-1, Math.min(1, -Math.tan(lat) * Math.tan(decl)))) / rad / 15;
+        const noon = 12 + (75 - place.lon) / 15;
+        return { rise: dayStart + (noon - half) * HOUR, set: dayStart + (noon + half) * HOUR };
     }
 
     function dayToVideo(now, rise, set) {
@@ -197,63 +213,114 @@
             chip.querySelector('button')?.addEventListener('click', load);
             return;
         }
-        const [label, kind] = describe(weather.code);
-        const glyph = kind === 'clear' ? (isDayNow(Date.now()) ? sun : moon) : icon(kind, 36);
+        const [label, kind] = describe(weather.code, weather.cloud);
+        const day = isDayNow(Date.now());
+        const glyph = kind === 'clear' ? (day ? sun : moon) : icon(kind === 'partly' && !day ? 'cloud' : kind, 36);
         chip.innerHTML = `${glyph}<div class="wx-temp">${weather.temp}<small>°</small></div><div class="wx-sep"></div>`
-            + `<div class="wx-place"><div class="wx-city">${icon('pin', 12)}<span></span></div><div class="wx-label">${label}</div></div>`
-            + `<div class="wx-sep wx-sep-wide"></div><div class="wx-extra"><div>↑ ${weather.high}° · ↓ ${weather.low}°</div><div>Namlik ${weather.humidity}% · ${weather.wind} km/s</div></div>`;
+            + `<div class="wx-place"><div class="wx-city">${icon('pin', 12)}<span></span></div><div class="wx-label">${label}</div><div class="wx-feels">His qilinishi ${weather.feels}°</div></div>`
+            + `<div class="wx-sep wx-sep-wide"></div><div class="wx-extra"><div>↑ ${weather.high}° · ↓ ${weather.low}°</div><div>Namlik ${weather.humidity}% · ${weather.wind} m/s</div></div>`;
+        chip.title = `His qilinishi ${weather.feels}° · Bulutlilik ${weather.cloud}% · Quyosh ${clock(sky?.rise)} – ${clock(sky?.set)}`;
         chip.querySelector('.wx-city span').textContent = weather.city;
     }
 
-    function position() {
-        return new Promise((resolve) => {
-            if (!navigator.geolocation) return resolve(null);
-            setTimeout(() => resolve(null), 7000);
-            navigator.geolocation.getCurrentPosition(resolve, () => resolve(null), {
-                enableHighAccuracy: false, timeout: 6000, maximumAge: 30 * 60000
-            });
-        });
-    }
+    const clock = (t) => Number.isFinite(t) ? new Date(t).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Tashkent' }) : '—';
+    const round = (v) => Math.round(v) || 0;
+    const avg = (a, b) => Number.isFinite(b) ? (a + b) / 2 : a;
 
-    async function cityName(lat, lon) {
+    async function getJson(url) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), 8000);
         try {
-            const res = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=uz`);
-            if (!res.ok) return null;
-            const data = await res.json();
-            return data.city || data.locality || data.principalSubdivision || null;
-        } catch (error) {
-            return null;
+            const res = await fetch(url, { signal: ctrl.signal });
+            if (!res.ok) throw new Error('weather');
+            return await res.json();
+        } finally {
+            clearTimeout(timer);
         }
     }
 
-    let place = FALLBACK;
+    function metCode(symbol) {
+        if (!symbol) return null;
+        if (symbol.includes('thunder')) return 95;
+        if (symbol.includes('snow') || symbol.includes('sleet')) return symbol.startsWith('light') ? 71 : symbol.startsWith('heavy') ? 75 : 73;
+        if (symbol.includes('rain')) return symbol.startsWith('light') ? 61 : symbol.startsWith('heavy') ? 65 : 63;
+        if (symbol === 'fog') return 45;
+        return 0;
+    }
+
+    function readMet(data) {
+        const series = data?.properties?.timeseries || [];
+        const now = Date.now();
+        const i = series.findIndex((row) => Date.parse(row.time) > now);
+        if (i < 1) return null;
+        const a = series[i - 1];
+        const b = series[i];
+        const f = (now - Date.parse(a.time)) / (Date.parse(b.time) - Date.parse(a.time));
+        const pick = (k) => a.data.instant.details[k] + (b.data.instant.details[k] - a.data.instant.details[k]) * f;
+        return {
+            temp: pick('air_temperature'),
+            humidity: pick('relative_humidity'),
+            wind: pick('wind_speed'),
+            cloud: pick('cloud_area_fraction'),
+            code: metCode(a.data.next_1_hours?.summary?.symbol_code),
+        };
+    }
+
+    function restore() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+            if (saved && Date.now() - saved.at < 3 * HOUR) {
+                weather = saved.weather;
+                sky = saved.sky;
+                return saved.at;
+            }
+        } catch (_) {}
+        return 0;
+    }
 
     async function load() {
         failed = false;
         render();
+        const { lat, lon, city } = place;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
+            + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,cloud_cover'
+            + '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&wind_speed_unit=ms&timezone=Asia%2FTashkent&forecast_days=1';
+        const [primary, secondary] = await Promise.allSettled([
+            getJson(url + '&models=ecmwf_ifs').catch(() => getJson(url)),
+            getJson(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`),
+        ]);
         try {
-            const { lat, lon, city } = place;
-            const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}`
-                + '&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,is_day'
-                + '&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=1';
-            const res = await fetch(url);
-            if (!res.ok) throw new Error('weather');
-            const data = await res.json();
+            if (primary.status !== 'fulfilled') throw new Error('weather');
+            const data = primary.value;
+            const c = data.current;
+            if (!Number.isFinite(c?.temperature_2m)) throw new Error('weather');
+            const met = secondary.status === 'fulfilled' ? readMet(secondary.value) : null;
             const offset = Number(data.utc_offset_seconds ?? 18000);
+            const temp = avg(c.temperature_2m, met?.temp);
+            const cloud = round(avg(c.cloud_cover ?? 0, met?.cloud));
+            let code = Number(c.weather_code);
+            if (met && met.code !== null && code > 3 && met.code === 0) code = 3;
             weather = {
                 city,
-                temp: Math.round(data.current.temperature_2m),
-                humidity: Math.round(data.current.relative_humidity_2m),
-                wind: Math.round(data.current.wind_speed_10m),
-                code: Number(data.current.weather_code),
-                high: Math.round(data.daily.temperature_2m_max[0]),
-                low: Math.round(data.daily.temperature_2m_min[0])
+                temp: round(temp),
+                feels: round(temp + ((c.apparent_temperature ?? c.temperature_2m) - c.temperature_2m)),
+                humidity: round(avg(c.relative_humidity_2m, met?.humidity)),
+                wind: round(avg(c.wind_speed_10m, met?.wind)),
+                cloud,
+                code,
+                high: Math.max(round(temp), round(data.daily.temperature_2m_max[0])),
+                low: Math.min(round(temp), round(data.daily.temperature_2m_min[0]))
             };
+            const rise = parseTime(data.daily.sunrise[0], offset);
+            const set = parseTime(data.daily.sunset[0], offset);
             sky = {
                 dayStart: parseTime(data.daily.time[0] + 'T00:00', offset),
-                sunrise: parseTime(data.daily.sunrise[0], offset),
-                sunset: parseTime(data.daily.sunset[0], offset)
+                sunrise: rise,
+                sunset: set,
+                rise,
+                set
             };
+            try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), weather, sky })); } catch (_) {}
         } catch (error) {
             failed = true;
         }
@@ -267,14 +334,10 @@
     const startSky = () => setTimeout(() => { skyReady = true; updateSky(); }, 250);
     if (document.readyState === 'complete') startSky(); else window.addEventListener('load', startSky, { once: true });
     new MutationObserver(updateSky).observe(document.documentElement, { attributes: true, attributeFilter: ['data-banner'] });
-    load().then(position).then(async (pos) => {
-        if (!pos) return;
-        const lat = pos.coords.latitude;
-        const lon = pos.coords.longitude;
-        place = { lat, lon, city: (await cityName(lat, lon)) || FALLBACK.city };
-        load();
-    });
-    setInterval(load, 30 * 60000);
+    const savedAt = restore();
+    render();
+    if (Date.now() - savedAt > 10 * 60000) load();
+    setInterval(load, 10 * 60000);
     setInterval(() => {
         updateSky();
         const day = isDayNow(Date.now());

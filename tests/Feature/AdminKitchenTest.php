@@ -21,7 +21,9 @@ class AdminKitchenTest extends TestCase
         $ready = $this->makeOrder('ready', 4);
         $this->makeOrder('cancelled', 5);
 
-        $this->actingAs($admin)->get(route('admin.kitchen'))->assertOk();
+        $this->actingAs($admin)->get(route('admin.kitchen'))->assertRedirect(route('dashboard').'#kitchen');
+
+        $this->get(route('dashboard'))->assertOk()->assertSee('id="kitchen"', false);
 
         $this->getJson(route('admin.kitchen.poll'))
             ->assertOk()
@@ -54,7 +56,7 @@ class AdminKitchenTest extends TestCase
         $this->makeOrder('new', 1, 'oratepalik');
         $other = $this->makeOrder('new', 1, 'orom_bozor');
 
-        $this->actingAs($admin)->get(route('admin.kitchen', ['branch' => 'orom_bozor']))->assertOk();
+        $this->actingAs($admin)->get(route('admin.kitchen', ['branch' => 'orom_bozor']))->assertRedirect();
 
         $this->getJson(route('admin.kitchen.poll'))
             ->assertJsonCount(1, 'orders')
