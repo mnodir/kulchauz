@@ -6,6 +6,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\ProductSet;
 use App\Models\User;
+use App\Services\AdminInsights;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -330,7 +331,7 @@ class OrderController extends Controller
     }
 
     /** Yangi buyurtmalarni fon rejimida tekshirish (lokalda Telegram botga ham avtomatik javob beradi). */
-    public function poll()
+    public function poll(Request $request, AdminInsights $insights)
     {
         if (! str_starts_with((string) config('app.url'), 'https://')) {
             $stampPath = storage_path('app/telegram_last_poll.txt');
@@ -346,14 +347,15 @@ class OrderController extends Controller
         }
 
         $todayStart = now()->startOfDay();
-        $stats = Order::query()
+        $branch = $insights->selectedBranch($request);
+        $stats = $insights->scopeToBranch(Order::query(), $branch)
             ->selectRaw('COUNT(*) as total_count, COALESCE(MAX(id), 0) as latest_id')
             ->selectRaw("SUM(CASE WHEN status = 'new' THEN 1 ELSE 0 END) as new_count")
             ->selectRaw('SUM(CASE WHEN created_at >= ? THEN 1 ELSE 0 END) as today_count', [$todayStart])
             ->selectRaw("SUM(CASE WHEN created_at >= ? AND status != 'cancelled' THEN total ELSE 0 END) as today_revenue", [$todayStart])
             ->first();
 
-        $recentOrders = Order::with('courier:id,name')
+        $recentOrders = $insights->scopeToBranch(Order::with('courier:id,name'), $branch)
             ->latest('id')
             ->limit(200)
             ->get(['id', 'status', 'courier_id']);

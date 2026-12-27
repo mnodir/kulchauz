@@ -960,6 +960,7 @@ input:focus,select:focus,textarea:focus{
 tr.is-stopped-row td:first-child{opacity:.52}
 
 </style>
+@include('partials.admin-theme')
 </head>
 <body>
 <div class="app">
@@ -970,11 +971,34 @@ tr.is-stopped-row td:first-child{opacity:.52}
         <div><div class="logo-name">Kulcha</div><small>Boshqaruv paneli</small></div>
     </div>
 
+    <div class="branch-switch">
+        <i data-lucide="store"></i>
+        <div>
+            <label for="branchSwitch">Filial</label>
+            <select id="branchSwitch">
+                <option value="">Barcha filiallar</option>
+                @foreach($branches as $branch)
+                    <option value="{{ $branch['key'] }}" @selected(($activeBranch['key'] ?? '') === $branch['key'])>{{ $branch['name'] }}</option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+
+    <div class="side-clock" id="sideClock">
+        <i data-lucide="clock"></i>
+        <div><strong id="sideClockTime">--:--</strong><span id="sideClockDate"></span></div>
+    </div>
+
     <div class="nav-label">Asosiy</div>
     <button class="nav-item active" data-page="overview"><i data-lucide="layout-dashboard"></i> Bosh sahifa</button>
     <button class="nav-item" data-page="orders">
         <i data-lucide="shopping-bag"></i> Buyurtmalar
         <span class="nav-count">{{ $ordersCount ?? 0 }}</span>
+    </button>
+    <button class="nav-item" data-page="finance"><i data-lucide="wallet"></i> Moliya</button>
+    <button class="nav-item" data-page="notifications">
+        <i data-lucide="bell"></i> Bildirishnomalar
+        <span class="nav-count" id="noteNavCount" hidden>0</span>
     </button>
     <button class="nav-item" data-page="products"><i data-lucide="package"></i> Mahsulotlar</button>
     <button class="nav-item" data-page="users"><i data-lucide="users"></i> Foydalanuvchilar</button>
@@ -988,6 +1012,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 
     <div class="sidebar-bottom">
         <div class="nav-label" style="margin-top:0">Tizim</div>
+        <button class="nav-item" data-page="appearance"><i data-lucide="palette"></i> Ko‘rinish</button>
         <button class="nav-item" data-page="settings"><i data-lucide="settings"></i> Sozlamalar</button>
         <div class="admin-card">
             <div class="avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
@@ -1021,7 +1046,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
         <button class="top-site-btn" id="soundToggleBtn" type="button" title="Yangi buyurtma ovozli signali">
             <i data-lucide="volume-2"></i> <span id="soundToggleLabel">Ovoz: Yoniq</span>
         </button>
-        <button class="top-icon" id="notifBell" type="button" title="Yangi buyurtmalar" aria-label="Yangi buyurtmalar">
+        <button class="top-icon" id="notifBell" type="button" title="Bildirishnomalar" aria-label="Bildirishnomalar">
             <i data-lucide="bell"></i>
             <span class="notif-badge" id="notifBadge" {{ ($newOrdersCount ?? 0) > 0 ? '' : 'hidden' }}>{{ $newOrdersCount ?? 0 }}</span>
         </button>
@@ -1032,13 +1057,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 
 <!-- OVERVIEW -->
 <section class="page active" id="overview">
-    <div class="welcome">
-        <div>
-            <h2>Xush kelibsiz, {{ auth()->user()->name ?? 'Admin' }}!</h2>
-            <p>Bugungi holat va so‘nggi yangiliklar shu yerda.</p>
-        </div>
-        <div class="date" id="todayDate"></div>
-    </div>
+    @include('partials.admin-weather')
 
     <div class="stats">
         <div class="stat">
@@ -1049,7 +1068,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
         <div class="stat">
             <div class="stat-top"><span class="stat-label">Jami buyurtmalar</span><div class="stat-icon"><i data-lucide="shopping-bag"></i></div></div>
             <div class="stat-number">{{ number_format($ordersCount ?? 0) }}</div>
-            <div class="stat-bottom">Barcha buyurtmalar</div>
+            <div class="stat-bottom">{{ $activeBranch['name'] ?? 'Barcha buyurtmalar' }}</div>
         </div>
         <div class="stat">
             <div class="stat-top"><span class="stat-label">Mahsulotlar</span><div class="stat-icon"><i data-lucide="package"></i></div></div>
@@ -1133,7 +1152,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
             <div class="panel">
                 <div class="panel-head"><div><h3>Yangi foydalanuvchilar</h3><p>Oxirgi ro‘yxatdan o‘tganlar</p></div></div>
                 @forelse(($users ?? collect())->take(5) as $user)
-                <div class="user-row">
+                <div class="user-row" data-customer="{{ $user->id }}" style="cursor:pointer" title="Mijoz kartasi">
                     <div class="avatar">{{ strtoupper(substr(data_get($user,'name','U'),0,1)) }}</div>
                     <div style="min-width:0">
                         <strong>{{ data_get($user,'name','Foydalanuvchi') }}</strong>
@@ -1611,7 +1630,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
         <div class="table-wrap">
             <table>
                 <thead>
-                    <tr><th>ID</th><th>Foydalanuvchi</th><th>Email</th><th>Ro‘yxatdan o‘tgan</th><th>Holati</th><th>Amallar</th></tr>
+                    <tr><th>ID</th><th>Foydalanuvchi</th><th>Email</th><th>Ro‘yxatdan o‘tgan</th><th>Xaridlar</th><th>Holati</th><th>Amallar</th></tr>
                 </thead>
                 <tbody>
                     @forelse(($users ?? collect()) as $user)
@@ -1620,13 +1639,19 @@ tr.is-stopped-row td:first-child{opacity:.52}
                             <td>
                                 <div class="product-cell">
                                     <div class="avatar">{{ strtoupper(substr($user->name, 0, 1)) }}</div>
-                                    <strong>{{ $user->name }}</strong>
+                                    <button type="button" class="cust-link" data-customer="{{ $user->id }}">{{ $user->name }}</button>
                                 </div>
                             </td>
                             <td>{{ $user->email }}</td>
                             <td>{{ $user->created_at?->format('d.m.Y H:i') ?? '—' }}</td>
+                            <td style="white-space:nowrap">
+                                <strong>{{ number_format($customerCards[$user->id]['spent'] ?? 0, 0, '.', ' ') }} so‘m</strong>
+                                <div style="font-size:11.5px;color:var(--muted)">{{ $customerCards[$user->id]['orders'] ?? 0 }} ta buyurtma</div>
+                            </td>
                             <td><span class="status completed">Ro‘yxatdan o‘tgan</span></td>
                             <td>
+                              <div class="cust-actions">
+                                <button type="button" class="ord-detail-btn" data-customer="{{ $user->id }}"><i data-lucide="id-card" style="width:15px;height:15px"></i> Karta</button>
                                 @if(auth()->id() !== $user->id)
                                     <form action="{{ route('users.destroy', $user->id) }}" method="POST"
                                           onsubmit="return confirm('{{ $user->name }} foydalanuvchisini o‘chirmoqchimisiz?')">
@@ -1637,10 +1662,11 @@ tr.is-stopped-row td:first-child{opacity:.52}
                                 @else
                                     <span class="muted-note">Bu sizning hisobingiz</span>
                                 @endif
+                              </div>
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="6" class="empty">Hozircha foydalanuvchilar yo‘q</td></tr>
+                        <tr><td colspan="7" class="empty">Hozircha foydalanuvchilar yo‘q</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -2121,6 +2147,8 @@ tr.is-stopped-row td:first-child{opacity:.52}
     $tgCfg = \App\Http\Controllers\OrderController::telegramSettings();
     $siteCfg = $siteSettings ?? \App\Http\Controllers\OrderController::siteSettings();
 @endphp
+@include('partials.admin-insights')
+
 <section class="page" id="settings">
     <div class="section-heading"><div><h2>Sozlamalar</h2><p>Sayt ma’lumotlari, yetkazib berish va Telegram bildirishnomalari</p></div></div>
 
@@ -2292,7 +2320,8 @@ if (window.lucide && typeof window.lucide.createIcons === 'function') {
 
 const titles = {
  overview:'Bosh sahifa', orders:'Buyurtmalar', products:'Mahsulotlar', users:'Foydalanuvchilar', couriers:'Kuryerlar',
- categories:'Kategoriyalar', 'add-product':'Mahsulot qo‘shish', promos:'Chegirmalar', media:'Slayder / Galereya', settings:'Sozlamalar'
+ categories:'Kategoriyalar', 'add-product':'Mahsulot qo‘shish', promos:'Chegirmalar', media:'Slayder / Galereya', settings:'Sozlamalar',
+ finance:'Moliya', notifications:'Bildirishnomalar', appearance:'Ko‘rinish'
 };
 const sidebar = document.getElementById('sidebar');
 let savedScrollY = 0;
@@ -2457,6 +2486,7 @@ document.getElementById('globalSearch').addEventListener('input',e=>{
 
 // Saqlagandan keyin yoki xatolik bo'lganda kerakli bo'limni ochish
 if (location.hash) openPage(location.hash.slice(1));
+else if (@json(request()->has('page'))) openPage('users');
 if (@json(session()->has('settings_success') || session()->has('settings_error'))) openPage('settings');
 if (@json(session()->has('media_success') || session()->has('media_error'))) openPage('media');
 
@@ -2539,7 +2569,6 @@ if (@json((bool) session('courier_credentials'))) {
   const revEl = document.getElementById('filteredRevenue');
   const cntEl = document.getElementById('filteredCount');
   const newStatEl = document.getElementById('statNewCount');
-  const notifBadge = document.getElementById('notifBadge');
   const notifBell = document.getElementById('notifBell');
   const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
   const pollUrl = @json(route('admin.orders.poll'));
@@ -2614,12 +2643,7 @@ if (@json((bool) session('courier_credentials'))) {
   }));
 
   notifBell?.addEventListener('click', () => {
-    if (typeof openPage === 'function') openPage('orders');
-    if (statusSel) statusSel.value = 'new';
-    activeRange = 'all';
-    if (datePicker) datePicker.value = '';
-    pills.forEach(b => b.classList.toggle('active', b.dataset.range === 'all'));
-    filterOrders();
+    if (typeof openPage === 'function') openPage('notifications');
   });
 
   document.querySelectorAll('.js-order-status').forEach(sel => {
@@ -2648,7 +2672,6 @@ if (@json((bool) session('courier_credentials'))) {
         } catch (_) {}
         const newCnt = rows.filter(r => r.dataset.status === 'new').length;
         if (newStatEl) newStatEl.textContent = newCnt;
-        if (notifBadge) { notifBadge.textContent = newCnt; notifBadge.hidden = newCnt <= 0; }
         filterOrders();
       } catch (_) {
         sel.value = prev;
@@ -2768,7 +2791,7 @@ if (@json((bool) session('courier_credentials'))) {
     const w = window.open('', '_blank', 'width=420,height=740');
     if (!w) { window.print(); return; }
     w.document.write(
-      '<!doctype html><html><head><meta charset="utf-8"><title>Chek #' + escH(d.order_number) + ' — Kulcha</title>' +
+      '<!doctype html><ht' + 'ml><he' + 'ad><meta charset="utf-8"><title>Chek #' + escH(d.order_number) + ' — Kulcha</title>' +
       '<style>' +
       '@page{size:80mm auto;margin:2mm 3mm}' +
       '*{box-sizing:border-box;margin:0;padding:0}' +
@@ -2802,7 +2825,7 @@ if (@json((bool) session('courier_credentials'))) {
       '.foot{text-align:center;margin-top:11px;font-size:11.5px}' +
       '.foot strong{display:block;font-size:13px;margin-bottom:3px}' +
       '@media print{body{background:#fff;padding:0;min-height:auto;display:block}.no-print{display:none!important}.paper{width:100%;max-width:76mm;margin:0;padding:0;border-radius:0;box-shadow:none}}' +
-      '</style></head><body>' +
+      '</style></he' + 'ad><bo' + 'dy>' +
       '<div class="no-print"><button class="btn-p" onclick="window.print()">Chop etish</button><button class="btn-c" onclick="window.close()">Yopish</button></div>' +
       '<div class="paper">' +
       '<div class="head"><img src="' + escH(logoUrl) + '" alt="Kulcha"><h1>KULCHA BY DEYA</h1><div class="sub">Qandolat uyi &amp; Kafe · Jizzax</div><div class="sub">' + phoneStr + '</div></div>' +
@@ -2822,7 +2845,7 @@ if (@json((bool) session('courier_credentials'))) {
       '<tr><td>Yetkazib berish:</td><td>' + (d.delivery_fee > 0 ? fmtMoney(d.delivery_fee) + ' so\'m' : 'Bepul') + '</td></tr>' +
       '<tr class="grand"><td>JAMI:</td><td>' + fmtMoney(d.total) + ' so\'m</td></tr></table>' +
       '<div class="foot"><strong>Xaridingiz uchun rahmat!</strong></div>' +
-      '</div></body></html>'
+      '</div></bo' + 'dy></ht' + 'ml>'
     );
     w.document.close();
     w.focus();
@@ -3129,10 +3152,6 @@ if (@json((bool) session('courier_credentials'))) {
       if (typeof d.new_count === 'number') {
         currentNewCount = d.new_count;
         if (newStatEl) newStatEl.textContent = d.new_count;
-        if (notifBadge) {
-          notifBadge.textContent = d.new_count;
-          notifBadge.hidden = d.new_count <= 0;
-        }
       }
       if (typeof d.today_count === 'number') {
         const tc = document.getElementById('statTodayCount');
@@ -3538,5 +3557,6 @@ document.querySelectorAll('.alert.ok').forEach(el => {
   });
 
 </script>
+@include('partials.admin-insights-script')
 </body>
 </html>

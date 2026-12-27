@@ -5,20 +5,26 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use App\Services\AdminInsights;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
 class AdminDashboardController extends Controller
 {
-    public function index()
+    public function index(Request $request, AdminInsights $insights)
     {
         $users = User::latest()->paginate(10);
         $recentUsers = User::latest()->take(5)->get();
         $usersCount = User::count();
 
-        $orders = Order::with(['items', 'courier'])
+        $branches = OrderController::branches();
+        $activeBranch = $insights->selectedBranch($request);
+        $branchOrders = fn () => $insights->scopeToBranch(Order::query(), $activeBranch);
+
+        $orders = $branchOrders()->with(['items', 'courier', 'review'])
             ->latest()
             ->get();
-        $ordersCount = Order::count();
+        $ordersCount = $branchOrders()->count();
 
         $couriers = User::where('is_courier', true)
             ->withCount('courierOrders')
@@ -26,24 +32,28 @@ class AdminDashboardController extends Controller
             ->get();
 
         $productsCount = Schema::hasTable('products') ? Product::count() : 0;
-        $revenue = Order::where('status', 'completed')->sum('total');
+        $revenue = $branchOrders()->where('status', 'completed')->sum('total');
 
         $today = today();
         $yesterday = today()->subDay();
 
-        $todayOrdersCount = Order::whereDate('created_at', $today)->count();
-        $yesterdayOrdersCount = Order::whereDate('created_at', $yesterday)->count();
-        $newOrdersCount = Order::where('status', 'new')->count();
-        $todayRevenue = Order::whereDate('created_at', $today)
+        $todayOrdersCount = $branchOrders()->whereDate('created_at', $today)->count();
+        $yesterdayOrdersCount = $branchOrders()->whereDate('created_at', $yesterday)->count();
+        $newOrdersCount = $branchOrders()->where('status', 'new')->count();
+        $todayRevenue = $branchOrders()->whereDate('created_at', $today)
             ->where('status', '!=', 'cancelled')
             ->sum('total');
-        $yesterdayRevenue = Order::whereDate('created_at', $yesterday)
+        $yesterdayRevenue = $branchOrders()->whereDate('created_at', $yesterday)
             ->where('status', '!=', 'cancelled')
             ->sum('total');
 
-        $weeklyOrders = collect(range(6, 0))->map(function ($daysAgo) {
-            return Order::whereDate('created_at', today()->subDays($daysAgo))->count();
+        $weeklyOrders = collect(range(6, 0))->map(function ($daysAgo) use ($branchOrders) {
+            return $branchOrders()->whereDate('created_at', today()->subDays($daysAgo))->count();
         })->values();
+
+        $finance = $insights->finance($orders);
+        $customerCards = $insights->customers($orders, $users->getCollection()->merge($recentUsers)->unique('id'));
+        $notifications = $insights->notifications($orders);
 
         return view('dashboard', compact(
             'users',
@@ -59,7 +69,12 @@ class AdminDashboardController extends Controller
             'newOrdersCount',
             'todayRevenue',
             'yesterdayRevenue',
-            'weeklyOrders'
+            'weeklyOrders',
+            'branches',
+            'activeBranch',
+            'finance',
+            'customerCards',
+            'notifications'
         ));
     }
 }
