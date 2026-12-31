@@ -4378,6 +4378,7 @@ body.profile-page-open{background:#F6F3EF!important}
                     @if($slide['type'] === 'video')
                         @php
                             $videoSrc = asset($slide['src']);
+                            $videoSrc .= (str_contains($videoSrc, '?') ? '&' : '?').'v=web2';
                         @endphp
                         <article class="hs-slide{{ $sIdx === 0 ? ' active' : '' }}" data-video>
                             <video class="hs-bg hs-video" poster="{{ asset($slide['thumb']) }}" data-src="{{ $videoSrc }}" preload="none" playsinline webkit-playsinline muted></video>

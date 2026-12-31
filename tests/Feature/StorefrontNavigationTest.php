@@ -14,7 +14,7 @@ class StorefrontNavigationTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('data-src="'.asset('assets/video/car.mp4').'"', false);
+        $response->assertSee('data-src="'.asset('assets/video/car.mp4').'?v=web2"', false);
         $response->assertSee('preload="none"', false);
         $response->assertDontSee('preload="metadata"', false);
         $response->assertDontSee('autoplay', false);
