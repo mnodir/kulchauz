@@ -78,8 +78,12 @@
     <meta name="twitter:image" content="{{ asset('assets/images/og-kulcha.jpg') }}?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900;1000&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900;1000&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900;1000&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    </noscript>
     <!-- Leaflet xarita kutubxonasi faqat xarita ochilganda yuklanadi. -->
     <style>
 
@@ -4376,7 +4380,7 @@ body.profile-page-open{background:#F6F3EF!important}
                             $videoSrc = asset($slide['src']);
                         @endphp
                         <article class="hs-slide{{ $sIdx === 0 ? ' active' : '' }}" data-video>
-                            <video class="hs-bg hs-video" poster="{{ asset($slide['thumb']) }}" @if($sIdx === 0) src="{{ $videoSrc }}" autoplay preload="metadata" @else data-src="{{ $videoSrc }}" preload="none" @endif playsinline webkit-playsinline muted></video>
+                            <video class="hs-bg hs-video" poster="{{ asset($slide['thumb']) }}" data-src="{{ $videoSrc }}" preload="none" playsinline webkit-playsinline muted></video>
                             @if(!empty($slide['title']) || !empty($slide['subtitle']))
                                 <div class="hs-text">
                                     @if(!empty($slide['title']))<h1>{{ $slide['title'] }}</h1>@endif
@@ -6199,6 +6203,18 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             if (v) v.pause();
         });
     }
+    function releaseHeroVideo(video) {
+        if (!video) return;
+        try { video.pause(); } catch (_) {}
+        if (video.getAttribute("src")) {
+            video.removeAttribute("src");
+            video.load();
+        }
+    }
+    function releaseHeroMedia() {
+        heroSlides.forEach(s => releaseHeroVideo(s.querySelector("video")));
+    }
+    window.addEventListener("pagehide", releaseHeroMedia);
 
     let heroRevealTimer = null;
     const heroPhoneMedia = window.matchMedia("(pointer:coarse)").matches || window.innerWidth <= 900;
@@ -6276,10 +6292,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             heroRevealTimer = setTimeout(() => {
                 heroSlides.forEach((s, n) => {
                     s.classList.remove("prev-slide", "hs-reveal", "hs-close", "hs-under");
-                    if (n !== heroIndex) {
-                        const v = s.querySelector("video");
-                        if (v) v.pause();
-                    }
+                    if (n !== heroIndex) releaseHeroVideo(s.querySelector("video"));
                 });
             }, isReverse ? 820 : 2450);
         } else {
@@ -6412,6 +6425,24 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     });
 
     startHero();
+    const bootActiveHeroVideo = () => {
+        if (reducedMotion) return;
+        const slide = heroSlides[heroIndex];
+        const video = slide && slide.querySelector("video");
+        if (!video || heroMediaBusy) return;
+        video.muted = true;
+        video.defaultMuted = true;
+        video.playsInline = true;
+        if (!video.getAttribute("src") && video.dataset.src) {
+            video.src = video.dataset.src;
+            video.load();
+        }
+        const playNow = () => video.play().catch(() => {});
+        if (video.readyState >= 2) playNow();
+        else video.addEventListener("canplay", playNow, { once: true });
+    };
+    if ("requestIdleCallback" in window) requestIdleCallback(bootActiveHeroVideo, { timeout: 1400 });
+    else setTimeout(bootActiveHeroVideo, 450);
 
     /* 08. CATALOG */
     const catalogRoot = $("#catalogSections");
@@ -8736,6 +8767,10 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             } catch (_) {}
         }
         prefetchCatalog();
+        document.addEventListener("pointerdown", e => {
+            const link = e.target.closest("a[href='/mahsulotlar']");
+            if (link) prefetchCatalog();
+        }, { passive: true });
 
         document.addEventListener("click", function (e) {
             const link = e.target.closest("a[href]");
@@ -8745,7 +8780,13 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
 
             /* Mahsulotlar sahifasiga oq miltillashsiz darhol silliq o'tish */
             if (href === "/mahsulotlar" && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                document.querySelectorAll("video").forEach(v => { try { v.pause(); } catch (_) {} });
+                document.querySelectorAll("video").forEach(v => {
+                    try { v.pause(); } catch (_) {}
+                    if (v.getAttribute("src")) {
+                        v.removeAttribute("src");
+                        v.load();
+                    }
+                });
                 return;
             }
 

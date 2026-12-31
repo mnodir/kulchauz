@@ -23,7 +23,8 @@
 <link rel="prefetch" href="/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"></noscript>
 <style>
 
 :root{color-scheme:light only;--yellow:#F5A31A;--gold:#F5B52E;--brown:#5A2610;--red:#8E1B12;--bg:#FFF6E5;--text:#482512;--muted:#795C49;
