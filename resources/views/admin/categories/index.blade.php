@@ -69,7 +69,7 @@
     <p>
         <a href="{{ route('admin.products.create') }}">Mahsulot qo‘shish</a>
         |
-        <a href="{{ route('mahsulotlar') }}">Katalogni ko‘rish</a>
+        <a href="{{ route('maxsulotlar') }}">Katalogni ko‘rish</a>
     </p>
 
     @if(session('success'))

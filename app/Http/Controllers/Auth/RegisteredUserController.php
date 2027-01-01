@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\CheckoutReturn;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -86,10 +87,9 @@ class RegisteredUserController extends Controller
         $request->session()->regenerate();
 
         if ($request->boolean('checkout')) {
-            $returnTo = (string) $request->input('return_to', route('home'));
-            $path = parse_url($returnTo, PHP_URL_PATH) ?: '/';
+            $returnTo = (string) $request->input('return_to', '/');
 
-            return redirect()->to($path.'?open_checkout=1');
+            return redirect()->to(CheckoutReturn::url($returnTo));
         }
 
         return redirect()->route('home');

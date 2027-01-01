@@ -4,8 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light only">
-    <script>(function(){var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];var isReload=(n&&n.type==="reload")||(performance.navigation&&performance.navigation.type===1);var instantTop=function(){var h=document.documentElement;var prev=h.style.scrollBehavior;h.style.scrollBehavior="auto";window.scrollTo(0,0);h.scrollTop=0;if(document.body)document.body.scrollTop=0;setTimeout(function(){h.style.scrollBehavior=prev;},60);};var keepHash=location.hash==="#profile"||location.hash==="#orders"||location.hash==="#profile-info"||location.hash==="#addresses"||location.hash==="#bonus"||location.hash==="#info"||location.hash==="#promo"||location.hash==="#home"||location.hash==="#gallery"||location.hash==="#about"||location.hash==="#contact";if(isReload){if(location.hash&&!keepHash&&history.replaceState){history.replaceState(null,"",location.pathname+location.search);}if("scrollRestoration"in history)history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});window.addEventListener("load",function(){instantTop();setTimeout(instantTop,50);},{once:true});window.addEventListener("pageshow",instantTop,{once:true});}else if("scrollRestoration"in history&&(!location.hash||location.hash==="#home")){history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});}})();</script>
-    <script>(function(){if(window.innerWidth>900)return;var page=(location.hash||"").replace("#","");var pages={promo:1,profile:1,orders:1,"profile-info":1,addresses:1,bonus:1,info:1};if(!pages[page])return;document.documentElement.setAttribute("data-app-page",page);})();</script>
+    @include('partials.page-transition')
+    <script>(function(){var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];var isReload=(n&&n.type==="reload")||(performance.navigation&&performance.navigation.type===1);var instantTop=function(){var h=document.documentElement;var prev=h.style.scrollBehavior;h.style.scrollBehavior="auto";window.scrollTo(0,0);h.scrollTop=0;if(document.body)document.body.scrollTop=0;setTimeout(function(){h.style.scrollBehavior=prev;},60);};var keepHash=location.hash==="#profile"||location.hash==="#orders"||location.hash==="#profile-info"||location.hash==="#addresses"||location.hash==="#bonus"||location.hash==="#info"||location.hash==="#promo"||location.hash==="#home"||location.hash==="#catalog"||location.hash==="#gallery"||location.hash==="#about"||location.hash==="#contact"||/^#\d+$/.test(location.hash);if(isReload){if(location.hash&&!keepHash&&history.replaceState){history.replaceState(null,"",location.pathname+location.search);}if("scrollRestoration"in history)history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});window.addEventListener("load",function(){instantTop();setTimeout(instantTop,50);},{once:true});window.addEventListener("pageshow",instantTop,{once:true});}else if("scrollRestoration"in history&&(!location.hash||location.hash==="#home")){history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});}})();</script>
+    <script>(function(){var page=(location.hash||"").replace("#","");if(page==="home"||page==="gallery"||page==="about"||page==="contact")return;var pages={promo:1,profile:1,orders:1,"profile-info":1,addresses:1,bonus:1,info:1,catalog:1};if(/^\d+$/.test(page))page="catalog";if(!pages[page]&&(location.pathname==="/mahsulotlar"||location.pathname==="/mahsulotlar/"))page="catalog";if(!pages[page]&&page!=="catalog")return;if(page!=="catalog"&&window.innerWidth>900)return;document.documentElement.setAttribute("data-app-page",page);})();</script>
     <style>
         @media (max-width:900px){
             html[data-app-page="promo"] #home,
@@ -68,7 +69,18 @@
             html[data-app-page="addresses"] header,
             html[data-app-page="bonus"] header,
             html[data-app-page="info"] header{display:none!important}
+            html[data-app-page="promo"] #catalog,
+            html[data-app-page="profile"] #catalog,
+            html[data-app-page="orders"] #catalog,
+            html[data-app-page="profile-info"] #catalog,
+            html[data-app-page="addresses"] #catalog,
+            html[data-app-page="bonus"] #catalog,
+            html[data-app-page="info"] #catalog{display:none!important}
         }
+        html[data-app-page="catalog"] main > section:not(#catalog),
+        html[data-app-page="catalog"] .footer{display:none!important}
+        html[data-app-page="catalog"] #catalog{display:block!important}
+        html[data-app-page="catalog"] body{background:#FFF6E5}
     </style>
 <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#FFF6E5">
@@ -752,9 +764,9 @@
     }
 
     .btn-primary {
-        color: #48200A;
-        background: linear-gradient(120deg, #F5B52E, #F5A31A, #F18B12);
-        box-shadow: 0 8px 24px rgba(245, 163, 26, .28);
+        color: #FFF9F0;
+        background: #4D2117;
+        box-shadow: none;
         position: relative;
         overflow: hidden
     }
@@ -773,8 +785,9 @@
     }
 
     .btn-primary:hover {
-        transform: translateY(-3px);
-        box-shadow: 0 12px 35px rgba(245, 163, 26, .4)
+        background: #3A1710;
+        transform: translateY(-1px);
+        box-shadow: none
     }/* ===== 05. HERO (butun ekran) ===== */
 
     .hero-screen {
@@ -1196,8 +1209,8 @@
         height: 42px;
         border: 0;
         border-radius: 50%;
-        background: linear-gradient(135deg, #F5B52E, #F5A31A);
-        color: #48200A;
+        background: #4D2117;
+        color: #FFF9F0;
         font-size: 22px;
         font-weight: 900;
         transition: .3s
@@ -1484,8 +1497,8 @@
           .cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:1.1rem;font-weight:700}
           .cart-total span:last-child{font-size:1.5rem;font-weight:1000;color:var(--brand-red)}
           [data-theme="dark"] .cart-total span:last-child{color:var(--brand-gold)}
-          .btn-checkout{width:100%;padding:16px;border:0;border-radius:50px;background:linear-gradient(135deg,var(--brand-yellow),var(--brand-gold));color:var(--brand-brown);font-weight:800;font-size:1.05rem;transition:.3s;box-shadow:0 4px 20px rgba(245,163,26,.4)}
-          .btn-checkout:hover{transform:translateY(-3px);box-shadow:0 12px 35px rgba(245,163,26,.6)}
+          .btn-checkout{width:100%;padding:16px;border:0;border-radius:50px;background:#4D2117;color:#FFF9F0;font-weight:800;font-size:1.05rem;transition:.3s;box-shadow:none}
+          .btn-checkout:hover{transform:translateY(-1px);background:#3A1710;box-shadow:none}
           .btn-checkout:disabled{opacity:.5;cursor:not-allowed;transform:none}
 
           /* ===== 12. BIZNI TOPING (aloqa + Yandex xarita) ===== */
@@ -2099,7 +2112,7 @@
     .of-map-link{font-size:12px;font-weight:800;color:var(--brand-red);text-decoration:underline}
     .of-opt{flex:1;min-width:130px;padding:11px 12px;border-radius:14px;border:1px solid var(--border);
         background:var(--surface);font-family:inherit;font-weight:900;font-size:13px;color:var(--text);cursor:pointer;transition:.25s}
-    .of-opt.active{background:var(--brand-yellow);color:#3b2205;border-color:transparent}
+    .of-opt.active{background:#4D2117;color:#FFF9F0;border-color:transparent}
     .of-summary{display:grid;gap:6px;padding:12px;border-radius:14px;background:var(--surface);border:1px dashed var(--border);font-size:13px}
     .of-line{display:flex;justify-content:space-between;gap:12px}
     .of-total{display:flex;justify-content:space-between;align-items:center;font-weight:1000;font-size:16px;margin-top:4px}
@@ -2300,6 +2313,23 @@
     .done-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px;width:100%}
     .done-actions .btn{flex:1;min-width:140px}
     .done-again{background:var(--chip);color:var(--text);font-weight:900}
+    .done-actions .btn.done-track{
+        flex:1 1 100%;
+        min-width:100%;
+        min-height:54px;
+        padding:0 18px;
+        border-radius:16px;
+        background:#4D2117;
+        color:#FFF8EE;
+        box-shadow:0 14px 28px -18px rgba(77,33,23,.7);
+        font-weight:700;
+        letter-spacing:.01em;
+        text-decoration:none;
+        white-space:nowrap;
+    }
+    .done-track svg{width:18px;height:18px;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .done-track:hover{background:#3A1710;color:#FFF8EE}
+    .done-track:active{transform:translateY(1px)}
     .only-app{display:none!important}
     @media(max-width:900px){
         body.app-mode .only-app:not(.app-hidden){display:block!important}
@@ -2712,6 +2742,7 @@ button.prof-avatar-wrap,a.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;f
     .kmap-modal{position:fixed;inset:0;z-index:3300;display:none;padding:12px;overflow:hidden;
         background:rgba(25,12,5,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
     .kmap-modal.open{display:grid;place-items:center}
+    body:has(.kmap-modal.open){overflow:hidden}
     .kmap-card{position:relative;width:min(720px,calc(100vw - 24px));max-width:100%;height:min(88dvh,640px);display:flex;flex-direction:column;gap:10px;
         padding:20px;background:var(--bg);border:1px solid var(--border);border-radius:24px;overflow:hidden;box-sizing:border-box;
         box-shadow:0 40px 90px -40px rgba(0,0,0,.7)}
@@ -2724,7 +2755,7 @@ button.prof-avatar-wrap,a.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;f
     .kmap-map img,.kmap-preview img{max-width:none!important;max-height:none!important}
     .kmap-info{display:grid;gap:3px;font-size:12.5px;font-weight:800}
     .kmap-info small{color:var(--text-muted);font-size:11.5px;font-weight:700}
-    .kmap-addr{min-height:18px;line-height:1.35}
+    .kmap-addr{height:2.7em;line-height:1.35;overflow-wrap:anywhere;overflow:auto}
     .kmap-actions{display:flex;gap:8px;width:100%}
     .kmap-actions .btn{flex:1;min-width:0}
     .kmap-cancel{background:var(--chip);color:var(--text)}
@@ -2734,12 +2765,12 @@ button.prof-avatar-wrap,a.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;f
     .kmap-search input{flex:1 1 0;min-width:0;width:100%;padding:10px 12px;border-radius:13px;border:1.5px solid var(--border);
         background:var(--surface-strong);color:var(--text);font-size:14px;font-weight:700;outline:none}
     .kmap-search input:focus{border-color:var(--brand-yellow);box-shadow:0 0 0 2px rgba(245,163,26,.22)}
-    .kmap-search-btn{flex:0 0 auto;white-space:nowrap;height:42px;padding:0 14px;border:0;border-radius:13px;background:var(--brand-yellow);color:#3b2205;
+    .kmap-search-btn{flex:0 0 auto;white-space:nowrap;height:42px;padding:0 14px;border:0;border-radius:13px;background:#4D2117;color:#FFF9F0;
         font-weight:900;font-size:13.5px;cursor:pointer}
     .kmap-search-btn:disabled{opacity:.55;cursor:wait}
     .kmap-search .kmap-gps{flex:0 0 auto;width:42px;height:42px;padding:0;display:grid;place-items:center}
-    .kmap-search .kmap-gps svg{width:19px;height:19px;fill:none!important;stroke:#3b2205!important;stroke-width:2.1}
-    .kmap-center-pin{position:absolute;left:50%;top:50%;transform:translate(-50%,-100%);z-index:500;pointer-events:none;transition:transform .16s ease,filter .16s ease;filter:drop-shadow(0 6px 8px rgba(45,18,6,.35))}
+    .kmap-search .kmap-gps svg{width:19px;height:19px;fill:none!important;stroke:#FFF9F0!important;stroke-width:2.1}
+    .kmap-center-pin{position:absolute;left:50%;top:50%;line-height:0;transform:translate(-50%,-100%);z-index:500;pointer-events:none;transition:transform .16s ease,filter .16s ease;filter:drop-shadow(0 6px 8px rgba(45,18,6,.35))}
     .kmap-center-pin.moving{transform:translate(-50%,-118%) scale(1.06);filter:drop-shadow(0 14px 12px rgba(45,18,6,.25))}
     .kmap-center-dot{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:rgba(77,33,23,.45);transform:translate(-50%,-50%);z-index:499;pointer-events:none}
     .kmap-results{display:grid;max-height:120px;overflow:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface-strong)}
@@ -2748,16 +2779,23 @@ button.prof-avatar-wrap,a.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;f
         color:var(--text);font-size:13px;font-weight:700;line-height:1.35;cursor:pointer}
     .kmap-result:last-child{border-bottom:0}
     .kmap-result:hover{background:var(--chip)}
+    .kmap-card{overflow-y:auto;overscroll-behavior:contain}
+    .kmap-map{touch-action:none}
+    .kmap-results,.kmap-actions{flex-shrink:0}
+    .kmap-results{position:absolute;z-index:1;inset:94px 20px auto;box-shadow:0 8px 24px #24140E1A}
     @media(max-width:700px){
-        .kmap-modal{padding:10px}
-        .kmap-card{width:min(720px,calc(100vw - 20px));padding:14px;border-radius:20px;height:min(92dvh,660px);gap:8px}
+        .kmap-modal{padding:0}
+        .kmap-card{width:100%;padding:calc(18px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));border:0;border-radius:0;height:100dvh;gap:12px}
         .kmap-card h3{font-size:16px;padding-right:36px}
-        .kmap-close{top:10px;right:10px;width:34px;height:34px;font-size:18px}
-        .kmap-search input{padding:9px 11px;font-size:14px;border-radius:12px}
+        .kmap-close{top:calc(10px + env(safe-area-inset-top));right:10px;width:36px;height:36px;font-size:18px}
+        .kmap-search input{padding:9px 11px;font-size:16px;border-radius:12px}
         .kmap-search-btn{padding:0 11px;font-size:13px;height:40px;border-radius:12px}
         .kmap-search .kmap-gps{width:40px;height:40px;padding:0}
-        .kmap-actions{flex-direction:column-reverse;gap:6px}
-        .kmap-card .btn{padding:11px 16px;font-size:14px}
+        .kmap-results{inset:calc(96px + env(safe-area-inset-top)) 14px auto}
+        .kmap-cancel{display:none}
+        .kmap-card .btn{padding:12px 16px;font-size:15px}
+        .kmap-info{font-size:15px}
+        .kmap-info small{font-size:13px}
     }
 
 
@@ -3109,6 +3147,17 @@ button.prof-avatar-wrap,a.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;f
         #orders .ord-top,#orders .ord-foot{display:flex;justify-content:space-between;align-items:center;gap:10px}
         #orders .ord-items{margin:10px 0;font-size:13.5px;color:#5A4537}
         #orders .ord-again{margin-top:12px;width:100%;height:40px;border:0;border-radius:12px;background:#F7EBD3;color:#4D2117;font-weight:700;cursor:pointer}
+        #orders .ord-track{
+            margin-top:14px;width:100%;min-height:48px;padding:0 16px;border-radius:14px;
+            display:flex;align-items:center;justify-content:center;gap:8px;
+            background:#4D2117;color:#FFF8EE;font-weight:700;font-size:14px;text-decoration:none;
+            box-shadow:0 12px 24px -16px rgba(77,33,23,.65);
+        }
+        #orders .ord-track svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+        #orders .ord-cancel{
+            margin-top:8px;width:100%;height:42px;border-radius:14px;cursor:pointer;
+            border:1px solid rgba(90,38,16,.16);background:#FFFDF9;color:#6E2A1C;font-weight:700;font-size:13.5px;
+        }
 
         @media (min-width:901px){
             body.desk-prof-open main > section:not(#profile),
@@ -3451,7 +3500,7 @@ button.prof-avatar-wrap,a.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;f
             #gallery .gallery-item.is-active img{animation:none!important}
             #gallery .g-dot.is-active .g-dot-fill{animation:none!important;transform:scaleX(1)}
         }
-        .profile-register-cta{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 16px;padding:11px 18px;border-radius:14px;background:linear-gradient(120deg,#F5B52E,#F5A31A);color:#48200A;font-size:15px;font-weight:900;box-shadow:0 8px 22px rgba(245,163,26,.22)}
+        .profile-register-cta{display:flex;align-items:center;justify-content:center;min-height:48px;margin:0 0 16px;padding:11px 18px;border-radius:14px;background:#4D2117;color:#FFF9F0;font-size:15px;font-weight:900;box-shadow:none}
         .profile-register-cta:hover{transform:translateY(-2px)}
         @media(max-width:900px){
             .hs-controls{bottom:88px;left:18px}
@@ -3548,7 +3597,7 @@ button.prof-avatar-wrap,a.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;f
         .hs-slide .hs-bg:not(.hs-video){transform:scale(1.035);transition:transform .75s ease}
         .hs-slide.active .hs-bg:not(.hs-video){transform:scale(1)!important;animation:none!important}
         .hs-slide[data-video]::before{display:none!important}
-        .hs-video{position:relative;z-index:1;object-fit:cover!important;object-position:center;background:#160c07!important}
+        .hs-video{position:relative;z-index:1;object-fit:cover!important;object-position:center;background:#160c07!important;transform:none!important;transition:none!important}
         .hs-text h1,.hs-text p{opacity:0;filter:none;transform:translate3d(-56px,0,0)}
         .hs-slide:nth-child(3) .hs-text h1,.hs-slide:nth-child(3) .hs-text p{transform:translate3d(56px,0,0)}
         .hs-slide.active .hs-text h1{animation:hsSlideInLeft .75s cubic-bezier(.22,.61,.36,1) .38s both!important}
@@ -3629,7 +3678,7 @@ button.prof-avatar-wrap,a.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;f
             [data-theme="dark"] .mobile-order-art{filter:brightness(1.18) drop-shadow(0 4px 5px rgba(0,0,0,.22))}
             [data-theme="dark"] .mobile-branch-option{background:#34251B;border-color:rgba(255,224,176,.2);color:#FFF3DF}
             [data-theme="dark"] .mobile-branch-option.active{background:rgba(245,181,46,.2);border-color:#F5B52E}
-            [data-theme="dark"] .mobile-order-next{background:linear-gradient(135deg,#F5A31A,#FBC45E);color:#3B2205}
+            [data-theme="dark"] .mobile-order-next{background:#4D2117;color:#FFF9F0}
         }
         @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
@@ -4298,6 +4347,27 @@ body.profile-page-open{background:#F6F3EF!important}
     font-size:13px;
     line-height:1.45;
 }
+#savedAddressesList:empty,#addrDetails[hidden],#addrPreview[hidden]{display:none}
+#savedAddressesList,#addAddressForm,#addrDetails{display:grid;gap:12px;min-width:0}
+#addrDetails .profile-field{margin:0}
+#addrDetails input{font-size:16px}
+#addrCancel{background:none;border:0;min-height:36px;font:inherit;font-size:14px;color:#715E53;cursor:pointer}
+#addresses button:disabled{opacity:.55;cursor:wait}
+#addresses button:focus-visible{outline:3px solid #C8923B;outline-offset:2px}
+.addr-row,.addr-pick{border-radius:14px;border:1px solid #EADFD4;display:flex;align-items:center;gap:8px;padding:8px;min-width:0}
+.addr-row.is-primary,.addr-pick{background:#FFF8ED;border-color:#E4C89D}
+.addr-row button,.addr-pick{font:inherit;font-weight:700;color:#4D2117;cursor:pointer}
+.addr-row button{background:none;border:0;text-align:left;padding:4px}
+.addr-row .addr-select{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}
+.addr-select small{display:block;margin-top:4px;font-size:13px;font-weight:500;color:#715E53}
+.addr-select em{font-style:normal;color:#925012;font-size:12px;margin-left:6px}
+.addr-row .addr-del{color:#932D22;font-size:12px;min-height:42px}
+.addr-pick{flex-direction:column;padding:0;overflow:hidden}
+.addr-pick:hover,.addr-row button:hover{background:#F8EDDC}
+.addr-pick-label{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;font-size:15px}
+.addr-pin{display:grid;place-items:center;width:38px;height:42px}
+.addr-pin svg,.addr-pick-label svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9}
+#addrPreview{width:100%;height:146px}
 .account-page .account-info .ai-card{
     padding:14px 16px;
     border-radius:16px;
@@ -4366,6 +4436,8 @@ body.profile-page-open{background:#F6F3EF!important}
     .lightbox-next{right:calc(50% - 60px)}
 }
 </style>
+    <link rel="stylesheet" href="{{ asset('assets/kulcha-studio.css') }}?v={{ filemtime(public_path('assets/kulcha-studio.css')) }}">
+    <link rel="stylesheet" href="{{ asset('assets/kulcha-catalog.css') }}?v={{ filemtime(public_path('assets/kulcha-catalog.css')) }}">
 </head>
 <body>
     <script>(function(){var page=document.documentElement.getAttribute("data-app-page");if(!page||!document.body)return;document.body.classList.add("app-mode");if(page!=="home")document.body.classList.add("solid-header");if(page==="profile"||page==="orders"||page==="profile-info"||page==="addresses"||page==="bonus"||page==="info")document.body.classList.add("profile-page-open");})();</script>
@@ -4380,7 +4452,7 @@ body.profile-page-open{background:#F6F3EF!important}
     <header>
         <nav class="navbar" id="navbar" aria-label="Asosiy navigatsiya">
             <div class="nav-left">
-                <a href="/" class="brand" aria-label="Kulcha bosh sahifa">
+                <a href="#home" class="brand" aria-label="Kulcha bosh sahifa">
                     <img class="logo-img brand-logo-img" src="/assets/images/kulcha-logo.png?v=4" alt="Kulcha logotipi" width="64" height="64" decoding="sync" fetchpriority="high">
                 </a>
                 <h1 style="font-size: 40px; font-family: 'Arial Black', sans-serif; color: #fff; -webkit-text-fill-color: #fff; background: none; text-shadow: 0 2px 10px rgba(0,0,0,0.4);" class="brand-title">Kulcha</h1>
@@ -4388,10 +4460,10 @@ body.profile-page-open{background:#F6F3EF!important}
 
             <ul class="nav-links" id="navLinks">
                 <li>
-                    <a href="/" class="active">Bosh sahifa</a>
+                    <a href="#home" class="active">Bosh sahifa</a>
                 </li>
                 <li>
-                    <a href="/mahsulotlar">Mahsulotlar</a>
+                    <a href="#catalog">Mahsulotlar</a>
                 </li>
                 <li>
                     <a href="#promo">Chegirmalar</a>
@@ -4453,14 +4525,7 @@ body.profile-page-open{background:#F6F3EF!important}
                     </div>
                 </div>
 
-                <button type="button" class="icon-button cart-nav" id="cartBtn" aria-label="Savatni ochish" aria-controls="cartPanel" aria-expanded="false">
-                    <svg viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M3 3h2l2.4 12.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/>
-                        <circle cx="10" cy="21" r="1"/>
-                        <circle cx="19" cy="21" r="1"/>
-                    </svg>
-                    <span class="cart-count" id="navCartCount" hidden>0</span>
-                </button>
+                @include('partials.cart-controls')
                 <button class="icon-button hamburger" id="hamburger" aria-label="Menyuni ochish" aria-expanded="false" title="Menyu">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M4 6h16M4 12h16M4 18h16"/>
@@ -4483,7 +4548,7 @@ body.profile-page-open{background:#F6F3EF!important}
                     @if($slide['type'] === 'video')
                         @php
                             $videoSrc = asset($slide['src']);
-                            $videoSrc .= (str_contains($videoSrc, '?') ? '&' : '?').'v=web2';
+                            $videoSrc .= (str_contains($videoSrc, '?') ? '&' : '?').'v=web3';
                         @endphp
                         <article class="hs-slide{{ $sIdx === 0 ? ' active' : '' }}" data-video>
                             <video class="hs-bg hs-video" poster="{{ asset($slide['thumb']) }}{{ str_starts_with(ltrim($slide['thumb'], '/'), 'assets/') ? '?v=img2' : '' }}" data-src="{{ $videoSrc }}" preload="none" playsinline webkit-playsinline muted></video>
@@ -4507,6 +4572,10 @@ body.profile-page-open{background:#F6F3EF!important}
                     @endif
                 @endforeach
 
+                <a class="studio-menu" href="#catalog">
+                    Menyuni ko‘rish
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+                </a>
                 <div class="hs-thumbs" aria-label="Slaydlar">
                     <div class="hs-thumb-window">
                         <div class="hs-thumb-track">
@@ -4535,7 +4604,7 @@ body.profile-page-open{background:#F6F3EF!important}
                     <p>Issiq kulchaning xushbo‘y ifori. Yangi pishiriqning qarsillashi. Davom ettirgimiz keladigan samimiy suhbat.</p>
                     <p class="ks-sub">Kichik quvonchlaringiz — Kulcha by Deya’da.</p>
                     <div class="ks-actions">
-                        <a class="ks-btn-primary" href="/mahsulotlar">
+                        <a class="ks-btn-primary" href="#catalog">
                             Menyuni ko‘rish
                             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
                         </a>
@@ -4604,7 +4673,8 @@ body.profile-page-open{background:#F6F3EF!important}
             </div>
         </section>
 
-        <!-- CATALOG -->
+        @include('partials.catalog-panel')
+
         <!-- AKSIYALAR -->
         <section class="section container promo-sec" id="promo">
             <div class="promo-banner reveal">
@@ -4720,7 +4790,7 @@ body.profile-page-open{background:#F6F3EF!important}
                     <em>Muhit uchun qoling.</em>
                 </h2>
                 <p>Iliq chiroqlar, yangi pishgan non ifori va oilaviy dasturxon kayfiyati. Faqat yaqinlaringiz bilan tashrif buyurish qoldi.</p>
-                <a class="kulcha-atmo-btn" href="/mahsulotlar">
+                <a class="kulcha-atmo-btn" href="#catalog">
                     Katalogni ko‘rish
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M7 7h10v10"/>
@@ -4738,7 +4808,7 @@ body.profile-page-open{background:#F6F3EF!important}
         <div class="cart-overlay" id="cartOverlay" aria-hidden="true"></div>
         <aside class="cart-panel" id="cartPanel" aria-label="Savat" aria-hidden="true">
             <div class="cart-header">
-                <h3><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>Buyurtmalar savati</h3>
+                <h3>Savat</h3>
                 <button class="cart-close" id="cartClose" type="button" aria-label="Savatni yopish">&times;</button>
             </div>
             <div class="cart-items" id="cartItems"></div>
@@ -4840,76 +4910,80 @@ body.profile-page-open{background:#F6F3EF!important}
         </section>
 
         <!-- PROFIL -->
+        @php
+            $accountDiscounts = app(\App\Services\OrderDiscounts::class);
+            $accountLoyalty = $accountDiscounts->loyaltySettings();
+            $accountBonus = auth()->check() ? $accountDiscounts->bonusBalance(auth()->user()) : 0;
+            $profileLink = auth()->guest() ? route('login') : (auth()->user()->is_admin ? route('dashboard') : '#profile-info');
+        @endphp
         <div class="prof-desk-backdrop" id="profDeskBackdrop" aria-hidden="true"></div>
         <section class="section container only-app app-hidden" id="profile">
-            <div class="prof-head"><div style="display:flex;align-items:center;gap:12px"><button type="button" class="prof-desk-back" id="profDesktopClose" aria-label="Bosh sahifaga qaytish"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg><span>Bosh sahifa</span></button><h2>Profil</h2></div><span class="prof-pill">Kulcha · Jizzax</span></div>
+            <div class="prof-heading">
+                <button type="button" class="prof-desk-back" id="profDesktopClose" aria-label="Bosh sahifaga qaytish">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    <span>Bosh sahifa</span>
+                </button>
+                <h2>Profil</h2>
+            </div>
 
-            <div class="prof-hero">
-                @auth
-                    <div class="prof-user">
-                        @if(auth()->user()->is_admin)
-                            <div class="prof-avatar-wrap">
-                                <div class="prof-avatar">
-                                    @if(auth()->user()->profile_photo)
-                                        <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}">
-                                    @else
-                                        {{ strtoupper(mb_substr(auth()->user()->name ?: 'K', 0, 1)) }}
-                                    @endif
-                                </div>
+            <div class="prof-overview">
+                <div class="prof-identity">
+                    @auth
+                        <a class="prof-user" href="{{ $profileLink }}">
+                            <div class="prof-avatar" aria-hidden="true">
+                                @if(auth()->user()->profile_photo)
+                                    <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="">
+                                @else
+                                    {{ mb_strtoupper(mb_substr(auth()->user()->name ?: 'K', 0, 1)) }}
+                                @endif
                             </div>
-                        @else
-                            <a class="prof-avatar-wrap" href="#profile-info" aria-label="Shaxsiy ma’lumotlar">
-                                <div class="prof-avatar">
-                                    @if(auth()->user()->profile_photo)
-                                        <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}">
-                                    @else
-                                        {{ strtoupper(mb_substr(auth()->user()->name ?: 'K', 0, 1)) }}
-                                    @endif
-                                </div>
+                            <div class="prof-user-meta">
+                                <h3>{{ auth()->user()->name }}</h3>
+                                <p>{{ auth()->user()->phone ?: auth()->user()->email }}</p>
+                            </div>
+                            @unless(auth()->user()->is_admin)
+                                <svg class="prof-pencil" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5 4 4M4 20l5-1L21 7a2.83 2.83 0 0 0-4-4L5 15z"/></svg>
+                            @endunless
+                        </a>
+                        @if($accountLoyalty['earn_percent'] > 0)
+                            <a class="prof-rewards" href="#bonus">
+                                <span>Bonuslarim <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+                                <strong id="profBonusValue">{{ number_format($accountBonus, 0, '.', ' ') }} so'm</strong>
                             </a>
                         @endif
-                        <div class="prof-user-meta">
-                            <span class="prof-kicker">Kulcha a’zosi</span>
-                            <h3>{{ auth()->user()->name }}</h3>
-                            <p>{{ auth()->user()->phone ?: auth()->user()->email }}</p>
-                        </div>
-                    </div>
-                @else
-                    <div class="prof-guest-title">Kulcha hisobiga kiring</div>
-                    <p class="prof-guest-sub">Buyurtmalarni kuzatish, manzillarni saqlash va chegirmalardan foydalanish uchun</p>
-                    <div class="prof-guest-actions">
-                        <a class="prof-guest-btn primary" href="{{ route('login') }}">Kirish</a>
-                        <a class="prof-guest-btn ghost" href="{{ route('register') }}">Ro‘yxatdan o‘tish</a>
-                    </div>
-                @endauth
-            </div>
-
-            <div class="prof-section-lbl">Hisob</div>
-            <div class="prof-list">
-                @auth
-                    @if(auth()->user()->is_admin)
-                        <a class="prof-row" href="{{ route('dashboard') }}"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
                     @else
-                        <a class="prof-row" href="#profile-info"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-                    @endif
-                @else
-                    <a class="prof-row" href="{{ route('login') }}"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-                @endauth
-                <a class="prof-row" href="#addresses"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="pr-text"><strong>Mening manzillarim</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-                <a class="prof-row" href="#orders"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg></span><span class="pr-text"><strong>Buyurtmalar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-                @auth
-                    @php
-                        $profileDiscounts = app(\App\Services\OrderDiscounts::class);
-                        $profileLoyalty = $profileDiscounts->loyaltySettings();
-                    @endphp
-                    @if($profileLoyalty['earn_percent'] > 0)
-                        <a class="prof-row" href="#bonus"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H8a2.5 2.5 0 1 1 0-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 1 0 0-5c-3 0-4 5-4 5z"/></svg></span><span class="pr-text"><strong>Bonuslarim</strong></span><span class="pr-val" id="profBonusValue">{{ number_format($profileDiscounts->bonusBalance(auth()->user()), 0, '.', ' ') }} so'm</span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-                    @endif
-                @endauth
+                        <div class="prof-guest-title">Kulcha hisobiga kiring</div>
+                        <p class="prof-guest-sub">Buyurtmalarni kuzatish, manzillarni saqlash va chegirmalardan foydalanish uchun</p>
+                        <div class="prof-guest-actions">
+                            <a class="prof-guest-btn primary" href="{{ route('login') }}">Kirish</a>
+                            <a class="prof-guest-btn ghost" href="{{ route('register') }}">Ro‘yxatdan o‘tish</a>
+                        </div>
+                    @endauth
+                </div>
+                <section class="profile-cart" id="profileCart" hidden aria-labelledby="profileCartTitle">
+                    <div class="profile-cart-head">
+                        <strong id="profileCartTitle">Savat</strong>
+                        <span id="profileCartTotal"></span>
+                    </div>
+                    <div id="profileCartItems"></div>
+                </section>
+                <div class="prof-list">
+                    <a class="prof-row" href="#orders">
+                        <span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14l1.5 13a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1zM8.5 10V6a3.5 3.5 0 0 1 7 0v4"/></svg></span>
+                        <span class="pr-text"><strong>Buyurtmalar</strong></span>
+                        <span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+                    </a>
+                    <a class="prof-row" href="#addresses">
+                        <span class="pr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/></svg></span>
+                        <span class="pr-text"><strong>Mening manzillarim</strong></span>
+                        <span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span>
+                    </a>
+                </div>
             </div>
 
-            <div class="prof-section-lbl">Sozlamalar</div>
+            <h3 class="prof-section-lbl">Sozlamalar</h3>
             <div class="prof-list prof-lang">
+                <a class="prof-row" href="{{ $profileLink }}"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
                 <button class="prof-row" type="button" id="profLangToggle" aria-expanded="false" aria-controls="profLangMenu"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span class="pr-text"><strong>Til</strong></span><span class="pr-val" id="profLangValue">O'zbekcha</span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
             </div>
             <div class="prof-lang-menu" id="profLangMenu" hidden>
@@ -4918,7 +4992,7 @@ body.profile-page-open{background:#F6F3EF!important}
                 <button type="button" data-prof-lang="en">English</button>
             </div>
 
-            <div class="prof-section-lbl">Yordam</div>
+            <h3 class="prof-section-lbl">Yordam</h3>
             <div class="prof-list">
                 <a class="prof-row" href="{{ route('orders.telegram') }}" target="_blank" rel="noopener noreferrer"><span class="pr-ic prof-tg-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 4.2 18.7 19.1c-.23 1.05-.84 1.3-1.7.81l-4.7-3.46-2.27 2.18c-.25.25-.46.46-.94.46l.34-4.78 8.7-7.86c.38-.34-.08-.52-.59-.19L6.98 12.7 2.4 11.27c-1-.31-1.02-.99.21-1.47L20.2 3.5c.83-.3 1.56.2 1.6.7Z"/></svg></span><span class="pr-text"><strong>Telegram</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
                 <a class="prof-row" href="#contact"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 18a19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 3.2 2 2 0 0 1 4.1 1h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></span><span class="pr-text"><strong>Biz bilan bog‘lanish</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
@@ -4928,7 +5002,10 @@ body.profile-page-open{background:#F6F3EF!important}
             @auth
                 <form method="POST" action="{{ route('logout') }}" class="prof-logout-bar">
                     @csrf
-                    <button type="submit">Hisobdan chiqish</button>
+                    <button type="submit">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3H4v18h6m-1-9h12m-5-5 5 5-5 5"/></svg>
+                        Hisobdan chiqish
+                    </button>
                 </form>
             @endauth
         </section>
@@ -4944,9 +5021,6 @@ body.profile-page-open{background:#F6F3EF!important}
         </section>
 
         @php
-            $accountDiscounts = app(\App\Services\OrderDiscounts::class);
-            $accountLoyalty = $accountDiscounts->loyaltySettings();
-            $accountBonus = auth()->check() ? $accountDiscounts->bonusBalance(auth()->user()) : 0;
             $infoPhone1 = $siteSettings['phone_primary'] ?? '+998 55 152 10 10';
             $infoPhone1Href = preg_replace('/[^\d+]/', '', $infoPhone1);
             $infoMinOrder = number_format((int) ($siteSettings['min_order_amount'] ?? 30000), 0, '.', ' ');
@@ -5006,19 +5080,38 @@ body.profile-page-open{background:#F6F3EF!important}
                 <h2>Mening manzillarim</h2>
             </div>
             <div class="account-card">
-                <p class="account-note">Saqlangan manzillar buyurtma berishda avtomatik to‘ldiriladi</p>
-                <div id="savedAddressesList" style="display:grid;gap:8px"></div>
-                <form id="addAddressForm" style="display:grid;gap:10px">
-                    <label class="profile-field">
-                        <span>Manzil nomi</span>
-                        <input type="text" id="addrLabelInput" placeholder="Masalan: Uy yoki Ishxona" maxlength="60" required>
-                    </label>
-                    <label class="profile-field">
-                        <span>To‘liq manzil</span>
-                        <input type="text" id="addrTextInput" placeholder="Masalan: Jizzax, Mustaqillik ko‘chasi, 12-uy" maxlength="255" required>
-                    </label>
-                    <button class="profile-save-btn" type="submit">Manzilni saqlash</button>
+                <div id="savedAddressesList"></div>
+                <form id="addAddressForm">
+                    <div class="kmap-preview" id="addrPreview" hidden></div>
+                    <button type="button" class="addr-pick" id="addrPickMap" aria-haspopup="dialog" aria-controls="kmapModal">
+                        <span class="addr-pick-label">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                            <span id="addrPickLabel">Xaritadan joyni belgilash</span>
+                        </span>
+                    </button>
+                    <div id="addrDetails" hidden>
+                        <label class="profile-field">
+                            <span>Manzil nomi</span>
+                            <input type="text" id="addrLabelInput" placeholder="Masalan: Uy yoki Ishxona" maxlength="40" required>
+                        </label>
+                        <label class="profile-field">
+                            <span>To‘liq manzil</span>
+                            <input type="text" id="addrTextInput" placeholder="Masalan: Jizzax, Mustaqillik ko‘chasi, 12-uy" minlength="4" maxlength="1000" required>
+                        </label>
+                        <p class="account-note">Uy yoki xonadon raqamini qo‘shing.</p>
+                        <button class="profile-save-btn" type="submit">Manzilni saqlash</button>
+                        <button id="addrCancel" type="button">Bekor qilish</button>
+                    </div>
                 </form>
+                <template id="addrRow">
+                    <div class="addr-row">
+                        <button type="button" class="addr-pin" aria-label="Xaritada o‘zgartirish" aria-haspopup="dialog">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        </button>
+                        <button type="button" class="addr-select"><strong></strong><em></em><small></small></button>
+                        <button type="button" class="addr-del">O‘chirish</button>
+                    </div>
+                </template>
             </div>
         </section>
 
@@ -5093,7 +5186,7 @@ body.profile-page-open{background:#F6F3EF!important}
             <div class="fmin-bottom">
                 <span>© <span id="currentYear">2026</span> Kulcha by Deya · <span>Barcha huquqlar himoyalangan</span></span>
                 <div class="fmin-links">
-                    <a href="/mahsulotlar">Mahsulotlar</a>
+                    <a href="#catalog">Mahsulotlar</a>
                     <a href="#gallery">Galereya</a>
                     <a href="#about">Biz haqimizda</a>
                     <a href="#contact">Aloqa</a>
@@ -5114,161 +5207,13 @@ body.profile-page-open{background:#F6F3EF!important}
 
     <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
 
-        <!-- BUYURTMA OYNASI -->
-    <div class="order-modal" id="orderModal" aria-hidden="true">
-        <div class="order-card" role="dialog" aria-modal="true" aria-label="Buyurtma">
-            <button class="order-close" id="orderClose" type="button" aria-label="Yopish">×</button>
-            <div id="orderFormView">
-                <h3>Buyurtmani rasmiylashtirish</h3>
-                <div class="order-form">
-                    @php
-                        $authUser = auth()->user();
-                        $hasAuthContact = $authUser && trim((string) $authUser->name) !== '' && trim((string) $authUser->phone) !== '';
-                    @endphp
-                    @if($hasAuthContact)
-                        <div id="ofContactSummary" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border-radius:12px;background:var(--surface-strong);border:1px solid var(--border);font-size:13px">
-                            <div style="min-width:0"><span style="color:var(--text-muted);font-weight:700">Buyurtmachi:</span> <strong>{{ $authUser->name }}</strong> · <span style="white-space:nowrap">{{ $authUser->phone }}</span></div>
-                            <button type="button" onclick="document.getElementById('ofContactFields').hidden=false;document.getElementById('ofContactSummary').hidden=true;" style="border:0;background:none;color:#8E1B12;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap">O‘zgartirish</button>
-                        </div>
-                    @endif
-                    <div id="ofContactFields" style="display:grid;gap:12px" @if($hasAuthContact) hidden @endif>
-                        <label class="of-field">Ismingiz
-                            <input id="ofName" type="text" value="{{ $authUser?->name ?? '' }}" placeholder="Ism familiya" autocomplete="name">
-                            <span class="of-error" role="alert">Mana shu joyni to'ldirmadingiz</span>
-                        </label>
-                        <label class="of-field">Telefon
-                            <input id="ofPhone" type="tel" value="{{ $authUser?->phone ?: '+998 ' }}" placeholder="+998 __ ___ __ __" autocomplete="tel">
-                            <span class="of-error" role="alert">Mana shu joyni to'ldirmadingiz</span>
-                        </label>
-                    </div>
-                    <div class="of-row">
-                        <button type="button" class="of-opt active" data-delivery="delivery">Yetkazib berish</button>
-                        <button type="button" class="of-opt" data-delivery="pickup">Olib ketish</button>
-                    </div>
-                    <div id="ofBranchWrap" class="of-row" hidden>
-                        <button type="button" class="of-opt active" data-branch="oratepalik">O‘ratepalik</button>
-                        <button type="button" class="of-opt" data-branch="orom_bozor">Orom bozor</button>
-                    </div>
-                    <div id="ofAddrWrap" class="of-location-wrap">
-                        @include('partials.checkout-addresses')
-                        <label class="of-field">Yetkazib berish manzili
-                            <input id="ofAddr" type="text" placeholder="Xaritadan joyni tanlang, keyin uy/xonadonni qo'shing" autocomplete="street-address">
-                        </label>
-                        <button type="button" class="of-location-btn" id="ofGetLocation"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>Turgan joyimni aniqlash</button>
-                        <button type="button" class="of-location-btn" id="ofPickMap"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Xaritadan joyni belgilash</button>
-                        <div class="kmap-preview" id="ofMapPreview" hidden></div>
-                        <div class="of-location-status" id="ofLocationStatus" aria-live="polite">Buyurtma yetkaziladigan joyni xaritadan qidirib, belgilang.</div>
-                        <a id="ofMapLink" class="of-map-link" href="#" target="_blank" rel="noopener" hidden>Xaritada joylashuvni ko'rish</a>
-                        <div class="of-error" role="alert">Mana shu joyni to'ldirmadingiz — xaritadan yetkazib berish joyini belgilang</div>
-                    </div>
-                    <div class="of-row" id="ofTimingRow">
-                        <button type="button" class="of-opt active" data-timing="now">Hozir</button>
-                        <button type="button" class="of-opt" data-timing="preorder">Oldindan buyurtma</button>
-                    </div>
-                    <div id="ofPreorderWrap" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border-radius:14px;background:rgba(200,146,59,.08);border:1px solid rgba(107,74,50,.14)">
-                        <label class="of-field" style="margin:0">Yetkazib berish sanasi
-                            <input id="ofPreDate" type="date">
-                        </label>
-                        <label class="of-field" style="margin:0">Vaqti
-                            <select id="ofPreTime" style="width:100%;height:42px;padding:0 12px;border-radius:10px;border:1px solid rgba(107,74,50,.2);background:var(--surface,#fff);color:inherit;font:inherit">
-                                <option value="09:00">09:00</option>
-                                <option value="10:00">10:00</option>
-                                <option value="11:00">11:00</option>
-                                <option value="12:00">12:00</option>
-                                <option value="13:00">13:00</option>
-                                <option value="14:00">14:00</option>
-                                <option value="15:00">15:00</option>
-                                <option value="16:00">16:00</option>
-                                <option value="17:00">17:00</option>
-                                <option value="18:00" selected>18:00</option>
-                                <option value="19:00">19:00</option>
-                                <option value="20:00">20:00</option>
-                                <option value="21:00">21:00</option>
-                                <option value="22:00">22:00</option>
-                                <option value="23:00">23:00</option>
-                            </select>
-                        </label>
-                        <div style="grid-column:1/-1;font-size:12px;color:var(--text-muted,#7A6D60)">Tortlar va bayram buyurtmalari uchun qulay sana hamda vaqtni belgilang.</div>
-                    </div>
-                    <label class="of-field">Izoh (ixtiyoriy)
-                        <input id="ofNote" type="text" placeholder="Qo'shimcha izoh">
-                    </label>
-                    <div class="of-row" id="ofPayRow">
-                        <button type="button" class="of-opt active" data-pay="cash">Naqd (borganda)</button>
-                        <button type="button" class="of-opt" data-pay="card">Karta (borganda)</button>
-                        <button type="button" class="of-opt" data-pay="click">QR (borganda)</button>
-                    </div>
-                    <div class="of-card" id="ofPayNote">Buyurtma yetkazib berilganda tanlangan usulda to‘lov qilasiz. Oldindan to‘lash shart emas.</div>
-                    @include('partials.checkout-discounts')
-                    <div class="of-summary" id="ofSummary"></div>
-                    <div class="of-total"><span>Jami</span><b id="ofTotal">0 so'm</b></div>
-                    <input type="text" id="ofWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
-                    <button class="btn btn-primary" id="ofSubmit" type="button">Buyurtma berish</button>
-                    <p style="font-size:12px;color:var(--text-muted);text-align:center">Minimal buyurtma: {{ number_format($siteSettings['min_order_amount'] ?? 30000, 0, '.', ' ') }} so'm @if(($siteSettings['delivery_fee'] ?? 0) > 0) · Yetkazish: {{ number_format($siteSettings['delivery_fee'], 0, '.', ' ') }} so'm · {{ number_format($siteSettings['free_delivery_from'] ?? 200000, 0, '.', ' ') }} so'mdan yuqori buyurtmaga bepul @endif</p>
-                </div>
-            </div>
-            <div id="orderDoneView" hidden>
-                <div class="order-done">
-                    <div class="done-art" style="background:#FAF6EE;border:1px solid rgba(90,38,16,.12)"><img src="{{ asset('assets/images/kulcha-logo.png') }}" alt="Kulcha" style="width:62px;height:62px;object-fit:contain"></div>
-                    <h3>Buyurtmangiz qabul qilindi!</h3>
-                    <span class="done-code">Buyurtma raqami: <b id="ofCode">—</b></span>
-                    <div class="done-box" id="ofDoneSummary"></div>
-                    <div class="done-actions">
-                        <a class="btn" id="ofTelegramLink" href="{{ route('orders.telegram') }}" target="_blank" rel="noopener noreferrer" style="background:#229ED9;color:#fff;flex-basis:100%"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22 11 13 2 9 22 2z"/></svg>Telegramda kuzatish</a>
-                        <a class="btn btn-primary" id="ofTrackLink" href="{{ route('orders.track') }}">Saytda kuzatish</a>
-                        <button class="btn done-again" id="ofAgain" type="button">Katalogga qaytish</button>
-                        <button class="btn done-again" id="ofDone" type="button">Yopish</button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- XARITADAN JOY TANLASH -->
-    <div class="kmap-modal" id="kmapModal" aria-hidden="true">
-        <div class="kmap-card" role="dialog" aria-modal="true" aria-label="Xaritadan joy tanlash">
-            <button class="kmap-close" id="kmapClose" type="button" aria-label="Yopish">×</button>
-            <h3>Yetkazib berish joyini belgilang</h3>
-            <div class="kmap-search">
-                <input id="kmapSearchInput" type="search" placeholder="Ko'cha, mo'ljal yoki joy nomi..." autocomplete="off">
-                <button type="button" class="kmap-search-btn" id="kmapSearchBtn">Qidirish</button>
-                <button type="button" class="kmap-search-btn kmap-gps" id="kmapGps" title="Mening joylashuvim" aria-label="Mening joylashuvim"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></button>
-            </div>
-            <div class="kmap-results" id="kmapResults" hidden></div>
-            <div class="kmap-map" id="kmapMap"></div>
-            <div class="kmap-info">
-                <div class="kmap-addr" id="kmapAddr">Xaritada joyni bosing yoki pinni suring.</div>
-                <small>Pinni aniq uyingiz oldiga qo'ying.</small>
-            </div>
-            <div class="kmap-actions">
-                <button type="button" class="btn kmap-cancel" id="kmapCancel">Bekor qilish</button>
-                <button type="button" class="btn btn-primary" id="kmapConfirm" disabled>Shu joyni tanlash</button>
-            </div>
-        </div>
-    </div>
+    @include('partials.order-modal')
 
     <!-- MOBIL PASTKI MENYU (faqat ro'yxatdan o'tgan mijozlarga) -->
-    @auth
-    <nav class="mob-nav" id="mobNav" aria-label="Mobil menyu">
-        <a href="#home" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Asosiy</span></a>
-        <a href="/mahsulotlar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.6 13.11 5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11Z"/><path d="m10.5 9.5-1-2.29C9.2 6.48 8.8 6 8 6H4.5C2.79 6 2 6.5 2 8.5a7.71 7.71 0 0 0 2 4.83"/><path d="M8 6c0-1.55.24-4-2-4-2 0-2.5 2.17-2.5 4"/><path d="m14.5 13.5 2.29 1c.73.3 1.21.7 1.21 1.5v3.5c0 1.71-.5 2.5-2.5 2.5a7.71 7.71 0 0 1-4.83-2"/><path d="M18 16c1.55 0 4-.24 4 2 0 2-2.17 2.5-4 2.5"/></svg><span>Katalog</span></a>
-        <button class="mob-cart" id="mobCartBtn" type="button" aria-label="Savatni ochish">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-            <span class="mob-cart-count" id="mobCartCount" hidden>0</span>
-        </button>
-        <a href="#promo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a1.2 1.2 0 0 1 0 1.8Z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg><span>Chegirmalar</span></a>
-        @if(auth()->user()->is_admin)
-            <a href="{{ route('dashboard') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg><span>Admin</span></a>
-        @elseif(auth()->user()->is_courier)
-            <a href="{{ route('courier.dashboard') }}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg><span>Kuryer</span></a>
-        @else
-            <a href="#profile" aria-label="Profil">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg>
-                <span>Profil</span>
-            </a>
-        @endif
-    </nav>
-    @endauth
+    @include('partials.mobile-nav', ['mobActive' => 'home', 'homeHref' => '#home', 'catalogHref' => '#catalog', 'promoHref' => '#promo', 'profileHref' => '#profile'])
+    <link rel="stylesheet" href="{{ asset('assets/kulcha-mob-nav.css') }}?v={{ filemtime(public_path('assets/kulcha-mob-nav.css')) }}">
+    <script src="{{ asset('assets/kulcha-catalog.js') }}?v={{ filemtime(public_path('assets/kulcha-catalog.js')) }}" defer></script>
+    <script src="{{ asset('assets/kulcha-mob-nav.js') }}?v={{ filemtime(public_path('assets/kulcha-mob-nav.js')) }}" defer></script>
 
 @php
     $dbPromos = collect($dbPromos ?? $promoProducts ?? $promos ?? [])->map(function ($d) {
@@ -5511,6 +5456,15 @@ body.profile-page-open{background:#F6F3EF!important}
             "Faol": "Активные",
             "Yakunlangan": "Завершённые",
             "Buyurtmachi:": "Заказчик:",
+            "Savat": "Корзина",
+            "Turgan joyim": "Моё место",
+            "Xaritadan tanlash": "На карте",
+            "Buyurtma vaqti": "Время заказа",
+            "To‘lov usuli": "Способ оплаты",
+            "Naqd": "Наличные",
+            "Karta": "Карта",
+            "Buyurtmani olganingizda to‘laysiz.": "Оплата при получении.",
+            "Buyurtma tarkibi": "Состав заказа",
             "O‘zgartirish": "Изменить",
             "Ismingiz": "Ваше имя",
             "Mana shu joyni to'ldirmadingiz": "Вы не заполнили это поле",
@@ -5541,13 +5495,23 @@ body.profile-page-open{background:#F6F3EF!important}
             "Buyurtma raqami:": "Номер заказа:",
             "Telegramda kuzatish": "Отслеживать в Telegram",
             "Saytda kuzatish": "Отслеживать на сайте",
+            "Buyurtmani bekor qilish": "Отменить заказ",
             "Katalogga qaytish": "Вернуться в каталог",
             "Yopish": "Закрыть",
             "Yetkazib berish joyini belgilang": "Укажите адрес доставки",
             "Qidirish": "Поиск",
             "Xaritada joyni bosing yoki pinni suring.": "Нажмите на карту или перетащите метку.",
             "Koordinatalar: —": "Координаты: —",
-            "Pinni aniq uyingiz oldiga qo'ying.": "Поставьте метку точно у вашего дома.",
+            "Xaritani surib, uyingizni belgi ostiga keltiring.": "Передвиньте карту так, чтобы метка оказалась над вашим домом.",
+            "Xaritada o‘zgartirish": "Изменить на карте",
+            "Uy yoki xonadon raqamini qo‘shing.": "Добавьте номер дома или квартиры.",
+            "Uy": "Дом",
+            "Asosiy manzil": "Основной адрес",
+            "O‘chirish": "Удалить",
+            "Manzilni saqlab bo‘lmadi": "Не удалось сохранить адрес",
+            "Bu nom band. Boshqa nom kiriting.": "Это название уже занято. Введите другое.",
+            "Manzilni o‘chirib bo‘lmadi": "Не удалось удалить адрес",
+            "Manzil aniqlanmoqda...": "Определяем адрес...",
             "Bekor qilish": "Отмена",
             "Shu joyni tanlash": "Выбрать это место",
             "Profilni tahrirlash": "Редактировать профиль",
@@ -5742,6 +5706,15 @@ body.profile-page-open{background:#F6F3EF!important}
             "Faol": "Active",
             "Yakunlangan": "Completed",
             "Buyurtmachi:": "Customer:",
+            "Savat": "Cart",
+            "Turgan joyim": "My location",
+            "Xaritadan tanlash": "Pick on map",
+            "Buyurtma vaqti": "Order time",
+            "To‘lov usuli": "Payment method",
+            "Naqd": "Cash",
+            "Karta": "Card",
+            "Buyurtmani olganingizda to‘laysiz.": "Pay when you receive your order.",
+            "Buyurtma tarkibi": "Order summary",
             "O‘zgartirish": "Change",
             "Ismingiz": "Your name",
             "Mana shu joyni to'ldirmadingiz": "Please fill in this field",
@@ -5772,13 +5745,23 @@ body.profile-page-open{background:#F6F3EF!important}
             "Buyurtma raqami:": "Order number:",
             "Telegramda kuzatish": "Track in Telegram",
             "Saytda kuzatish": "Track on website",
+            "Buyurtmani bekor qilish": "Cancel order",
             "Katalogga qaytish": "Back to catalog",
             "Yopish": "Close",
             "Yetkazib berish joyini belgilang": "Select delivery location",
             "Qidirish": "Search",
             "Xaritada joyni bosing yoki pinni suring.": "Tap the map or drag the pin.",
             "Koordinatalar: —": "Coordinates: —",
-            "Pinni aniq uyingiz oldiga qo'ying.": "Place the pin right in front of your building.",
+            "Xaritani surib, uyingizni belgi ostiga keltiring.": "Move the map until the pin is over your home.",
+            "Xaritada o‘zgartirish": "Change on map",
+            "Uy yoki xonadon raqamini qo‘shing.": "Add your house or apartment number.",
+            "Uy": "Home",
+            "Asosiy manzil": "Primary address",
+            "O‘chirish": "Delete",
+            "Manzilni saqlab bo‘lmadi": "Could not save the address",
+            "Bu nom band. Boshqa nom kiriting.": "This name is taken. Enter another name.",
+            "Manzilni o‘chirib bo‘lmadi": "Could not delete the address",
+            "Manzil aniqlanmoqda...": "Finding address...",
             "Bekor qilish": "Cancel",
             "Shu joyni tanlash": "Select this spot",
             "Profilni tahrirlash": "Edit profile",
@@ -6581,7 +6564,6 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     const promoGrid = $("#promoGrid");
     const chipsEl = $("#catChips");
     const productSearch = $("#productSearch");
-    let selectedQuantities = {};
     let cart = [];
 
     try {
@@ -6606,13 +6588,12 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     function productCardHTML(product) {
         const on = isPromoOn();
         const sale = on && !!product.promo;
-        const quantity = selectedQuantities[product.id] || 1;
         const priceHTML = sale
             ? `<div class="product-price sale-price"><s>${formatPrice(product.price)}</s><b>${formatPrice(salePrice(product))}</b><span class="sale-badge">−${salePct(product)}%</span></div>`
             : `<div class="product-price">${formatPrice(product.price)}</div>${product.promo ? `<span class="sale-soon">18:00 dan −${salePct(product)}%</span>` : ""}`;
         return `<article class="product-card" data-card-id="${product.id}">
                     <div class="product-image">
-                      <img src="${product.image}" alt="${product.name}" loading="lazy">
+                      <img src="${product.image}" alt="${product.name}" loading="eager">
                       <span class="product-label">${tr(locField(product, "label"))}</span>
                       ${sale ? `<span class="sale-flag">−${salePct(product)}%</span>` : ""}
                     </div>
@@ -6620,14 +6601,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                       <h3>${tr(locField(product, "name"))}</h3>
                       <p>${tr(locField(product, "description"))}</p>
                       ${priceHTML}
-                      <div class="product-footer">
-                        <div class="quantity">
-                          <button type="button" data-action="decrease" data-id="${product.id}" aria-label="Miqdorni kamaytirish">−</button>
-                          <span>${quantity}</span>
-                          <button type="button" data-action="increase" data-id="${product.id}" aria-label="Miqdorni oshirish">+</button>
-                        </div>
-                        <button class="add-cart" type="button" data-action="add" data-id="${product.id}" aria-label="${product.name} savatga qo'shish">+</button>
-                      </div>
+                      <div class="product-footer">${cartControls.markup(product.id)}</div>
                     </div>
                 </article>`;
     }
@@ -6652,6 +6626,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         promoGrid.innerHTML = promoItems.map(productCardHTML).join("");
         $$("img", promoGrid).forEach(img => img.addEventListener("error", () => imageFallback(img), { once: true }));
         translateDOM(promoGrid);
+        cartControls.sync(cart);
         updatePromoTimer();
     }
 
@@ -6713,28 +6688,14 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
 
     if (productSearch) productSearch.addEventListener("input", e => renderProducts(e.target.value));
 
-    document.addEventListener("click", e => {
-        const btn = e.target.closest("[data-action]");
-        if (!btn || !btn.closest("#catalogSections, #promoGrid"))
-            return;
-        const id = Number(btn.dataset.id);
-        const action = btn.dataset.action;
-        const current = selectedQuantities[id] || 1;
-        if (action === "increase" || action === "decrease") {
-            selectedQuantities[id] = action === "increase" ? Math.min(current + 1, 99) : Math.max(current - 1, 1);
-            const card = btn.closest(".product-card");
-            const span = card && card.querySelector(".quantity span");
-            if (span)
-                span.textContent = selectedQuantities[id];
-        }
-        if (action === "add")
-            addToCart(id, selectedQuantities[id] || 1);
+    cartControls.bind((id, step) => {
+        if (step > 0) addToCart(id);
+        else updateCartQuantity(id, step);
     });
 
     /* 09. CART */
     const cartItems = $("#cartItems");
     const cartTotal = $("#cartTotal");
-    const navCartCount = $("#navCartCount");
     const cartBtn = $("#cartBtn");
     const cartPanel = $("#cartPanel");
     const cartOverlay = $("#cartOverlay");
@@ -6829,8 +6790,12 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         });
     })();
     document.addEventListener("keydown", e => {
-        if (e.key === "Escape" && cartPanel.classList.contains("open"))
+        if (e.key !== "Escape" || $("#kmapModal").classList.contains("open")) return;
+        if (orderModal.classList.contains("open")) {
+            closeOrderModal();
+        } else if (cartPanel.classList.contains("open")) {
             closeCart();
+        }
     });
 
     const saveCart = () => safeStorageSet(CONFIG.storageCart, JSON.stringify(cart));
@@ -6872,18 +6837,42 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         renderCart();
     }
 
+    function renderProfileCart(totalPrice) {
+        const section = $("#profileCart");
+        const list = $("#profileCartItems");
+        section.hidden = cart.length === 0;
+        $("#profileCartTotal").textContent = formatPrice(totalPrice);
+        for (const row of Array.from(list.children)) {
+            if (!cart.some(item => item.id === Number(row.dataset.id))) row.remove();
+        }
+        for (const item of cart) {
+            const product = PRODUCTS.find(p => p.id === item.id);
+            if (!product) continue;
+            let row = list.querySelector(`[data-id="${item.id}"]`);
+            if (!row) {
+                row = document.createElement("div");
+                row.className = "profile-cart-item";
+                row.dataset.id = item.id;
+                row.innerHTML = `<img alt=""><div class="profile-cart-copy"><span class="profile-cart-name"></span><span class="profile-cart-price"></span></div>${cartControls.markup(item.id)}`;
+                row.querySelector("img").src = product.image;
+                list.appendChild(row);
+            }
+            const name = locField(product, "name");
+            row.querySelector("img").alt = name;
+            row.querySelector(".profile-cart-name").textContent = name;
+            row.querySelector(".profile-cart-price").textContent = formatPrice(priceOf(product) * item.quantity);
+        }
+    }
+
     function renderCart() {
         cartItems.innerHTML = "";
-        const totalCount = cart.reduce((s, i) => s + i.quantity, 0);
         const totalPrice = cart.reduce((s, i) => {
             const p = PRODUCTS.find(x => x.id === i.id);
             return s + (p ? priceOf(p) * i.quantity : 0);
         }, 0);
 
-        navCartCount.textContent = totalCount;
-        navCartCount.hidden = totalCount === 0;
-        const mobCount = $("#mobCartCount");
-        if (mobCount) { mobCount.textContent = totalCount; mobCount.hidden = totalCount === 0; }
+        renderProfileCart(totalPrice);
+        cartControls.sync(cart);
         cartTotal.textContent = formatPrice(totalPrice);
 
         const cartFooter = $(".cart-footer");
@@ -6935,7 +6924,9 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             $("#cartPanel").classList.remove("open");
             document.querySelector("#cartOverlay").classList.remove("open");
             document.body.style.overflow = "";
-            document.querySelector("#promo").scrollIntoView({ behavior: "smooth" });
+            const catalogLink = document.querySelector('#mobNav a[href="#catalog"], a[href="#catalog"]');
+            if (catalogLink) catalogLink.click();
+            else location.hash = "catalog";
             return;
         }
         const btn = e.target.closest("[data-cart-action]");
@@ -6980,14 +6971,6 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         btn.addEventListener("click", () => {
             payMode = btn.dataset.pay || "cash";
             $$("#ofPayRow [data-pay]").forEach(b => b.classList.toggle("active", b === btn));
-            const noteEl = $("#ofPayNote");
-            if (noteEl) {
-                noteEl.textContent = payMode === "click"
-                    ? "Kuryer yetkazib berganda QR-kodni ko‘rsatadi. Oldindan to‘lash shart emas."
-                    : payMode === "card"
-                        ? "Kuryer yetkazib berganda karta orqali to‘lov qilasiz."
-                        : "Buyurtma yetkazib berilganda naqd pul bilan to‘lov qilasiz.";
-            }
         });
     });
 
@@ -7022,7 +7005,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     const KULCHA_LOGIN_URL = @json(route('login'));
     function redirectToLoginForCheckout() {
         toast("Buyurtma berish uchun hisobingizga kiring");
-        const ret = encodeURIComponent(window.location.pathname || '/');
+        const ret = encodeURIComponent((window.location.pathname || "/") + window.location.search + window.location.hash);
         window.location.href = KULCHA_LOGIN_URL + "?checkout=1&return_to=" + ret;
     }
     function openOrderModal() {
@@ -7039,13 +7022,16 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         renderOrderSummary();
         orderModal.classList.add("open");
         orderModal.setAttribute("aria-hidden", "false");
+        orderFormView.querySelector(".order-form").scrollTop = 0;
+        $("#orderClose").focus({ preventScroll: true });
         document.body.style.overflow = "hidden";
-        if (window.kulchaAddresses && deliveryMode === "delivery") window.kulchaAddresses.opened();
+        if (deliveryMode === "delivery") restoreDeliveryAddress();
     }
     function closeOrderModal() {
         orderModal.classList.remove("open");
         orderModal.setAttribute("aria-hidden", "true");
-        document.body.style.overflow = "";
+        document.body.style.overflow = cartPanel.classList.contains("open") ? "hidden" : "";
+        if (cartPanel.classList.contains("open")) $("#checkoutBtn").focus({ preventScroll: true });
     }
     $("#checkoutBtn").addEventListener("click", () => {
         const sub = cart.reduce((s, i) => {
@@ -7059,7 +7045,11 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         openOrderModal();
     });
     if (KULCHA_IS_AUTH && new URLSearchParams(window.location.search).get("open_checkout") === "1") {
-        if (history.replaceState) history.replaceState(null, "", window.location.pathname);
+        if (history.replaceState) {
+            const kept = new URL(window.location.href);
+            kept.searchParams.delete("open_checkout");
+            history.replaceState(null, "", kept.pathname + kept.search + kept.hash);
+        }
         setTimeout(() => { if (cart.length) openOrderModal(); }, 250);
     }
     $("#orderClose").addEventListener("click", closeOrderModal);
@@ -7079,8 +7069,8 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     const KMAP = {
         center: [40.14001, 67.83093],   // Jizzax
         zoom: 15,
-        map: null, marker: null,
-        preview: null, previewMarker: null,
+        map: null, onPick: null, opener: null,
+        previews: new WeakMap(),
         lat: null, lng: null, addr: "",
         reqId: 0
     };
@@ -7092,7 +7082,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     const kmapSearchBtn = $("#kmapSearchBtn");
     const kmapGps = $("#kmapGps");
     const kmapTiles = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-    const kmapAttr = "&copy; OpenStreetMap";
+    const kmapAttr = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>';
     let leafletLoadPromise = null;
 
     // Xarita kutubxonasini bosh sahifa yuklanishini sekinlashtirmaslik uchun talab bo'lganda yuklaymiz.
@@ -7158,73 +7148,101 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         wrap.appendChild(pin);
     }
     let kmapMoveDebounce = null;
-    async function kmapOpen() {
+    let kmapSession = 0;
+    async function kmapOpen(initial, onPick) {
+        const session = ++kmapSession;
+        const opener = document.activeElement;
         try {
             await loadLeaflet();
         } catch (error) {
             toast("Xarita yuklanmadi. Internetni tekshirib, qayta urinib ko'ring.");
             return;
         }
+        if (session !== kmapSession) return;
+        KMAP.onPick = onPick;
+        KMAP.opener = opener;
+        kmapSearchInput.value = "";
         kmapModal.classList.add("open");
         kmapModal.setAttribute("aria-hidden", "false");
+        $("#kmapClose").focus({preventScroll: true});
         kmapEnsureCenterPin();
         const centerPin = $("#kmapMap .kmap-center-pin");
         if (!KMAP.map) {
-            KMAP.map = L.map("kmapMap").setView(KMAP.center, KMAP.zoom);
+            KMAP.map = L.map("kmapMap", { dragging: true, touchZoom: true });
             L.tileLayer(kmapTiles, { maxZoom: 19, attribution: kmapAttr }).addTo(KMAP.map);
             KMAP.map.on("click", e => KMAP.map.panTo(e.latlng));
-            KMAP.map.on("movestart", () => { if (centerPin) centerPin.classList.add("moving"); });
+            KMAP.map.on("movestart", () => {
+                kmapResults.hidden = true;
+                clearTimeout(kmapMoveDebounce);
+                KMAP.reqId++;
+                kmapAddrEl.textContent = "";
+                kmapConfirmBtn.disabled = true;
+                centerPin.classList.add("moving");
+            });
             KMAP.map.on("moveend", () => {
-                if (centerPin) centerPin.classList.remove("moving");
-                const c = KMAP.map.getCenter();
+                centerPin.classList.remove("moving");
+                if (!kmapModal.classList.contains("open")) return;
+                const c = KMAP.map.getCenter().wrap();
+                if (KMAP.addr && c.distanceTo([KMAP.lat, KMAP.lng]) < 1) {
+                    kmapAddrEl.textContent = KMAP.addr;
+                    kmapConfirmBtn.disabled = false;
+                    return;
+                }
                 KMAP.lat = c.lat;
                 KMAP.lng = c.lng;
-                kmapConfirmBtn.disabled = false;
+                KMAP.addr = "";
+                kmapAddrEl.textContent = tr("Manzil aniqlanmoqda...");
                 clearTimeout(kmapMoveDebounce);
-                kmapMoveDebounce = setTimeout(() => kmapReverse(c.lat, c.lng), 350);
+                kmapMoveDebounce = setTimeout(() => kmapReverse(c.lat, c.lng), 1000);
             });
         }
-        setTimeout(() => {
-            KMAP.map.invalidateSize();
-            if (KMAP.marker) { KMAP.map.removeLayer(KMAP.marker); KMAP.marker = null; }
-            if (orderLatitude !== null && orderLongitude !== null) {
-                KMAP.map.setView([orderLatitude, orderLongitude], 17, { animate: false });
-                KMAP.lat = orderLatitude;
-                KMAP.lng = orderLongitude;
-                KMAP.addr = ofAddr.value.trim();
-                kmapAddrEl.textContent = KMAP.addr || "Tanlangan joy";
-                kmapConfirmBtn.disabled = false;
-            } else {
-                const c = KMAP.map.getCenter();
-                KMAP.lat = c.lat;
-                KMAP.lng = c.lng;
-                kmapConfirmBtn.disabled = false;
-                kmapAddrEl.textContent = "Xaritani suring — pin markazda turadi.";
-            }
-        }, 60);
+        KMAP.map.invalidateSize({pan: false});
+        if (initial) kmapSetPoint(initial.latitude, initial.longitude, initial.address);
+        else kmapSetPoint(...KMAP.center, "", KMAP.zoom);
+    }
+
+    function openCheckoutMap() {
+        const initial = orderLatitude === null ? null : {
+            latitude: orderLatitude, longitude: orderLongitude, address: ofAddr.value.trim()
+        };
+        kmapOpen(initial, applyCheckoutPoint);
     }
 
     function kmapClose() {
+        kmapSession++;
+        KMAP.reqId++;
+        clearTimeout(kmapMoveDebounce);
+        KMAP.onPick = null;
+        KMAP.addr = "";
+        KMAP.opener?.focus({preventScroll: true});
         kmapModal.classList.remove("open");
         kmapModal.setAttribute("aria-hidden", "true");
         kmapResults.hidden = true;
+        kmapSearchBtn.disabled = kmapGps.disabled = false;
     }
 
-    function kmapSetPoint(lat, lng, reverse) {
+    function kmapSetPoint(lat, lng, address = "", zoom = 17) {
+        KMAP.map.setView([lat, lng], zoom, {animate: false});
+        clearTimeout(kmapMoveDebounce);
+        KMAP.reqId++;
         KMAP.lat = lat;
         KMAP.lng = lng;
-        if (KMAP.map) KMAP.map.setView([lat, lng], Math.max(KMAP.map.getZoom(), 16));
-        kmapConfirmBtn.disabled = false;
-        if (reverse) kmapReverse(lat, lng);
+        KMAP.addr = address;
+        kmapAddrEl.textContent = address;
+        kmapConfirmBtn.disabled = !address;
+        if (!address) kmapReverse(lat, lng);
     }
 
     async function kmapReverse(lat, lng) {
         const id = ++KMAP.reqId;
         KMAP.addr = "";
-        kmapAddrEl.textContent = "Manzil aniqlanmoqda...";
+        kmapAddrEl.textContent = tr("Manzil aniqlanmoqda...");
         kmapConfirmBtn.disabled = true;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4000);
         try {
             const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&accept-language=uz&lat=${lat}&lon=${lng}`, {
+                signal: controller.signal,
                 headers: { "Accept": "application/json" }
             });
             if (!res.ok) throw new Error("reverse " + res.status);
@@ -7234,12 +7252,15 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         } catch (err) {
             if (id !== KMAP.reqId) return;
             KMAP.addr = "";
+        } finally {
+            clearTimeout(timeout);
         }
-        kmapAddrEl.textContent = KMAP.addr || `Tanlangan nuqta: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+        kmapAddrEl.textContent = KMAP.addr || `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
         kmapConfirmBtn.disabled = false;
     }
 
     async function kmapSearch() {
+        const session = kmapSession;
         const q = kmapSearchInput.value.trim();
         if (q.length < 3) {
             toast("Kamida 3 ta harf kiriting");
@@ -7253,6 +7274,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             const res = await fetch(url, { headers: { "Accept": "application/json" } });
             if (!res.ok) throw new Error("search " + res.status);
             const list = await res.json();
+            if (session !== kmapSession) return;
             kmapResults.replaceChildren();
             if (!list.length) {
                 kmapResults.appendChild(Object.assign(document.createElement("div"), { className: "kmap-empty", textContent: "Hech narsa topilmadi. Boshqacha yozib ko'ring yoki xaritadan bosing." }));
@@ -7266,18 +7288,17 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 btn.className = "kmap-result";
                 btn.textContent = r.display_name || label;
                 btn.addEventListener("click", () => {
-                    KMAP.map.setView([lat, lng], 17);
-                    kmapSetPoint(lat, lng, false);
-                    KMAP.addr = label;
-                    kmapAddrEl.textContent = label || `Tanlangan nuqta: ${lat.toFixed(5)}, ${lng.toFixed(5)}`;
                     kmapResults.hidden = true;
+                    KMAP.map.invalidateSize({pan: false});
+                    kmapSetPoint(lat, lng, label);
                 });
                 kmapResults.appendChild(btn);
             });
         } catch (err) {
+            if (session !== kmapSession) return;
             kmapResults.replaceChildren(Object.assign(document.createElement("div"), { className: "kmap-empty", textContent: "Qidirib bo'lmadi. Internetni tekshiring yoki xaritadan bosing." }));
         } finally {
-            kmapSearchBtn.disabled = false;
+            if (session === kmapSession) kmapSearchBtn.disabled = false;
         }
     }
 
@@ -7287,12 +7308,14 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             return;
         }
         kmapGps.disabled = true;
+        const session = kmapSession;
         navigator.geolocation.getCurrentPosition(pos => {
+            if (session !== kmapSession) return;
             const lat = pos.coords.latitude, lng = pos.coords.longitude;
-            KMAP.map.setView([lat, lng], 17);
-            kmapSetPoint(lat, lng, true);
+            kmapSetPoint(lat, lng);
             kmapGps.disabled = false;
         }, err => {
+            if (session !== kmapSession) return;
             let msg = "Joylashuvni aniqlab bo'lmadi. Xaritadan o'zingiz belgilang.";
             if (err.code === 1) msg = "Joylashuvga ruxsat berilmadi. Xaritadan o'zingiz belgilang.";
             toast(msg);
@@ -7300,62 +7323,78 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     }
 
-    function kmapRenderPreview() {
-        const box = $("#ofMapPreview");
+    function kmapRenderPreview(box, pt) {
         box.hidden = false;
-        const pt = [orderLatitude, orderLongitude];
-        if (!KMAP.preview) {
-            KMAP.preview = L.map(box, {
+        let preview = KMAP.previews.get(box);
+        if (!preview) {
+            const map = L.map(box, {
                 zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false,
                 boxZoom: false, keyboard: false, touchZoom: false
             }).setView(pt, 16);
-            L.tileLayer(kmapTiles, { maxZoom: 19, attribution: kmapAttr }).addTo(KMAP.preview);
-            KMAP.previewMarker = L.marker(pt, { icon: kmapPinIcon(), interactive: false }).addTo(KMAP.preview);
-            box.addEventListener("click", kmapOpen);
-        } else {
-            KMAP.preview.setView(pt, 16);
-            KMAP.previewMarker.setLatLng(pt);
+            L.tileLayer(kmapTiles, { maxZoom: 19, attribution: kmapAttr }).addTo(map);
+            const marker = L.marker(pt, {icon: kmapPinIcon(), interactive: false, keyboard: false}).addTo(map);
+            preview = {map, marker};
+            KMAP.previews.set(box, preview);
         }
-        setTimeout(() => KMAP.preview.invalidateSize(), 60);
+        preview.map.invalidateSize();
+        preview.map.setView(pt, 16, {animate: false});
+        preview.marker.setLatLng(pt);
+    }
+
+    function showCheckoutPreview() {
+        if (orderLatitude === null || !orderModal.classList.contains("open")) return;
+        kmapRenderPreview($("#ofMapPreview"), [orderLatitude, orderLongitude]);
+    }
+
+    function restoreDeliveryAddress() {
+        if (orderLatitude !== null) loadLeaflet().then(showCheckoutPreview).catch(() => {});
+        window.kulchaAddresses?.opened();
     }
 
     function kmapConfirm() {
-        if (KMAP.lat === null || KMAP.lng === null) return;
-        orderLatitude = Number(KMAP.lat.toFixed(7));
-        orderLongitude = Number(KMAP.lng.toFixed(7));
-        ofAddr.value = KMAP.addr || `${orderLatitude}, ${orderLongitude}`;
-        ofLocationStatus.textContent = "Joy belgilandi. Kerak bo'lsa, manzilga uy/xonadon raqamini qo'shing.";
+        const pick = KMAP.onPick;
+        if (!pick || kmapConfirmBtn.disabled) return;
+        const latitude = Number(KMAP.lat.toFixed(7));
+        const longitude = Number(KMAP.lng.toFixed(7));
+        const address = KMAP.addr || `${latitude}, ${longitude}`;
+        kmapClose();
+        pick({latitude, longitude, address});
+    }
+
+    function applyCheckoutPoint(point, status) {
+        if (!status) window.kulchaAddresses?.clear();
+        orderLatitude = point.latitude;
+        orderLongitude = point.longitude;
+        ofAddr.value = point.address;
+        ofLocationStatus.textContent = status || "Joy belgilandi. Kerak bo'lsa, manzilga uy/xonadon raqamini qo'shing.";
         ofMapLink.href = `https://www.google.com/maps?q=${orderLatitude},${orderLongitude}`;
         ofMapLink.hidden = false;
-        ofPickMap.textContent = "✓ Joy belgilandi (o'zgartirish)";
+        ofPickMap.querySelector("span").textContent = tr("O‘zgartirish");
         ofPickMap.classList.add("is-set");
         ofAddrWrap.classList.remove("of-invalid");
-        kmapRenderPreview();
-        kmapClose();
+        if (orderModal.classList.contains("open")) loadLeaflet().then(showCheckoutPreview).catch(() => {});
     }
 
     const ofGetLocation = $("#ofGetLocation");
     if (ofGetLocation) ofGetLocation.addEventListener("click", () => {
         if (!navigator.geolocation) { toast("Brauzeringiz joylashuvni aniqlashni qo'llab-quvvatlamaydi"); return; }
         ofGetLocation.disabled = true;
-        ofGetLocation.textContent = "Joylashuv aniqlanmoqda...";
+        ofGetLocation.querySelector("span").textContent = "…";
         navigator.geolocation.getCurrentPosition(async pos => {
             orderLatitude = Number(pos.coords.latitude.toFixed(7));
             orderLongitude = Number(pos.coords.longitude.toFixed(7));
-            KMAP.lat = orderLatitude; KMAP.lng = orderLongitude;
             ofMapLink.href = `https://www.google.com/maps?q=${orderLatitude},${orderLongitude}`;
             ofMapLink.hidden = false;
             ofAddrWrap.classList.remove("of-invalid");
             ofGetLocation.disabled = false;
-            ofGetLocation.textContent = "✓ Joylashuv aniqlandi (qayta aniqlash)";
+            ofGetLocation.querySelector("span").textContent = tr("Turgan joyim");
             ofGetLocation.classList.add("is-set");
             ofLocationStatus.textContent = "Joylashuv aniqlandi. Manzil aniqlanmoqda...";
-            kmapRenderPreview();
+            loadLeaflet().then(showCheckoutPreview).catch(() => {});
             try {
                 const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${orderLatitude}&lon=${orderLongitude}&accept-language=uz,ru,en`);
                 const d = await r.json();
                 const txt = kmapShortAddress(d) || `${orderLatitude}, ${orderLongitude}`;
-                KMAP.addr = txt;
                 ofAddr.value = txt;
                 ofLocationStatus.textContent = "Manzil aniqlandi. Kerak bo'lsa uy/xonadon raqamini qo'shing.";
             } catch (e) {
@@ -7364,7 +7403,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             }
         }, err => {
             ofGetLocation.disabled = false;
-            ofGetLocation.textContent = "Turgan joyimni aniqlash";
+            ofGetLocation.querySelector("span").textContent = tr("Turgan joyim");
             toast(err.code === 1 ? "Joylashuvga ruxsat berilmadi" : "Joylashuvni aniqlab bo'lmadi");
         }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     });
@@ -7372,25 +7411,20 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         window.kulchaAddresses.connect({
             read: () => (orderLatitude !== null && orderLongitude !== null && ofAddr.value.trim().length >= 4)
                 ? { address: ofAddr.value.trim(), latitude: orderLatitude, longitude: orderLongitude } : null,
-            apply: (a, status) => {
-                orderLatitude = Number(a.latitude);
-                orderLongitude = Number(a.longitude);
-                KMAP.lat = orderLatitude; KMAP.lng = orderLongitude; KMAP.addr = a.address;
-                ofAddr.value = a.address;
-                ofLocationStatus.textContent = status;
-                ofMapLink.href = `https://www.google.com/maps?q=${orderLatitude},${orderLongitude}`;
-                ofMapLink.hidden = false;
-                ofPickMap.textContent = "✓ Joy belgilandi (o'zgartirish)";
-                ofPickMap.classList.add("is-set");
-                ofAddrWrap.classList.remove("of-invalid");
-                loadLeaflet().then(kmapRenderPreview).catch(() => {});
+            apply: applyCheckoutPoint,
+            reset() {
+                orderLatitude = orderLongitude = null;
+                ofAddr.value = ofLocationStatus.textContent = "";
+                ofMapLink.hidden = $("#ofMapPreview").hidden = true;
+                ofPickMap.querySelector("span").textContent = tr("Xaritadan tanlash");
+                ofPickMap.classList.remove("is-set");
             }
         });
         ofAddr.addEventListener("input", () => window.kulchaAddresses.clear());
         if (ofGetLocation) ofGetLocation.addEventListener("click", () => window.kulchaAddresses.clear());
-        kmapConfirmBtn.addEventListener("click", () => window.kulchaAddresses.clear());
     }
-    ofPickMap.addEventListener("click", kmapOpen);
+    ofPickMap.addEventListener("click", openCheckoutMap);
+    $("#ofMapPreview").addEventListener("click", openCheckoutMap);
     $("#kmapClose").addEventListener("click", kmapClose);
     $("#kmapCancel").addEventListener("click", kmapClose);
     kmapConfirmBtn.addEventListener("click", kmapConfirm);
@@ -7406,23 +7440,23 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         if (e.target === kmapModal) kmapClose();
     });
     document.addEventListener("keydown", e => {
-        if (e.key === "Escape" && kmapModal.classList.contains("open")) kmapClose();
+        if (e.key === "Escape" && kmapModal.classList.contains("open")) {
+            e.stopImmediatePropagation();
+            kmapClose();
+        }
+    });
+    window.addEventListener("hashchange", () => {
+        if (kmapModal.classList.contains("open")) kmapClose();
     });
 
     /* ===== Yetkazib berish turi / to'lov ===== */
-    const ofPayNote = $("#ofPayNote");
     $$("[data-delivery]").forEach(btn => btn.addEventListener("click", () => {
         deliveryMode = btn.dataset.delivery;
         $$("[data-delivery]").forEach(b => b.classList.toggle("active", b === btn));
         ofAddrWrap.hidden = deliveryMode === "pickup";
         const branchWrap = $("#ofBranchWrap");
         if (branchWrap) branchWrap.hidden = deliveryMode !== "pickup";
-        if (ofPayNote) {
-            ofPayNote.textContent = deliveryMode === "pickup"
-                ? "Buyurtmani olib ketganingizda to'lov qilasiz. Oldindan to'lash shart emas."
-                : "Buyurtma yetkazib berilganda to'lov qilasiz. Oldindan to'lash shart emas.";
-        }
-        if (deliveryMode === "delivery" && KMAP.preview) setTimeout(() => KMAP.preview.invalidateSize(), 60);
+        if (deliveryMode === "delivery") restoreDeliveryAddress();
         renderOrderSummary();
     }));
 
@@ -8064,9 +8098,9 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     /* 19. MOBIL SAHIFALAR (Asosiy / Katalog / Aksiyalar / Aloqa) */
     (function initPages(){
         const nav = $("#mobNav");
-        const MAP = {
+            const MAP = {
             home: ["home", "kulchaShowcase", "kulchaStrip", "promo", "gallery", "about", "atmosphere", "contact"],
-            catalog: ["promo"],
+            catalog: ["catalog"],
             promo: ["promo"],
             contact: ["contact"],
             profile: ["profile"],
@@ -8082,26 +8116,47 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
 
         function isMobile(){ return window.innerWidth <= 900; }
         function profileNav(page){ return ACCOUNT.includes(page); }
+        function navPage(page){
+            if (profileNav(page)) return "profile";
+            if (page === "contact" || page === "gallery" || page === "about") return "home";
+            return page;
+        }
+
+        function syncMobNav(){
+            if (typeof window.kulchaSyncMobNav === "function") window.kulchaSyncMobNav();
+        }
 
         function show(page, doScroll){
             if (!MAP[page]) page = "home";
             document.body.classList.toggle("app-mode", isMobile());
             if (!isMobile()) {
-                document.documentElement.removeAttribute("data-app-page");
-                sections.forEach(sec => sec.classList.remove("app-hidden"));
+                const catalogOpen = page === "catalog";
+                document.body.classList.toggle("catalog-open", catalogOpen);
+                if (catalogOpen) document.documentElement.setAttribute("data-app-page", "catalog");
+                else document.documentElement.removeAttribute("data-app-page");
+                sections.forEach(sec => sec.classList.toggle("app-hidden", catalogOpen ? sec.id !== "catalog" : sec.id === "catalog"));
                 const f2 = document.querySelector(".footer");
-                if (f2) f2.classList.remove("app-hidden");
+                if (f2) f2.classList.toggle("app-hidden", catalogOpen);
                 document.body.classList.remove("solid-header");
                 document.body.classList.remove("profile-page-open");
+                if (catalogOpen && window.kulchaCatalog) window.kulchaCatalog.refresh();
                 return;
             }
-            document.documentElement.setAttribute("data-app-page", (page === "promo" || profileNav(page)) ? page : "home");
+            document.documentElement.setAttribute("data-app-page", (page === "promo" || page === "catalog" || profileNav(page)) ? page : "home");
             const keep = MAP[page];
             sections.forEach(sec => {
                 sec.classList.toggle("app-hidden", !keep.includes(sec.id));
             });
             if (page === "orders" && window.renderOrdersPage) window.renderOrdersPage();
             if (page === "addresses" && window.renderSavedAddresses) window.renderSavedAddresses();
+            if (page === "promo" || page === "home") {
+                $$("#promoGrid img").forEach(img => {
+                    if (img.complete && img.naturalWidth) return;
+                    img.loading = "eager";
+                    const src = img.getAttribute("src");
+                    if (src) img.setAttribute("src", src);
+                });
+            }
             const footer = document.querySelector(".footer");
             if (footer) footer.classList.toggle("app-hidden", !(page === "contact" || page === "home"));
             document.body.classList.toggle("solid-header", page !== "home");
@@ -8114,16 +8169,19 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 html.style.scrollBehavior = "auto";
                 window.scrollTo(0, 0);
                 html.style.scrollBehavior = prev;
-                requestAnimationFrame(() => {
+                const revealMain = () => {
                     window.scrollTo(0, 0);
                     if (main) main.style.visibility = "";
-                });
+                };
+                requestAnimationFrame(revealMain);
+                window.setTimeout(revealMain, 120);
             }
         }
 
         document.addEventListener("click", e => {
             const a = e.target.closest('a[href^="#"]');
-            if (!a || !isMobile()) return;
+            if (!a) return;
+            if (!isMobile() && a.getAttribute("href") !== "#catalog" && a.getAttribute("href") !== "#home") return;
             const page = a.getAttribute("href").slice(1);
             if (page === "gallery" || page === "about") {
                 e.preventDefault();
@@ -8132,13 +8190,17 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 const target = document.getElementById(page);
                 if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 40);
                 if (history.replaceState) history.replaceState(null, "", "#" + page);
+                syncMobNav();
                 return;
             }
             if (!MAP[page]) return;
             e.preventDefault();
-            links.forEach(x => x.classList.toggle("active", profileNav(page) ? x.getAttribute("href") === "#profile" : x.getAttribute("href") === "#" + page));
+            links.forEach(x => x.classList.toggle("active", x.getAttribute("href") === "#" + navPage(page)));
+            if (page === "catalog" && window.kulchaCatalog) window.kulchaCatalog.showCategories();
             show(page, true);
-            if (history.replaceState) history.replaceState(null, "", "#" + page);
+            const next = page === "home" ? "#home" : "#" + page;
+            if (history.replaceState) history.replaceState(null, "", next);
+            syncMobNav();
         });
 
         document.addEventListener("click", e => {
@@ -8148,6 +8210,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             links.forEach(x => x.classList.toggle("active", x.getAttribute("href") === "#profile"));
             show("profile", true);
             if (history.replaceState) history.replaceState(null, "", "#profile");
+            syncMobNav();
         });
 
         links.forEach(a => {
@@ -8160,6 +8223,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 links.forEach(x => x.classList.toggle("active", x === a));
                 show(page, true);
                 if (history.replaceState) history.replaceState(null, "", "#" + page);
+                syncMobNav();
             });
         });
 
@@ -8167,22 +8231,25 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         window.addEventListener("resize", () => {
             if (window.innerWidth === lastW) return;
             lastW = window.innerWidth;
-            const active = links.find(x => x.classList.contains("active"));
-            show((active && (active.getAttribute("href") || "").replace("#", "")) || "home", false);
+            show(pageFromHash(), false);
         });
 
         function pageFromHash(){
             const hash = (location.hash || "").replace("#", "");
             if (hash === "gallery" || hash === "about") return "home";
-            return MAP[hash] ? hash : "home";
+            if (hash === "home") return "home";
+            if (MAP[hash]) return hash;
+            if (/^\d+$/.test(hash) || location.pathname === "/mahsulotlar") return "catalog";
+            return "home";
         }
 
         function syncFromHash(doScroll){
-            if (!isMobile()) return;
+            if (!isMobile() && pageFromHash() !== "catalog" && document.documentElement.getAttribute("data-app-page") !== "catalog") return;
             const hash = (location.hash || "").replace("#", "");
             const startPage = pageFromHash();
-            links.forEach(x => x.classList.toggle("active", profileNav(startPage) ? x.getAttribute("href") === "#profile" : x.getAttribute("href") === "#" + startPage));
+            links.forEach(x => x.classList.toggle("active", x.getAttribute("href") === "#" + navPage(startPage)));
             show(startPage, doScroll);
+            syncMobNav();
             if (hash === "gallery" || hash === "about") {
                 const target = document.getElementById(hash);
                 if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
@@ -8196,9 +8263,10 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
 
         const initHash = (location.hash || "").replace("#", "");
         const startPage = pageFromHash();
-        if (isMobile()) {
-            links.forEach(x => x.classList.toggle("active", profileNav(startPage) ? x.getAttribute("href") === "#profile" : x.getAttribute("href") === "#" + startPage));
+        if (isMobile() || startPage === "catalog") {
+            links.forEach(x => x.classList.toggle("active", x.getAttribute("href") === "#" + navPage(startPage)));
             show(startPage, false);
+            syncMobNav();
             if (initHash === "gallery" || initHash === "about") {
                 const target = document.getElementById(initHash);
                 if (target) setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
@@ -8236,9 +8304,8 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 <div class="ord-top"><b>#${o.code}</b><span>${STATUS[o.status] || o.status}</span></div>
                 <div class="ord-items">${(o.items || []).map(i => i.name + " × " + i.qty).join(", ")}</div>
                 <div class="ord-foot"><span>${o.date ? new Date(o.date).toLocaleDateString("uz-UZ") : ""}</span><b>${formatPrice(o.total)}</b></div>
-                <a class="ord-again" href="${o.track_url}" style="display:grid;place-items:center;text-decoration:none">Kuzatish</a>
-                <button class="ord-again" type="button" data-reorder="${o.code}">Yana buyurtma berish</button>
-                ${o.can_cancel ? `<button class="ord-again" type="button" data-cancel="${o.id}">Bekor qilish</button>` : ""}
+                <a class="ord-track" href="${o.track_url}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.2"/></svg>Saytda kuzatish</a>
+                ${o.can_cancel ? `<button class="ord-cancel" type="button" data-cancel="${o.id}">Buyurtmani bekor qilish</button>` : ""}
                 ${o.can_review ? `<div class="ord-review" data-review-box="${o.id}">
                     <div style="display:flex;gap:6px;margin-top:10px">${[1,2,3,4,5].map(n => `<button type="button" data-rate="${o.id}" data-star="${n}" style="border:0;background:#F7EBD3;border-radius:8px;width:36px;height:36px;cursor:pointer">${n}</button>`).join("")}</div>
                     <input data-review-comment="${o.id}" maxlength="500" placeholder="Qisqa izoh" style="margin-top:8px;width:100%;height:40px;border:1px solid rgba(90,38,16,.16);border-radius:10px;padding:0 10px">
@@ -8306,30 +8373,6 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     })();
 
 
-
-    /* 22. QAYTA BUYURTMA */
-    document.addEventListener("click", e => {
-        const b = e.target.closest("[data-reorder]");
-        if (!b) return;
-        const code = b.dataset.reorder;
-        const load = async () => {
-            const res = await fetch("/api/my-orders", { headers: { "Accept": "application/json" } });
-            const data = res.ok ? await res.json() : { orders: [] };
-            return (data.orders || []).find(x => x.code === code);
-        };
-        load().then(o => {
-            if (!o) return;
-            (o.items || []).forEach(it => {
-                const p = it.set_id
-                    ? PRODUCTS.find(x => x.setId === it.set_id)
-                    : PRODUCTS.find(x => x.id === it.product_id) || PRODUCTS.find(x => x.name === it.name);
-                if (p) addToCart(p.id, it.qty);
-            });
-            closeOrderModal();
-            const mob = $('.mob-nav a[href="#catalog"]');
-            if (mob) mob.click();
-        });
-    });
 
     /* 23. ADMIN: MAHSULOT BOSHQARUVI */
     function customProducts(){ try { return JSON.parse(safeStorageGet("kulcha-products") || "[]"); } catch(e){ return []; } }
@@ -8556,85 +8599,146 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     // Mening manzillarim
     (function () {
         const ADDR_KEY = "kulcha-addresses";
-        const addrList = document.getElementById("savedAddressesList");
-        const addrForm = document.getElementById("addAddressForm");
-        const labelInput = document.getElementById("addrLabelInput");
-        const textInput = document.getElementById("addrTextInput");
-        const checkoutAddr = document.getElementById("ofAddr");
+        const book = window.kulchaAddresses;
+        const addrList = $("#savedAddressesList");
+        const addrForm = $("#addAddressForm");
+        const labelInput = $("#addrLabelInput");
+        const textInput = $("#addrTextInput");
+        const details = $("#addrDetails");
+        const pick = $("#addrPickMap");
+        const preview = $("#addrPreview");
+        let draft = null;
+        let editing = null;
 
-        function loadAddrs() {
-            try { const a = JSON.parse(localStorage.getItem(ADDR_KEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; }
+        // Oldingi matnli manzillar va mehmon manzillari faqat shu qurilmada.
+        function localAddresses() {
+            try {
+                const list = JSON.parse(localStorage.getItem(ADDR_KEY) || "[]");
+                return Array.isArray(list) ? list.filter(a => a && typeof a.label === "string" && typeof a.address === "string") : [];
+            } catch (_) {
+                return [];
+            }
         }
-        function saveAddrs(list) {
-            try { localStorage.setItem(ADDR_KEY, JSON.stringify(list)); } catch (e) {}
+
+        function saveLocal(list) {
+            if (list.length && !list.some(a => a.isDefault)) list[0].isDefault = true;
+            localStorage.setItem(ADDR_KEY, JSON.stringify(list));
         }
-        function syncCheckoutAddr() {
-            if (!checkoutAddr || checkoutAddr.value.trim()) return;
-            const list = loadAddrs();
-            const def = list.find(x => x.isDefault) || list[0];
-            if (def && def.address) checkoutAddr.value = def.address;
+
+        function resetDraft() {
+            draft = editing = null;
+            addrForm.reset();
+            details.hidden = preview.hidden = true;
+            $("#addrPickLabel").textContent = tr("Xaritadan joyni belgilash");
         }
+
+        function editPoint(item, current) {
+            const initial = Number.isFinite(current?.latitude) && Number.isFinite(current?.longitude) ? current : null;
+            kmapOpen(initial, point => {
+                editing = item;
+                draft = point;
+                details.hidden = false;
+                const home = tr("Uy");
+                const hasHome = [...(book?.all() || []), ...localAddresses()].some(a => a.label === home);
+                labelInput.readOnly = Boolean(book && item?.id);
+                labelInput.value = current?.label?.slice(0, 40) ?? (hasHome ? "" : home);
+                textInput.value = !initial && current ? current.address : point.address;
+                $("#addrPickLabel").textContent = tr("Xaritada o‘zgartirish");
+                kmapRenderPreview(preview, [point.latitude, point.longitude]);
+                preview.scrollIntoView({block: "nearest"});
+            });
+        }
+
+        pick.addEventListener("click", () => editPoint(editing, draft && {
+            ...draft, label: labelInput.value, address: textInput.value.trim()
+        }));
+        preview.addEventListener("click", e => {
+            if (!e.target.closest("a")) pick.click();
+        });
+        $("#addrCancel").addEventListener("click", resetDraft);
+
         function renderAddrs() {
-            if (!addrList) return;
-            const list = loadAddrs();
-            if (!list.length) {
-                addrList.innerHTML = `<div style="padding:14px;border-radius:12px;background:rgba(245,163,26,.08);font-size:13px;color:var(--text-muted);text-align:center">Hozircha saqlangan manzil yo‘q. Quyida yangi manzil qo‘shing.</div>`;
+            addrList.replaceChildren();
+            const local = localAddresses();
+            const primary = book ? book.primary() : local.find(a => a.isDefault) || local[0];
+            const saved = book?.all() || [];
+            [...saved, ...local].forEach((a, index) => {
+                const localIndex = index - saved.length;
+                const row = $("#addrRow").content.firstElementChild.cloneNode(true);
+                row.classList.toggle("is-primary", a === primary);
+                $(".addr-pin", row).ariaLabel = tr("Xaritada o‘zgartirish") + ": " + a.label;
+                $("strong", row).textContent = a.label;
+                $("small", row).textContent = a.address;
+                $("em", row).textContent = a === primary ? tr("Asosiy manzil") : "";
+                $(".addr-pin", row).onclick = () => editPoint(a, a);
+                $(".addr-select", row).onclick = () => {
+                    if (localIndex >= 0 && (book || !Number.isFinite(a.latitude))) return editPoint(a, a);
+                    try {
+                        if (book) book.setPrimary(a);
+                        else saveLocal(local.map(x => ({...x, isDefault: x === a})));
+                        renderAddrs();
+                        toast("Asosiy manzil tanlandi");
+                    } catch (_) {
+                        toast("Manzilni saqlab bo‘lmadi");
+                    }
+                };
+                const del = $(".addr-del", row);
+                del.textContent = tr("O‘chirish");
+                del.onclick = async () => {
+                    del.disabled = true;
+                    try {
+                        if (localIndex >= 0) saveLocal(local.filter(x => x !== a));
+                        else await book.remove(a.id);
+                        if (editing?.label === a.label) resetDraft();
+                        renderAddrs();
+                    } catch (_) {
+                        toast("Manzilni o‘chirib bo‘lmadi");
+                        del.disabled = false;
+                    }
+                };
+                addrList.appendChild(row);
+            });
+        }
+
+        addrForm.addEventListener("submit", async e => {
+            e.preventDefault();
+            const label = labelInput.value.trim();
+            const address = textInput.value.trim();
+            if (!draft) return;
+            if (!label || address.length < 4) return (!label ? labelInput : textInput).focus();
+            if (book?.all().some(a => a.label === label && a.id !== editing?.id)) {
+                labelInput.focus();
+                toast("Bu nom band. Boshqa nom kiriting.");
                 return;
             }
-            addrList.innerHTML = list.map((a, idx) => `
-                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:13px;border:1px solid ${a.isDefault ? '#F5A31A' : 'rgba(90,38,16,.12)'};background:${a.isDefault ? 'rgba(245,163,26,.12)' : '#fff'}">
-                    <div style="min-width:0;flex:1;cursor:pointer" data-addr-select="${idx}">
-                        <div style="font-weight:800;font-size:14px;color:var(--text)">${a.label}${a.isDefault ? ' <span style="font-size:11px;color:#9A4809">(Asosiy)</span>' : ''}</div>
-                        <div style="font-size:12.5px;color:var(--text-muted);word-break:break-word">${a.address}</div>
-                    </div>
-                    <button type="button" data-addr-del="${idx}" style="border:0;background:rgba(142,27,18,.1);color:#8E1B12;border-radius:9px;padding:6px 10px;font-size:12px;font-weight:800;cursor:pointer">O‘chirish</button>
-                </div>
-            `).join("");
-        }
-        window.renderSavedAddresses = renderAddrs;
-        renderAddrs();
-
-        if (addrList) {
-            addrList.addEventListener("click", e => {
-                const del = e.target.closest("[data-addr-del]");
-                if (del) {
-                    const idx = Number(del.dataset.addrDel);
-                    const list = loadAddrs().filter((_, i) => i !== idx);
-                    if (list.length && !list.some(x => x.isDefault)) list[0].isDefault = true;
-                    saveAddrs(list);
-                    renderAddrs();
-                    return;
+            const point = {...draft, label, address};
+            const controls = [...addrForm.elements];
+            addrList.inert = true;
+            controls.forEach(el => el.disabled = true);
+            try {
+                const local = localAddresses();
+                const remaining = editing && !editing.id
+                    ? local.filter(a => a.label !== editing.label || a.address !== editing.address)
+                    : local;
+                if (book) {
+                    const saved = await book.store(point);
+                    book.setPrimary(saved);
+                    if (remaining.length !== local.length) saveLocal(remaining);
+                } else {
+                    saveLocal([{...point, isDefault: true}, ...remaining.map(a => ({...a, isDefault: false}))]);
                 }
-                const sel = e.target.closest("[data-addr-select]");
-                if (sel) {
-                    const idx = Number(sel.dataset.addrSelect);
-                    const list = loadAddrs().map((x, i) => ({ ...x, isDefault: i === idx }));
-                    saveAddrs(list);
-                    if (checkoutAddr && list[idx]) checkoutAddr.value = list[idx].address;
-                    renderAddrs();
-                    toast("Asosiy manzil tanlandi");
-                }
-            });
-        }
-
-        if (addrForm) {
-            addrForm.addEventListener("submit", e => {
-                e.preventDefault();
-                const label = (labelInput.value || "").trim();
-                const address = (textInput.value || "").trim();
-                if (!label || !address) return;
-                const list = loadAddrs().map(x => ({ ...x, isDefault: false }));
-                list.unshift({ label, address, isDefault: true });
-                saveAddrs(list);
-                if (checkoutAddr) checkoutAddr.value = address;
-                labelInput.value = "";
-                textInput.value = "";
+                resetDraft();
                 renderAddrs();
                 toast("Manzil saqlandi");
-            });
-        }
-
-        syncCheckoutAddr();
+            } catch (error) {
+                toast(book && error.message ? error.message : "Manzilni saqlab bo‘lmadi");
+            } finally {
+                addrList.inert = false;
+                controls.forEach(el => el.disabled = false);
+            }
+        });
+        window.renderSavedAddresses = renderAddrs;
+        renderAddrs();
     })();
 
     // Kulcha yoy ramkali showcase slayderi (depth-focus slide, sirpanuvchi tab chizig'i, raqam aylanishi)
@@ -8916,6 +9020,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             }
 
             if (!href.startsWith("#") || href.length < 2) return;
+            if (window.innerWidth <= 900 && /^#(home|catalog|promo|profile|orders|profile-info|addresses|bonus|info)$/.test(href)) return;
             if (href === "#profile" || href === "#orders" || href === "#profile-info" || href === "#addresses" || href === "#bonus" || href === "#info") return;
             const target = document.querySelector(href);
             if (!target) return;

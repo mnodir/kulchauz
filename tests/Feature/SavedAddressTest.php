@@ -77,6 +77,29 @@ class SavedAddressTest extends TestCase
         $this->actingAs($user)->get('/mahsulotlar')->assertOk()->assertSee('Ofisim');
     }
 
+    public function test_profile_map_and_catalog_receive_only_the_customers_saved_points(): void
+    {
+        $user = User::factory()->create();
+        SavedAddress::factory()->for($user)->create([
+            'label' => 'Uyim',
+            'latitude' => 40.1374649,
+            'longitude' => 67.8270149,
+        ]);
+        SavedAddress::factory()->create(['label' => 'Boshqa mijoz']);
+
+        $profile = $this->actingAs($user)->get('/');
+        $catalog = $this->get('/mahsulotlar');
+
+        $profile->assertSeeInOrder(['id="addresses"', 'id="addrPickMap"', 'aria-controls="kmapModal"', 'id="kmapModal"'], false);
+        foreach ([$profile, $catalog] as $page) {
+            $page->assertOk()
+                ->assertSee('Uyim')
+                ->assertSee('40.1374649')
+                ->assertSee('67.8270149')
+                ->assertDontSee('Boshqa mijoz');
+        }
+    }
+
     /**
      * @return array<string, mixed>
      */

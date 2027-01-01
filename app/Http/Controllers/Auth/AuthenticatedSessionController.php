@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Support\CheckoutReturn;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -42,9 +43,9 @@ class AuthenticatedSessionController extends Controller
 
         // Oddiy mijoz
         if ($request->boolean('checkout')) {
-            $returnTo = (string) $request->input('return_to', route('home'));
-            $path = parse_url($returnTo, PHP_URL_PATH) ?: '/';
-            return redirect()->to($path . '?open_checkout=1');
+            $returnTo = (string) $request->input('return_to', '/');
+
+            return redirect()->to(CheckoutReturn::url($returnTo));
         }
 
         return redirect()->route('home');

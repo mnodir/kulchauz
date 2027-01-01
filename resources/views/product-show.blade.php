@@ -4,9 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light only">
+@include('partials.page-transition')
 <script>document.documentElement.dataset.theme="light";try{localStorage.removeItem("kulcha-theme");}catch(e){}</script>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>{{ $product['name'] }} — Kulcha</title>
+<link rel="stylesheet" href="{{ asset('assets/kulcha-checkout.css') }}?v={{ filemtime(public_path('assets/kulcha-checkout.css')) }}">
 @php
     $shareImage = trim((string) ($product['image'] ?? ''));
     if ($shareImage !== '' && ! preg_match('#^https?://#i', $shareImage)) {
@@ -88,10 +90,10 @@ header{position:sticky;top:0;z-index:1000}
 .pd-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .pd-qty{display:inline-flex;align-items:center;gap:14px;background:var(--surface-strong);border:1px solid var(--border);padding:8px 12px;border-radius:999px}
 .pd-qty button{width:34px;height:34px;border:0;border-radius:50%;background:var(--chip);font-size:19px;font-weight:900;transition:background .2s}
-.pd-qty button:hover{background:var(--yellow)}
+.pd-qty button:hover{background:#4D2117;color:#FFF9F0}
 .pd-qty span{min-width:22px;text-align:center;font-size:17px;font-weight:900}
-.pd-add{flex:1;min-width:210px;max-width:300px;height:52px;padding:0 26px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--gold),var(--yellow));color:#48200A;font-size:16px;font-weight:900;box-shadow:0 10px 24px rgba(245,163,26,.3);transition:transform .25s,box-shadow .25s}
-.pd-add:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(245,163,26,.4)}
+.pd-add{flex:1;min-width:210px;max-width:300px;height:52px;padding:0 26px;border:0;border-radius:999px;background:#4D2117;color:#FFF9F0;font-size:16px;font-weight:900;box-shadow:none;transition:background .2s,transform .2s}
+.pd-add:hover{background:#3A1710;transform:translateY(-1px);box-shadow:none}
 .pd-back{display:inline-flex;align-items:center;gap:6px;margin-top:22px;font-size:14px;font-weight:800;color:var(--muted)}
 .pd-back:hover{color:var(--text)}
 
@@ -117,7 +119,8 @@ header{position:sticky;top:0;z-index:1000}
 .cart-footer{padding:22px 24px;border-top:1px solid var(--border)}
 .cart-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;font-weight:700}
 .cart-total span:last-child{font-size:1.4rem;font-weight:900;color:var(--red)}
-.checkout{width:100%;padding:15px;border:0;border-radius:50px;background:linear-gradient(135deg,var(--yellow),var(--gold));color:var(--brown);font-weight:800;font-size:1.05rem;display:block;text-align:center}
+.checkout{width:100%;padding:15px;border:0;border-radius:14px;background:#4D2117;color:#FFF9F0;font-weight:800;font-size:1.05rem;display:block;text-align:center}
+.checkout:disabled{opacity:.5;cursor:not-allowed}
 
 .toasts{position:fixed;z-index:3000;top:calc(var(--h) + 12px);left:50%;right:auto;transform:translateX(-50%);display:flex;justify-content:center;width:auto;max-width:min(320px,calc(100vw - 28px));pointer-events:none}
 .toast{background:rgba(38,24,16,.93);color:#FFF9F0;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 15px;box-shadow:0 10px 26px -10px rgba(0,0,0,.48);font-size:12.5px;font-weight:700;line-height:1.3;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;animation:t-in .2s ease forwards}
@@ -142,10 +145,10 @@ header{position:sticky;top:0;z-index:1000}
   .mob-nav a:active{transform:scale(.93)}
   .mob-nav a.active{color:#9A4809;background:rgba(245,163,26,.15);font-weight:800}
   .mob-nav a svg{width:19px;height:19px;fill:none;stroke:currentColor}
-  .mob-cart{position:relative;margin-top:0;width:48px;height:42px;justify-self:center;border:0;border-radius:16px;background:linear-gradient(145deg,#F8BC45 0%,#E78D10 100%);color:#3D1E08;display:grid;place-items:center;box-shadow:0 8px 18px -6px rgba(231,141,16,.55),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .15s}
-  .mob-cart:active{transform:scale(.92)}
-  .mob-cart svg{width:20px;height:20px;fill:none;stroke:currentColor}
-  .mob-cart-count{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#8E1B12;color:#fff;font-size:9.5px;font-weight:900;display:grid;place-items:center;box-shadow:0 0 0 2px #FFFDF9}
+  .mob-cart{position:relative;display:grid;justify-items:center;gap:3px;width:auto;height:auto;margin:0;padding:6px 2px;border:0;border-radius:18px;background:transparent;color:#7A685A;font-size:10px;font-weight:700;box-shadow:none;transition:transform .15s}
+  .mob-cart:active{transform:scale(.93)}
+  .mob-cart svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .mob-cart-count{position:absolute;top:1px;right:calc(50% - 18px);min-width:15px;height:15px;padding:0 4px;border:0;border-radius:999px;background:#e7b15a;color:#2c160e;font-size:9px;font-weight:800;display:grid;place-items:center;box-shadow:none}
   .mob-cart-count[hidden]{display:none!important}
 }
 </style>
@@ -176,10 +179,7 @@ header{position:sticky;top:0;z-index:1000}
           <button type="button" class="lang-item" data-lang="en" role="menuitem">English</button>
         </div>
       </div>
-      <button type="button" class="icon-button" id="cartBtn" aria-label="Savatni ochish">
-        <svg viewBox="0 0 24 24"><path d="M3 3h2l2.4 12.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg>
-        <span class="cart-count" id="navCartCount" hidden>0</span>
-      </button>
+      @include('partials.cart-controls')
     </div>
   </nav>
 </header>
@@ -216,21 +216,8 @@ header{position:sticky;top:0;z-index:1000}
   </section>
 </main>
 
-@auth
-<nav class="mob-nav" aria-label="Mobil menyu">
-  <a href="/"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Asosiy</span></a>
-  <a href="/mahsulotlar" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.6 13.11 5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11Z"/><path d="m10.5 9.5-1-2.29C9.2 6.48 8.8 6 8 6H4.5C2.79 6 2 6.5 2 8.5a7.71 7.71 0 0 0 2 4.83"/><path d="M8 6c0-1.55.24-4-2-4-2 0-2.5 2.17-2.5 4"/><path d="m14.5 13.5 2.29 1c.73.3 1.21.7 1.21 1.5v3.5c0 1.71-.5 2.5-2.5 2.5a7.71 7.71 0 0 1-4.83-2"/><path d="M18 16c1.55 0 4-.24 4 2 0 2-2.17 2.5-4 2.5"/></svg><span>Katalog</span></a>
-  <button class="mob-cart" id="mobCartBtn" type="button" aria-label="Savatni ochish"><svg viewBox="0 0 24 24" stroke-width="1.9"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="mob-cart-count" id="mobCartCount" hidden>0</span></button>
-  <a href="/#promo"><svg viewBox="0 0 24 24" stroke-width="1.8"><path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a1.2 1.2 0 0 1 0 1.8Z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg><span>Chegirmalar</span></a>
-  @if(auth()->user()->is_admin)
-    <a href="{{ route('dashboard') }}"><svg viewBox="0 0 24 24" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg><span>Admin</span></a>
-  @elseif(auth()->user()->is_courier)
-    <a href="{{ route('courier.dashboard') }}"><svg viewBox="0 0 24 24" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg><span>Kuryer</span></a>
-  @else
-    <a href="/#profile"><svg viewBox="0 0 24 24" stroke-width="1.8"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg><span>Profil</span></a>
-  @endif
-</nav>
-@endauth
+<link rel="stylesheet" href="{{ asset('assets/kulcha-mob-nav.css') }}?v={{ filemtime(public_path('assets/kulcha-mob-nav.css')) }}">
+<script src="{{ asset('assets/kulcha-mob-nav.js') }}?v={{ filemtime(public_path('assets/kulcha-mob-nav.js')) }}" defer></script>
 
 <div class="overlay" id="overlay"></div>
 <aside class="cart-panel" id="cartPanel" aria-label="Savat" aria-hidden="true">
@@ -238,26 +225,31 @@ header{position:sticky;top:0;z-index:1000}
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-footer">
     <div class="cart-total"><span data-t="Jami:">Jami:</span><span id="cartTotal">0 so'm</span></div>
-    <a class="checkout" href="/mahsulotlar{{ $product['cat'] ? '#' . $product['cat'] : '' }}" data-t="Katalogga o'tish">Katalogga o'tish</a>
+    <button class="checkout" id="checkoutBtn" type="button" data-t="Buyurtmani rasmiylashtirish">Buyurtmani rasmiylashtirish</button>
   </div>
 </aside>
+@include('partials.order-modal')
+@include('partials.mobile-nav', ['mobActive' => 'catalog', 'homeHref' => '/', 'catalogHref' => '/mahsulotlar', 'promoHref' => '/mahsulotlar#promo', 'profileHref' => '/mahsulotlar#profile'])
 <div class="toasts" id="toasts"></div>
 
 <script>
 "use strict";
 const PRODUCT = @js($product);
 const ALL_PRODUCTS = @js($allProducts ?? [$product]);
+window.ALL_PRODUCTS = ALL_PRODUCTS;
 const CART_KEY = "kulcha-cart";
 const I18N = {
   ru: {
     "Bosh sahifa": "Главная", "Mahsulotlar": "Продукция", "Galereya": "Галерея", "Biz haqimizda": "О нас", "Aloqa": "Контакты",
     "Katalog": "Каталог", "Savatga qo'shish": "В корзину", "Katalogga qaytish": "Вернуться в каталог",
-    "Savat": "Корзина", "Jami:": "Итого:", "Katalogga o'tish": "Перейти в каталог", "Savatga qo'shildi!": "добавлен в корзину!"
+    "Asosiy": "Главная", "Chegirmalar": "Скидки", "Profil": "Профиль", "Admin": "Админ", "Kuryer": "Курьер",
+    "Savat": "Корзина", "Jami:": "Итого:", "Katalogga o'tish": "Перейти в каталог", "Buyurtmani rasmiylashtirish": "Оформить заказ", "Savatga qo'shildi!": "добавлен в корзину!"
   },
   en: {
     "Bosh sahifa": "Home", "Mahsulotlar": "Products", "Galereya": "Gallery", "Biz haqimizda": "About us", "Aloqa": "Contact",
     "Katalog": "Catalog", "Savatga qo'shish": "Add to cart", "Katalogga qaytish": "Back to catalog",
-    "Savat": "Cart", "Jami:": "Total:", "Katalogga o'tish": "Go to catalog", "Savatga qo'shildi!": "added to cart!"
+    "Asosiy": "Home", "Chegirmalar": "Discounts", "Profil": "Profile", "Admin": "Admin", "Kuryer": "Courier",
+    "Savat": "Cart", "Jami:": "Total:", "Katalogga o'tish": "Go to catalog", "Buyurtmani rasmiylashtirish": "Checkout", "Savatga qo'shildi!": "added to cart!"
   }
 };
 let lang = "uz";
@@ -387,8 +379,11 @@ function renderCartDrawer() {
   }).filter(Boolean);
   itemsEl.innerHTML = rows.length ? rows.join("") : `<div class="cart-empty">Savat hozircha bo'sh</div>`;
   document.getElementById("cartTotal").textContent = fmt(sum);
+  const checkoutBtn = document.getElementById("checkoutBtn");
+  if (checkoutBtn) checkoutBtn.disabled = rows.length === 0;
   renderCartBadges();
 }
+window.kulchaRenderProductCart = renderCartDrawer;
 itemsEl.addEventListener("click", e => {
   const b = e.target.closest("[data-c]");
   if (!b) return;
@@ -466,6 +461,16 @@ overlay.addEventListener("click", closeCart);
   panel.addEventListener("pointerup", e => { if (e.pointerType !== "touch") endDrag(); });
 })();
 </script>
+<script>
+window.KULCHA_CHECKOUT = {
+  auth: @json(auth()->check()),
+  loginUrl: @json(route('login')),
+  minOrder: {{ (int) ($siteSettings['min_order_amount'] ?? 30000) }},
+  deliveryFee: {{ (int) ($siteSettings['delivery_fee'] ?? 0) }},
+  freeDeliveryFrom: {{ (int) ($siteSettings['free_delivery_from'] ?? 200000) }}
+};
+</script>
+<script src="{{ asset('assets/kulcha-product-checkout.js') }}?v={{ filemtime(public_path('assets/kulcha-product-checkout.js')) }}" defer></script>
 @include('partials.anti-inspect')
 </body>
 </html>

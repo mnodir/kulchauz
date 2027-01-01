@@ -38,6 +38,10 @@
 (function () {
     let list = @json($savedAddresses);
     const url = @json(route('addresses.store'));
+    const primaryKey = 'kulcha-primary-address-' + @json(auth()->id());
+    let primaryId = null;
+    try { primaryId = Number(localStorage.getItem(primaryKey)); } catch (_) {}
+    const primary = () => list.find(a => a.id === primaryId) || list[0];
     const T = {
         uz: {add: '+ Manzilni saqlash', name: 'Nomi: Uy, Ish...', save: 'Saqlash', del: 'O‘chirish', pick: 'Avval manzilni xaritadan belgilang', saved: 'Manzil saqlandi', err: 'Manzilni saqlab bo‘lmadi', home: 'Uy', work: 'Ish', chosen: 'Saqlangan manzil tanlandi'},
         ru: {add: '+ Сохранить адрес', name: 'Название: Дом, Работа...', save: 'Сохранить', del: 'Удалить', pick: 'Сначала отметьте адрес на карте', saved: 'Адрес сохранён', err: 'Не удалось сохранить адрес', home: 'Дом', work: 'Работа', chosen: 'Выбран сохранённый адрес'},
@@ -74,6 +78,31 @@
         render();
     }
 
+    function setPrimary(a) {
+        primaryId = a.id;
+        try { localStorage.setItem(primaryKey, String(a.id)); } catch (_) {}
+        choose(a);
+    }
+
+    async function store(address) {
+        const res = await fetch(url, {method: 'POST', headers: headers(), body: JSON.stringify(address)});
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.address) throw new Error(data.message || t('err'));
+        list = [data.address, ...list.filter(a => a.id !== data.address.id)];
+        return data.address;
+    }
+
+    async function remove(id) {
+        const res = await fetch(url + '/' + id, {method: 'DELETE', headers: headers()});
+        if (!res.ok) throw new Error(t('err'));
+        list = list.filter(a => a.id !== id);
+        if (activeId === id) {
+            activeId = null;
+            bridge?.reset?.();
+        }
+        render();
+    }
+
     listEl.addEventListener('click', async (e) => {
         const pick = e.target.closest('[data-pick]');
         if (pick) {
@@ -84,10 +113,7 @@
         const del = e.target.closest('[data-del]');
         if (!del) return;
         try {
-            const res = await fetch(url + '/' + del.dataset.del, {method: 'DELETE', headers: headers()});
-            if (!res.ok) throw new Error();
-            list = list.filter((x) => String(x.id) !== del.dataset.del);
-            render();
+            await remove(Number(del.dataset.del));
         } catch (_) {
             setMsg(t('err'));
         }
@@ -112,11 +138,8 @@
         const btn = $('kaSave');
         btn.disabled = true;
         try {
-            const res = await fetch(url, {method: 'POST', headers: headers(), body: JSON.stringify({label: name, ...cur})});
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.message || '');
-            list = [data.address, ...list.filter((a) => a.id !== data.address.id)];
-            activeId = data.address.id;
+            const saved = await store({label: name, ...cur});
+            activeId = saved.id;
             form.hidden = true;
             label.value = '';
             setMsg(t('saved'), true);
@@ -133,12 +156,14 @@
     new MutationObserver(render).observe(document.documentElement, {attributes: true, attributeFilter: ['lang']});
 
     window.kulchaAddresses = {
+        all: () => list.slice(),
+        primary, setPrimary, store, remove,
         connect(b) { bridge = b; },
         opened() {
             setMsg('');
             form.hidden = true;
             const cur = bridge && bridge.read();
-            if (!cur && list.length) choose(list[0]);
+            if (!cur && list.length) choose(primary());
             else render();
         },
         clear() {

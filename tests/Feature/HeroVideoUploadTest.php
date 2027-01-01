@@ -65,7 +65,7 @@ class HeroVideoUploadTest extends TestCase
         $this->assertTrue($disk->exists($relative));
         $this->assertLessThan($originalSize, $disk->size($relative));
         $this->assertCount(1, $disk->files('hero'));
-        $this->assertStringContainsString('1280x', $this->probe($ffmpeg, $disk->path($relative)));
+        $this->assertStringContainsString('1920x', $this->probe($ffmpeg, $disk->path($relative)));
     }
 
     public function test_hero_video_is_kept_when_ffmpeg_is_missing(): void

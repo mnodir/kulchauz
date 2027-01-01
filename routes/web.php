@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Route;
 // BOSH SAHIFA
 // ========================================
 
-Route::get('/', function () {
+$storefront = function () {
     AdminProductController::autoResetDailyStopList();
     [$dbPromos, $dbProducts] = Cache::remember('kulcha_home_catalog_v2', 30, function () {
         $promos = collect(PromoController::promoProducts())->values()->all();
@@ -60,9 +60,22 @@ Route::get('/', function () {
     });
 
     $dbSets = ProductSetCatalog::published();
+    $catalogCategories = Category::orderBy('name')->get()->map(function ($category) {
+        return [
+            'id' => (string) $category->id,
+            'name' => $category->name,
+            'name_ru' => $category->name_ru ?: $category->name,
+            'name_en' => $category->name_en ?: $category->name,
+            'image' => $category->image
+                ? asset('storage/'.$category->image)
+                : '',
+        ];
+    })->values()->all();
 
-    return view('welcome', compact('dbPromos', 'dbProducts', 'dbSets'));
-})->name('home');
+    return view('welcome', compact('dbPromos', 'dbProducts', 'dbSets', 'catalogCategories'));
+};
+
+Route::get('/', $storefront)->name('home');
 
 // Safari uchun HTTP 206 Partial Content (Range) bilan video uzatish
 Route::get('/media/video/{filename}', function (string $filename) {
@@ -106,57 +119,7 @@ Route::get('/media/video/{filename}', function (string $filename) {
 // MAHSULOTLAR SAHIFASI
 // ========================================
 
-Route::get('/mahsulotlar', function () {
-    AdminProductController::autoResetDailyStopList();
-    [$products, $categories] = Cache::remember('kulcha_products_catalog_v2', 30, function () {
-        $categoryRecords = Category::orderBy('name')->get();
-
-        $cats = $categoryRecords->map(function ($category) {
-            return [
-                'id' => (string) $category->id,
-                'name' => $category->name,
-                'name_ru' => $category->name_ru ?: $category->name,
-                'name_en' => $category->name_en ?: $category->name,
-                'image' => $category->image
-                    ? asset('storage/'.$category->image)
-                    : '',
-            ];
-        })->values()->all();
-
-        $defaultCategoryId = $categoryRecords->first()?->id;
-
-        $prods = Product::with('category')
-            ->where('is_active', true)
-            ->inCatalogOrder()
-            ->get()
-            ->map(function ($product) use ($defaultCategoryId) {
-                return [
-                    'id' => (int) $product->id,
-                    'cat' => (string) ($product->category_id ?? $defaultCategoryId ?? ''),
-                    'name' => $product->name,
-                    'name_ru' => $product->name_ru ?: $product->name,
-                    'name_en' => $product->name_en ?: $product->name,
-                    'description' => $product->description ?? '',
-                    'description_ru' => $product->description_ru ?: ($product->description ?? ''),
-                    'description_en' => $product->description_en ?: ($product->description ?? ''),
-                    'price' => (float) $product->price,
-                    'promo_price' => $product->promo_price,
-                    'is_promo' => (bool) $product->is_promo,
-                    'image' => $product->image
-                        ? asset('storage/'.$product->image)
-                        : '',
-                    'label' => $product->label ?? '',
-                ];
-            })->values()->all();
-
-        return [$prods, $cats];
-    });
-
-    $sets = ProductSetCatalog::published();
-
-    return view('maxsulotlar', compact('products', 'categories', 'sets'));
-
-})->name('maxsulotlar');
+Route::get('/mahsulotlar', $storefront)->name('maxsulotlar');
 
 Route::get('/chegirmalar', function () {
     return redirect('/#promo');

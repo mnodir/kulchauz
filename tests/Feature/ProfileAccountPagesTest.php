@@ -60,6 +60,17 @@ class ProfileAccountPagesTest extends TestCase
         $response->assertDontSee('data-info-open', false);
     }
 
+    public function test_profile_page_shows_cart_quantity_controls(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertSee('id="profileCart"', false);
+        $response->assertSee('id="profileCartItems"', false);
+        $response->assertSee('data-step="-1"', false);
+        $response->assertSee('Kamaytirish', false);
+    }
+
     public function test_customer_bonus_page_shows_the_available_balance(): void
     {
         $user = User::factory()->create([

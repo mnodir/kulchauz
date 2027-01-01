@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light only">
+@include('partials.page-transition')
 <script>document.documentElement.dataset.theme="light";try{localStorage.removeItem("kulcha-theme");}catch(e){}</script>
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>Katalog — Kulcha</title>
@@ -988,6 +989,8 @@ main.page { animation: none; }
 
 #ofPreorderWrap[hidden]{display:none!important}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="{{ asset('assets/kulcha-studio.css') }}?v={{ filemtime(public_path('assets/kulcha-studio.css')) }}">
 </head>
 <body>
 
@@ -1026,76 +1029,13 @@ main.page { animation: none; }
       @endauth
 
 
-      <button type="button" class="icon-button" id="cartBtn" aria-label="Savatni ochish" aria-expanded="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h2l2.4 12.1a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 7H6"/><circle cx="10" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg>
-        <span class="cart-count" id="navCartCount" hidden>0</span>
-      </button>
+      @include('partials.cart-controls')
     </div>
   </nav>
 </header>
 
-@auth
-<nav class="mob-nav" id="mobNav" aria-label="Mobil menyu">
-    <a href="/" aria-label="Asosiy">
-        <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
-        <span>Asosiy</span>
-    </a>
-    <a href="/mahsulotlar" data-nav-catalog class="{{ ($initialMode ?? '') === 'promo' ? '' : 'active' }}" aria-label="Katalog">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m4.6 13.11 5.79-3.21c1.89-1.05 4.79 1.78 3.71 3.71l-3.22 5.81C8.8 23.16.79 15.23 4.6 13.11Z"/><path d="m10.5 9.5-1-2.29C9.2 6.48 8.8 6 8 6H4.5C2.79 6 2 6.5 2 8.5a7.71 7.71 0 0 0 2 4.83"/><path d="M8 6c0-1.55.24-4-2-4-2 0-2.5 2.17-2.5 4"/><path d="m14.5 13.5 2.29 1c.73.3 1.21.7 1.21 1.5v3.5c0 1.71-.5 2.5-2.5 2.5a7.71 7.71 0 0 1-4.83-2"/><path d="M18 16c1.55 0 4-.24 4 2 0 2-2.17 2.5-4 2.5"/></svg>
-        <span>Katalog</span>
-    </a>
-    <button class="mob-cart" id="mobCartBtn" type="button" aria-label="Savatni ochish">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
-        <span class="mob-cart-count" id="mobCartCount" hidden>0</span>
-    </button>
-    <a href="/#promo" aria-label="Chegirmalar">
-        <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4 12 22l-9-9V4h9l8.6 8.6a1.2 1.2 0 0 1 0 1.8Z"/><circle cx="7.5" cy="7.5" r="1.3"/></svg>
-        <span>Chegirmalar</span>
-    </a>
-    @if(auth()->user()->is_admin)
-        <a href="{{ route('dashboard') }}" aria-label="Admin">
-            <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg>
-            <span>Admin</span>
-        </a>
-    @elseif(auth()->user()->is_courier)
-        <a href="{{ route('courier.dashboard') }}" aria-label="Kuryer">
-            <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg>
-            <span>Kuryer</span>
-        </a>
-    @else
-        <a href="/#profile" aria-label="Profil">
-            <svg viewBox="0 0 24 24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20c0-3.6 3.4-5.6 7.5-5.6s7.5 2 7.5 5.6"/></svg>
-            <span>Profil</span>
-        </a>
-    @endif
-</nav>
-@endauth
-
-<script>
-(() => {
-    const mobileCartButton = document.getElementById('mobCartBtn');
-    const desktopCartButton = document.getElementById('cartBtn');
-    const mobileCartCount = document.getElementById('mobCartCount');
-    const desktopCartCount = document.getElementById('navCartCount');
-
-    if (mobileCartButton && desktopCartButton) {
-        mobileCartButton.addEventListener('click', () => desktopCartButton.click());
-    }
-
-    const syncCartCount = () => {
-        if (!mobileCartCount || !desktopCartCount) return;
-        mobileCartCount.textContent = desktopCartCount.textContent.trim();
-        mobileCartCount.hidden = desktopCartCount.hidden;
-    };
-
-    syncCartCount();
-    if (desktopCartCount && mobileCartCount) {
-        new MutationObserver(syncCartCount).observe(desktopCartCount, {
-            childList: true, subtree: true, characterData: true, attributes: true
-        });
-    }
-})();
-</script>
+<link rel="stylesheet" href="{{ asset('assets/kulcha-mob-nav.css') }}?v={{ filemtime(public_path('assets/kulcha-mob-nav.css')) }}">
+<script src="{{ asset('assets/kulcha-mob-nav.js') }}?v={{ filemtime(public_path('assets/kulcha-mob-nav.js')) }}" defer></script>
 
 <main class="page sami-menu-page">
   <section class="sami-hero" id="menuHeroBar">
@@ -1139,102 +1079,18 @@ main.page { animation: none; }
   <div class="cart-items" id="cartItems"></div>
   <div class="cart-footer">
     <div class="cart-total"><span>Jami:</span><span id="cartTotal">0 so'm</span></div>
-    <button class="checkout" id="checkoutBtn">Buyurtma berish</button>
+    <button class="checkout" id="checkoutBtn" type="button">Buyurtmani rasmiylashtirish</button>
   </div>
 </aside>
+@include('partials.mobile-nav', ['mobActive' => 'catalog'])
+<script>
+document.getElementById('mobCartBtn')?.addEventListener('click', () => document.getElementById('cartBtn').click());
+</script>
     <!-- BUYURTMA OYNASI -->
     <div class="order-modal" id="orderModal" aria-hidden="true">
         <div class="order-card" role="dialog" aria-modal="true" aria-label="Buyurtma">
             <button class="order-close" id="orderClose" type="button" aria-label="Yopish">×</button>
-            <div id="orderFormView">
-                <h3>Buyurtmani rasmiylashtirish</h3>
-                <div class="order-form">
-                    @php
-                        $authUser = auth()->user();
-                        $hasAuthContact = $authUser && trim((string) $authUser->name) !== '' && trim((string) $authUser->phone) !== '';
-                    @endphp
-                    @if($hasAuthContact)
-                        <div id="ofContactSummary" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 13px;border-radius:12px;background:var(--surface-strong);border:1px solid var(--border);font-size:13px">
-                            <div style="min-width:0"><span style="color:var(--text-muted);font-weight:700">Buyurtmachi:</span> <strong>{{ $authUser->name }}</strong> · <span style="white-space:nowrap">{{ $authUser->phone }}</span></div>
-                            <button type="button" onclick="document.getElementById('ofContactFields').hidden=false;document.getElementById('ofContactSummary').hidden=true;" style="border:0;background:none;color:#8E1B12;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap">O‘zgartirish</button>
-                        </div>
-                    @endif
-                    <div id="ofContactFields" style="display:grid;gap:12px" @if($hasAuthContact) hidden @endif>
-                        <label class="of-field">Ismingiz
-                            <input id="ofName" type="text" value="{{ $authUser?->name ?? '' }}" placeholder="Ism familiya" autocomplete="name">
-                            <span class="of-error" role="alert">Mana shu joyni to'ldirmadingiz</span>
-                        </label>
-                        <label class="of-field">Telefon
-                            <input id="ofPhone" type="tel" value="{{ $authUser?->phone ?: '+998 ' }}" placeholder="+998 __ ___ __ __" autocomplete="tel">
-                            <span class="of-error" role="alert">Mana shu joyni to'ldirmadingiz</span>
-                        </label>
-                    </div>
-                    <div class="of-row">
-                        <button type="button" class="of-opt active" data-delivery="delivery">Yetkazib berish</button>
-                        <button type="button" class="of-opt" data-delivery="pickup">Olib ketish</button>
-                    </div>
-                    <div id="ofBranchWrap" class="of-row" hidden>
-                        <button type="button" class="of-opt active" data-branch="oratepalik">O‘ratepalik</button>
-                        <button type="button" class="of-opt" data-branch="orom_bozor">Orom bozor</button>
-                    </div>
-                    <div id="ofAddrWrap" class="of-location-wrap">
-                        @include('partials.checkout-addresses')
-                        <label class="of-field">Yetkazib berish manzili
-                            <input id="ofAddr" type="text" placeholder="Xaritadan joyni tanlang, keyin uy/xonadonni qo'shing" autocomplete="street-address">
-                        </label>
-                        <button type="button" class="of-location-btn" id="ofGetLocation"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/><circle cx="12" cy="12" r="7"/></svg>Turgan joyimni aniqlash</button>
-                        <button type="button" class="of-location-btn" id="kmapOpen"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Xaritadan joyni belgilash</button>
-                        <div class="kmap-preview" id="kmapPreview" hidden></div>
-                        <div class="of-location-status" id="ofLocationStatus" aria-live="polite">Buyurtma yetkaziladigan joyni xaritadan qidirib, belgilang.</div>
-                        <a id="ofMapLink" class="of-map-link" href="#" target="_blank" rel="noopener" hidden>Xaritada joylashuvni ko'rish</a>
-                        <div class="of-error" role="alert">Mana shu joyni to'ldirmadingiz — xaritadan yetkazib berish joyini belgilang</div>
-                    </div>
-                    <div class="of-row" id="ofTimingRow">
-                        <button type="button" class="of-opt active" data-timing="now">Hozir</button>
-                        <button type="button" class="of-opt" data-timing="preorder">Oldindan buyurtma</button>
-                    </div>
-                    <div id="ofPreorderWrap" hidden style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;border-radius:14px;background:rgba(200,146,59,.08);border:1px solid rgba(107,74,50,.14)">
-                        <label class="of-field" style="margin:0">Yetkazib berish sanasi
-                            <input id="ofPreDate" type="date">
-                        </label>
-                        <label class="of-field" style="margin:0">Vaqti
-                            <select id="ofPreTime" style="width:100%;height:42px;padding:0 12px;border-radius:10px;border:1px solid rgba(107,74,50,.2);background:var(--surface,#fff);color:inherit;font:inherit">
-                                <option value="09:00">09:00</option>
-                                <option value="10:00">10:00</option>
-                                <option value="11:00">11:00</option>
-                                <option value="12:00">12:00</option>
-                                <option value="13:00">13:00</option>
-                                <option value="14:00">14:00</option>
-                                <option value="15:00">15:00</option>
-                                <option value="16:00">16:00</option>
-                                <option value="17:00">17:00</option>
-                                <option value="18:00" selected>18:00</option>
-                                <option value="19:00">19:00</option>
-                                <option value="20:00">20:00</option>
-                                <option value="21:00">21:00</option>
-                                <option value="22:00">22:00</option>
-                                <option value="23:00">23:00</option>
-                            </select>
-                        </label>
-                        <div style="grid-column:1/-1;font-size:12px;color:var(--text-muted,#7A6D60)">Tortlar va bayram buyurtmalari uchun qulay sana hamda vaqtni belgilang.</div>
-                    </div>
-                    <label class="of-field">Izoh (ixtiyoriy)
-                        <input id="ofNote" type="text" placeholder="Qo'shimcha izoh">
-                    </label>
-                    <div class="of-row" id="ofPayRow">
-                        <button type="button" class="of-opt active" data-pay="cash">Naqd (borganda)</button>
-                        <button type="button" class="of-opt" data-pay="card">Karta (borganda)</button>
-                        <button type="button" class="of-opt" data-pay="click">QR (borganda)</button>
-                    </div>
-                    <div class="of-card" id="ofPayNote">Buyurtma yetkazib berilganda tanlangan usulda to‘lov qilasiz. Oldindan to‘lash shart emas.</div>
-                    @include('partials.checkout-discounts')
-                    <div class="of-summary" id="ofSummary"></div>
-                    <div class="of-total"><span>Jami</span><b id="ofTotal">0 so'm</b></div>
-                    <input type="text" id="ofWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none">
-                    <button class="btn btn-primary" id="ofSubmit" type="button">Buyurtma berish</button>
-                    <p style="font-size:12px;color:var(--text-muted);text-align:center">Minimal buyurtma: {{ number_format($siteSettings['min_order_amount'] ?? 30000, 0, '.', ' ') }} so'm @if(($siteSettings['delivery_fee'] ?? 0) > 0) · Yetkazish: {{ number_format($siteSettings['delivery_fee'], 0, '.', ' ') }} so'm · {{ number_format($siteSettings['free_delivery_from'] ?? 200000, 0, '.', ' ') }} so'mdan yuqori buyurtmaga bepul @endif</p>
-                </div>
-            </div>
+            @include('partials.checkout-form', ['mapButtonId' => 'kmapOpen', 'mapPreviewId' => 'kmapPreview'])
             <div id="orderDoneView" hidden>
                 <div class="order-done">
                     <div class="done-art" style="background:#FAF6EE;border:1px solid rgba(90,38,16,.12)"><img src="{{ asset('assets/images/kulcha-logo.png') }}" alt="Kulcha" style="width:62px;height:62px;object-fit:contain"></div>
@@ -1385,6 +1241,14 @@ const I18N_CAT = {
     "Faol": "Активные",
     "Yakunlangan": "Завершённые",
     "Buyurtmachi:": "Заказчик:",
+    "Turgan joyim": "Моё место",
+    "Xaritadan tanlash": "На карте",
+    "Buyurtma vaqti": "Время заказа",
+    "To‘lov usuli": "Способ оплаты",
+    "Naqd": "Наличные",
+    "Karta": "Карта",
+    "Buyurtmani olganingizda to‘laysiz.": "Оплата при получении.",
+    "Buyurtma tarkibi": "Состав заказа",
     "O‘zgartirish": "Изменить",
     "Ismingiz": "Ваше имя",
     "Mana shu joyni to'ldirmadingiz": "Вы не заполнили это поле",
@@ -1528,6 +1392,14 @@ const I18N_CAT = {
     "Faol": "Active",
     "Yakunlangan": "Completed",
     "Buyurtmachi:": "Customer:",
+    "Turgan joyim": "My location",
+    "Xaritadan tanlash": "Pick on map",
+    "Buyurtma vaqti": "Order time",
+    "To‘lov usuli": "Payment method",
+    "Naqd": "Cash",
+    "Karta": "Card",
+    "Buyurtmani olganingizda to‘laysiz.": "Pay when you receive your order.",
+    "Buyurtma tarkibi": "Order summary",
     "O‘zgartirish": "Change",
     "Ismingiz": "Your name",
     "Mana shu joyni to'ldirmadingiz": "Please fill in this field",
@@ -1735,7 +1607,6 @@ let activeCat = CATEGORIES.length
   : "";
 const INITIAL_MODE = @json($initialMode ?? "");
 let menuMode = (INITIAL_MODE === "promo" || location.pathname === "/chegirmalar") ? "promo" : (hasHashCat ? "products" : "categories");
-const qtys = {};
 
 function updateSamiHero() {
   const hr = new Date().getHours();
@@ -1924,6 +1795,7 @@ function renderProducts(inPlaceOnly = false) {
       if (priceEl) priceEl.innerHTML = showSale ? `<s class="old-price">${fmt(p.price)}</s> ${fmt(p.promoPrice)}` : fmt(p.price);
       if (detailEl) detailEl.textContent = tr("Batafsil");
     });
+    cartControls.sync(cart);
     return;
   }
   $("#grid").innerHTML = items.length ? items.map((p, i) => `
@@ -1937,17 +1809,11 @@ function renderProducts(inPlaceOnly = false) {
         <h3>${locField(p, "name")}</h3>
         ${isCake ? "" : `<p>${locField(p, "description")}</p>`}
         <div class="price">${(isPromoMode ? isPromoProduct(p) : hasSale(p)) ? `<s class="old-price">${fmt(p.price)}</s> ${fmt(p.promoPrice)}` : fmt(p.price)}</div>
-        <div class="card-foot">
-          <div class="qty">
-            <button type="button" data-act="dec" data-id="${p.id}" aria-label="Kamaytirish">−</button>
-            <span>${qtys[p.id] || 1}</span>
-            <button type="button" data-act="inc" data-id="${p.id}" aria-label="Ko'paytirish">+</button>
-          </div>
-          <button class="add" type="button" data-act="add" data-id="${p.id}" aria-label="${p.name} savatga qo'shish">+</button>
-        </div>
+        <div class="card-foot">${cartControls.markup(p.id)}</div>
         ${isCake ? `<a class="btn-detail" href="/mahsulotlar/${p.id}" style="margin-top:8px">${tr("Batafsil")}</a>` : ""}
       </div>
     </article>`).join("") : `<p style="color:var(--muted)">${isPromoMode ? tr("Hozircha chegirmadagi mahsulotlar yo'q.") : tr("Bu kategoriyada hozircha mahsulot yo'q.")}</p>`;
+  cartControls.sync(cart);
   document.querySelectorAll("#grid img").forEach(img => {
     if (img.complete && img.naturalWidth > 0) { img.classList.add("is-loaded"); img.parentElement && img.parentElement.classList.add("img-ready"); }
     img.addEventListener("error", () => { img.classList.add("is-loaded"); img.parentElement && img.parentElement.classList.add("img-ready"); imgFallback(img); }, { once: true });
@@ -1973,16 +1839,6 @@ if ($("#catList")) $("#catList").addEventListener("click", e => {
     });
   }, 240);
 });
-
-$("#grid").addEventListener("click", e => {
-  const b = e.target.closest("[data-act]");
-  if (!b) return;
-  const id = Number(b.dataset.id), cur = qtys[id] || 1;
-  if (b.dataset.act === "inc") { qtys[id] = Math.min(cur + 1, 99); updateQty(b, id); }
-  if (b.dataset.act === "dec") { qtys[id] = Math.max(cur - 1, 1); updateQty(b, id); }
-  if (b.dataset.act === "add") addToCart(id, cur);
-});
-function updateQty(btn, id) { btn.closest(".qty").querySelector("span").textContent = qtys[id]; }
 
 /* CART (index.html bilan bir xil "kulcha-cart" kaliti) */
 let cart = [];
@@ -2065,19 +1921,30 @@ overlay.addEventListener("click", closeCart);
   });
   panel.addEventListener("pointerup", e => { if (e.pointerType !== "touch") endDrag(); });
 })();
-document.addEventListener("keydown", e => { if (e.key === "Escape" && panel.classList.contains("open")) closeCart(); });
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape" || $("#kmapModal").classList.contains("open")) return;
+  if (orderModal.classList.contains("open")) {
+    closeOrderModal();
+  } else if (panel.classList.contains("open")) {
+    closeCart();
+  }
+});
 
 const save = () => sSet(CONFIG.cart, JSON.stringify(cart));
 const find = id => PRODUCTS.find(p => p.id === id);
 
-function addToCart(id, q = 1) {
-  const p = find(id); if (!p) return;
-  const ex = cart.find(i => i.id === id);
-  if (ex) ex.quantity = Math.min(ex.quantity + q, 99); else cart.push({ id, quantity: Math.min(q, 99) });
-  save(); renderCart(); toast(`${locField(p, "name")} — ${tr("savatga qo'shildi!")}`);
-}
+cartControls.bind(changeQty);
 function changeQty(id, d) {
-  const it = cart.find(i => i.id === id); if (!it) return;
+  const it = cart.find(i => i.id === id);
+  if (!it) {
+    const product = find(id);
+    if (!product || d < 1) return;
+    cart.push({ id, quantity: 1 });
+    save();
+    renderCart();
+    toast(`${locField(product, "name")} — ${tr("savatga qo'shildi!")}`);
+    return;
+  }
   it.quantity += d;
   if (it.quantity <= 0) return removeItem(id);
   it.quantity = Math.min(it.quantity, 99); save(); renderCart();
@@ -2089,24 +1956,19 @@ function removeItem(id) {
 }
 
 function renderCart() {
-  const count = cart.reduce((s, i) => s + i.quantity, 0);
+  cart = cart.filter(i => find(i.id));
+  save();
+  cartControls.sync(cart);
   const total = cart.reduce((s, i) => { const p = find(i.id); return s + (p ? priceOf(p) * i.quantity : 0); }, 0);
-  $("#navCartCount").textContent = count;
-  $("#navCartCount").hidden = count === 0;
   $("#cartTotal").textContent = fmt(total);
   $("#checkoutBtn").disabled = !cart.length;
   if (!cart.length) {
-    $("#cartItems").innerHTML = `<div class="cart-empty"><div class="e">🛒</div><p>${tr("Savat hozircha bo'sh")}</p><p style="font-size:.85rem;margin-top:8px">${tr("Katalogdan mahsulot tanlang")}</p></div>`;
-    return;
-  }
-  cart = cart.filter(i => find(i.id));
-  save();
-  if (!cart.length) {
-    $("#cartItems").innerHTML = `<div class="cart-empty"><div class="e">🛒</div><p>${tr("Savat hozircha bo'sh")}</p></div>`;
-    $("#navCartCount").textContent = "0";
-    $("#navCartCount").hidden = true;
-    $("#cartTotal").textContent = fmt(0);
-    $("#checkoutBtn").disabled = true;
+    $("#cartItems").innerHTML = `<div class="cart-empty">
+      <div class="empty-art"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="10" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg></div>
+      <h4>${tr("Savat hozircha bo'sh")}</h4>
+      <button id="emptyGoCatalog" type="button">${tr("Katalogga qaytish")}</button>
+    </div>`;
+    $("#emptyGoCatalog").addEventListener("click", closeCart);
     return;
   }
   $("#cartItems").innerHTML = cart.map(i => {
@@ -2164,14 +2026,6 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
         btn.addEventListener("click", () => {
             payMode = btn.dataset.pay || "cash";
             $$("#ofPayRow [data-pay]").forEach(b => b.classList.toggle("active", b === btn));
-            const noteEl = $("#ofPayNote");
-            if (noteEl) {
-                noteEl.textContent = payMode === "click"
-                    ? "Kuryer yetkazib berganda QR-kodni ko‘rsatadi. Oldindan to‘lash shart emas."
-                    : payMode === "card"
-                        ? "Kuryer yetkazib berganda karta orqali to‘lov qilasiz."
-                        : "Buyurtma yetkazib berilganda naqd pul bilan to‘lov qilasiz.";
-            }
         });
     });
 
@@ -2223,13 +2077,16 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
         renderOrderSummary();
         orderModal.classList.add("open");
         orderModal.setAttribute("aria-hidden", "false");
+        orderFormView.querySelector(".order-form").scrollTop = 0;
+        $("#orderClose").focus({ preventScroll: true });
         document.body.style.overflow = "hidden";
         if (window.kulchaAddresses && deliveryMode === "delivery") window.kulchaAddresses.opened();
     }
     function closeOrderModal() {
         orderModal.classList.remove("open");
         orderModal.setAttribute("aria-hidden", "true");
-        document.body.style.overflow = "";
+        document.body.style.overflow = panel.classList.contains("open") ? "hidden" : "";
+        if (panel.classList.contains("open")) $("#checkoutBtn").focus({ preventScroll: true });
     }
     $("#checkoutBtn").addEventListener("click", () => {
         const sub = cart.reduce((s, i) => {
@@ -2302,10 +2159,6 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
     function kmapStatus(message) {
         if (ofLocationStatus) ofLocationStatus.textContent = message;
     }
-    function kmapGpsLabel() {
-        return hasValidOrderLocation() ? "✓ Joylashuv belgilandi (qayta aniqlash)" : "📍 Qayta aniqlash";
-    }
-
     /* --- Leaflet'ni faqat kerak bo'lganda yuklash --- */
     let kmapLeafletPromise = null;
     function kmapLoadTag(el) {
@@ -2466,7 +2319,7 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
         }
         if (ofGetLocation) {
             ofGetLocation.disabled = false;
-            ofGetLocation.innerHTML = "✓ Joylashuv belgilandi (qayta aniqlash)";
+            ofGetLocation.querySelector("span").textContent = tr("Turgan joyim");
         }
         kmapStatus((source === "gps"
             ? `Joylashuv aniqlandi (taxminan ${Math.round(accuracy)} metr). Manzil aniqlanmoqda...`
@@ -2525,14 +2378,14 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
 
             const token = kmapSeq;
             ofGetLocation.disabled = true;
-            ofGetLocation.textContent = "Joylashuv aniqlanmoqda...";
+            ofGetLocation.querySelector("span").textContent = "…";
             kmapStatus("Telefon yoki kompyuteringiz GPS joylashuviga ruxsat bering.");
 
             navigator.geolocation.getCurrentPosition(position => {
                 ofGetLocation.disabled = false;
                 if (token !== kmapSeq) {
                     // GPS kutilayotganda mijoz xaritadan boshqa joy tanlagan (yoki olib ketishni tanlagan)
-                    ofGetLocation.innerHTML = kmapGpsLabel();
+                    ofGetLocation.querySelector("span").textContent = tr("Turgan joyim");
                     return;
                 }
                 kmapSetLocation(position.coords.latitude, position.coords.longitude, "gps", position.coords.accuracy);
@@ -2545,7 +2398,7 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
                 kmapStatus(message);
                 toast(message);
                 ofGetLocation.disabled = false;
-                ofGetLocation.innerHTML = kmapGpsLabel();   // avval tanlangan to'g'ri joy (bo'lsa) o'zgarmaydi
+                ofGetLocation.querySelector("span").textContent = tr("Turgan joyim");
             }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
         });
     }
@@ -2770,8 +2623,9 @@ try { renderCats(); if (menuMode !== "categories") renderProducts(); renderCart(
             if (window.kulchaAddresses) window.kulchaAddresses.clear();
         } else if (orderLatitude === null && ofGetLocation) {
             ofGetLocation.disabled = false;
-            ofGetLocation.innerHTML = "📍 Turgan joyimni aniqlash";
+            ofGetLocation.querySelector("span").textContent = tr("Turgan joyim");
             if (ofLocationStatus) ofLocationStatus.textContent = "Turgan joyingizni aniqlang yoki xaritadan yetkazib berish joyini tanlang.";
+            if (window.kulchaAddresses) window.kulchaAddresses.opened();
         }
         renderOrderSummary();
     }));

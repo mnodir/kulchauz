@@ -348,6 +348,17 @@ class CustomerOrderFeaturesTest extends TestCase
         ])->assertRedirect(route('home'));
     }
 
+    public function test_storefront_omits_reorder_and_labels_order_cancel(): void
+    {
+        $response = $this->get('/');
+
+        $response->assertOk();
+        $response->assertDontSee('Yana buyurtma berish', false);
+        $response->assertSee('Buyurtmani bekor qilish', false);
+        $response->assertSee('Saytda kuzatish', false);
+        $response->assertSee('done-track', false);
+    }
+
     public function test_catalog_lists_sets_built_from_active_products(): void
     {
         $this->makeProduct('Kulcha', 12000);
@@ -356,7 +367,8 @@ class CustomerOrderFeaturesTest extends TestCase
         $response = $this->get('/mahsulotlar');
 
         $response->assertOk();
-        $response->assertSee('Kulcha to‘plami', false);
+        $response->assertSee('kulchaCatalogSets', false);
+        $response->assertSee('Kulcha to\\u2018plami', false);
     }
 
     /**

@@ -22,7 +22,7 @@ class ProductCatalogOrderTest extends TestCase
             ->assertOk()
             ->assertJson(['ok' => true]);
 
-        $this->get('/mahsulotlar')->assertViewHas('products', fn ($products): bool => collect($products)->pluck('id')->all() === [$first->id, $second->id]);
+        $this->get('/mahsulotlar')->assertViewHas('dbProducts', fn ($products): bool => collect($products)->pluck('id')->all() === [$first->id, $second->id]);
     }
 
     public function test_reordering_rejects_unknown_products(): void
