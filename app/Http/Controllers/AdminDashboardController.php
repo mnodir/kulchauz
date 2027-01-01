@@ -9,12 +9,13 @@ use App\Models\PromoCode;
 use App\Models\User;
 use App\Services\AdminInsights;
 use App\Services\OrderDiscounts;
+use App\Services\SiteBackup;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Schema;
 
 class AdminDashboardController extends Controller
 {
-    public function index(Request $request, AdminInsights $insights, OrderDiscounts $discounts, KitchenController $kitchen)
+    public function index(Request $request, AdminInsights $insights, OrderDiscounts $discounts, KitchenController $kitchen, SiteBackup $backup)
     {
         $users = User::latest()->paginate(10);
         $recentUsers = User::latest()->take(5)->get();
@@ -67,6 +68,7 @@ class AdminDashboardController extends Controller
         $loyaltySpent = (int) Order::query()->where('status', '!=', 'cancelled')->sum('bonus_used');
 
         $kitchenBoard = $kitchen->board($insights, $activeBranch);
+        $siteBackups = $backup->all();
 
         return view('dashboard', compact(
             'kitchenBoard',
@@ -92,7 +94,8 @@ class AdminDashboardController extends Controller
             'activeBranch',
             'finance',
             'customerCards',
-            'notifications'
+            'notifications',
+            'siteBackups'
         ));
     }
 }

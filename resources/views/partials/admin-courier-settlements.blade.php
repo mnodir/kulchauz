@@ -20,7 +20,6 @@
     <div class="panel-head">
         <div>
             <h3>Kuryerlar bilan hisob-kitob</h3>
-            <p>Yetkazilgan buyurtmalar bo‘yicha kuryer haqqi va kassaga topshiriladigan naqd pul</p>
         </div>
     </div>
     <div class="cs-grid">

@@ -95,6 +95,11 @@ if [ -n "$VOLUME" ] && [ -d "$VOLUME" ]; then
     chmod -R 775 "$VOLUME/database" "$VOLUME/app" "$VOLUME/sessions" || true
 fi
 
+# Tekin hosting uxlab qolsa ham, uyg‘onganda bugungi zaxira olinadi.
+php artisan kulcha:backup --if-stale || true
+chown -R www-data:www-data storage/app/backups 2>/dev/null || true
+( while true; do su -s /bin/sh www-data -c 'php artisan schedule:run --no-interaction' >/dev/null 2>&1 || true; sleep 60; done ) &
+
 echo "Starting Kulcha Apache + PHP 8.4 OPcache server on port 8000..."
 a2dismod mpm_event mpm_worker >/dev/null 2>&1 || true
 rm -f /etc/apache2/mods-enabled/mpm_event.* /etc/apache2/mods-enabled/mpm_worker.*

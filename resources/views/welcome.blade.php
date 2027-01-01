@@ -4,8 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light only">
-    <script>(function(){var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];var isReload=(n&&n.type==="reload")||(performance.navigation&&performance.navigation.type===1);var instantTop=function(){var h=document.documentElement;var prev=h.style.scrollBehavior;h.style.scrollBehavior="auto";window.scrollTo(0,0);h.scrollTop=0;if(document.body)document.body.scrollTop=0;setTimeout(function(){h.style.scrollBehavior=prev;},60);};var keepHash=location.hash==="#profile"||location.hash==="#orders"||location.hash==="#promo"||location.hash==="#home"||location.hash==="#gallery"||location.hash==="#about"||location.hash==="#contact";if(isReload){if(location.hash&&!keepHash&&history.replaceState){history.replaceState(null,"",location.pathname+location.search);}if("scrollRestoration"in history)history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});window.addEventListener("load",function(){instantTop();setTimeout(instantTop,50);},{once:true});window.addEventListener("pageshow",instantTop,{once:true});}else if("scrollRestoration"in history&&(!location.hash||location.hash==="#home")){history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});}})();</script>
-    <script>(function(){if(window.innerWidth>900)return;var page=(location.hash||"").replace("#","");if(page!=="promo"&&page!=="profile"&&page!=="orders")return;document.documentElement.setAttribute("data-app-page",page);})();</script>
+    <script>(function(){var n=performance.getEntriesByType&&performance.getEntriesByType("navigation")[0];var isReload=(n&&n.type==="reload")||(performance.navigation&&performance.navigation.type===1);var instantTop=function(){var h=document.documentElement;var prev=h.style.scrollBehavior;h.style.scrollBehavior="auto";window.scrollTo(0,0);h.scrollTop=0;if(document.body)document.body.scrollTop=0;setTimeout(function(){h.style.scrollBehavior=prev;},60);};var keepHash=location.hash==="#profile"||location.hash==="#orders"||location.hash==="#profile-info"||location.hash==="#addresses"||location.hash==="#bonus"||location.hash==="#info"||location.hash==="#promo"||location.hash==="#home"||location.hash==="#gallery"||location.hash==="#about"||location.hash==="#contact";if(isReload){if(location.hash&&!keepHash&&history.replaceState){history.replaceState(null,"",location.pathname+location.search);}if("scrollRestoration"in history)history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});window.addEventListener("load",function(){instantTop();setTimeout(instantTop,50);},{once:true});window.addEventListener("pageshow",instantTop,{once:true});}else if("scrollRestoration"in history&&(!location.hash||location.hash==="#home")){history.scrollRestoration="manual";instantTop();document.addEventListener("DOMContentLoaded",instantTop,{once:true});}})();</script>
+    <script>(function(){if(window.innerWidth>900)return;var page=(location.hash||"").replace("#","");var pages={promo:1,profile:1,orders:1,"profile-info":1,addresses:1,bonus:1,info:1};if(!pages[page])return;document.documentElement.setAttribute("data-app-page",page);})();</script>
     <style>
         @media (max-width:900px){
             html[data-app-page="promo"] #home,
@@ -48,6 +48,26 @@
             html[data-app-page="orders"] main{padding-top:64px}
             html[data-app-page="profile"] header,
             html[data-app-page="orders"] header{display:none!important}
+            html[data-app-page="profile-info"] main > section:not(#profile-info),
+            html[data-app-page="addresses"] main > section:not(#addresses),
+            html[data-app-page="bonus"] main > section:not(#bonus),
+            html[data-app-page="info"] main > section:not(#info),
+            html[data-app-page="profile-info"] .footer,
+            html[data-app-page="addresses"] .footer,
+            html[data-app-page="bonus"] .footer,
+            html[data-app-page="info"] .footer{display:none!important}
+            html[data-app-page="profile-info"] #profile-info,
+            html[data-app-page="addresses"] #addresses,
+            html[data-app-page="bonus"] #bonus,
+            html[data-app-page="info"] #info{display:block!important}
+            html[data-app-page="profile-info"] body,
+            html[data-app-page="addresses"] body,
+            html[data-app-page="bonus"] body,
+            html[data-app-page="info"] body{background:#F6F3EF}
+            html[data-app-page="profile-info"] header,
+            html[data-app-page="addresses"] header,
+            html[data-app-page="bonus"] header,
+            html[data-app-page="info"] header{display:none!important}
         }
     </style>
 <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -2602,7 +2622,7 @@ main > section{ overflow: visible; }
 .profile-photo-preview.is-empty{display:none}
 .profile-photo-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:10px;background:rgba(77,33,23,.08);color:#4D2117;font-size:13px;font-weight:700;cursor:pointer}
 .profile-photo-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-button.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;font:inherit;color:inherit}
+button.prof-avatar-wrap,a.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;font:inherit;color:inherit;text-decoration:none}
 .profile-form-message{min-height:18px;margin:8px 0;color:#991B1B;font-size:13px;font-weight:600}
 .profile-form-message.success{color:#166534}
 .profile-save-btn{width:100%;height:44px;border:0;border-radius:10px;background:#4D2117;color:#FFF9F0;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s ease}
@@ -3094,24 +3114,29 @@ button.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;font:inherit;color:i
             body.desk-prof-open main > section:not(#profile),
             body.desk-prof-open .footer,
             body.desk-orders-open main > section:not(#orders),
-            body.desk-orders-open .footer{
+            body.desk-orders-open .footer,
+            body.desk-account-open main > section:not(.desk-account-visible),
+            body.desk-account-open .footer{
                 display:none!important;
             }
             body.desk-prof-open header,
-            body.desk-orders-open header{
+            body.desk-orders-open header,
+            body.desk-account-open header{
                 background:rgba(44,22,12,.92)!important;
                 backdrop-filter:blur(14px)!important;
                 -webkit-backdrop-filter:blur(14px)!important;
             }
             body.desk-prof-open,
-            body.desk-orders-open{
+            body.desk-orders-open,
+            body.desk-account-open{
                 background:
                     radial-gradient(880px 520px at 14% 0%, rgba(212,163,83,.14), transparent 58%),
                     radial-gradient(700px 440px at 90% 10%, rgba(142,42,30,.06), transparent 55%),
                     #FAF6EE!important;
             }
             body.desk-prof-open #profile,
-            body.desk-orders-open #orders{
+            body.desk-orders-open #orders,
+            body.desk-account-open .desk-account-visible{
                 display:block!important;
                 max-width:660px!important;
                 min-height:calc(100vh - 78px)!important;
@@ -3447,7 +3472,7 @@ button.prof-avatar-wrap{border:0;padding:3px;cursor:pointer;font:inherit;color:i
         @media(max-width:900px){
             body.profile-page-open header{display:none!important}
             body.profile-page-open main{padding-top:0!important}
-            body.profile-page-open #profile,body.profile-page-open #orders{padding-top:calc(14px + env(safe-area-inset-top))}
+            body.profile-page-open #profile,body.profile-page-open #orders,body.profile-page-open .account-page{padding-top:calc(14px + env(safe-area-inset-top))}
             :root{--header-h:64px}
             header{margin-bottom:-64px!important}
             .navbar{height:64px!important;padding:0 12px!important;gap:6px!important}
@@ -4231,8 +4256,88 @@ body.profile-page-open{background:#F6F3EF!important}
     border-color:rgba(180,35,24,.2)!important;
     transform:none!important;
 }
+.account-page .prof-head{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin:4px 0 18px;
+}
+.account-page .prof-head h2{
+    margin:0;
+    font-family:"DM Sans","Nunito",sans-serif;
+    font-size:17px;
+    font-weight:700;
+    letter-spacing:-.01em;
+    color:#24140E;
+}
+.account-page .prof-back{
+    width:38px;
+    height:38px;
+    border:0;
+    border-radius:50%;
+    background:#fff;
+    color:#24140E;
+    font-size:18px;
+    cursor:pointer;
+    box-shadow:0 6px 16px -12px rgba(36,20,14,.35);
+}
+.account-page .account-card,
+.account-page .account-info{
+    display:grid;
+    gap:12px;
+}
+.account-page .account-card{
+    padding:18px 16px;
+    border-radius:18px;
+    background:#fff;
+    border:1px solid rgba(36,20,14,.06);
+}
+.account-page .account-note{
+    margin:0;
+    color:#8A7568;
+    font-size:13px;
+    line-height:1.45;
+}
+.account-page .account-info .ai-card{
+    padding:14px 16px;
+    border-radius:16px;
+    background:#fff;
+    border:1px solid rgba(36,20,14,.06);
+}
+.account-page .account-info .ai-label{
+    font-size:12px;
+    color:#8A7568;
+    font-weight:700;
+}
+.account-page .account-info .ai-value,
+.account-page .account-info a{
+    display:block;
+    margin-top:4px;
+    color:#24140E;
+    font-weight:700;
+    text-decoration:none;
+}
+.account-page .bonus-balance{
+    font-family:"Playfair Display",Georgia,serif;
+    font-size:36px;
+    line-height:1.1;
+    color:#24140E;
+}
+.account-page .account-login{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    height:44px;
+    padding:0 16px;
+    border-radius:12px;
+    background:#4D2117;
+    color:#FFF9F0;
+    font-weight:700;
+    text-decoration:none;
+}
 @media(max-width:900px){
-    body.profile-page-open #profile{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
+    body.profile-page-open #profile,
+    body.profile-page-open .account-page{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
     #profile .prof-logout-bar{margin-bottom:8px!important}
 }
 </style>
@@ -4263,7 +4368,7 @@ body.profile-page-open{background:#F6F3EF!important}
 </style>
 </head>
 <body>
-    <script>(function(){var page=document.documentElement.getAttribute("data-app-page");if(!page||!document.body)return;document.body.classList.add("app-mode");if(page!=="home")document.body.classList.add("solid-header");if(page==="profile"||page==="orders")document.body.classList.add("profile-page-open");})();</script>
+    <script>(function(){var page=document.documentElement.getAttribute("data-app-page");if(!page||!document.body)return;document.body.classList.add("app-mode");if(page!=="home")document.body.classList.add("solid-header");if(page==="profile"||page==="orders"||page==="profile-info"||page==="addresses"||page==="bonus"||page==="info")document.body.classList.add("profile-page-open");})();</script>
 
     <div class="ambient" aria-hidden="true">
         <div class="orb one"></div>
@@ -4381,7 +4486,7 @@ body.profile-page-open{background:#F6F3EF!important}
                             $videoSrc .= (str_contains($videoSrc, '?') ? '&' : '?').'v=web2';
                         @endphp
                         <article class="hs-slide{{ $sIdx === 0 ? ' active' : '' }}" data-video>
-                            <video class="hs-bg hs-video" poster="{{ asset($slide['thumb']) }}" data-src="{{ $videoSrc }}" preload="none" playsinline webkit-playsinline muted></video>
+                            <video class="hs-bg hs-video" poster="{{ asset($slide['thumb']) }}{{ str_starts_with(ltrim($slide['thumb'], '/'), 'assets/') ? '?v=img2' : '' }}" data-src="{{ $videoSrc }}" preload="none" playsinline webkit-playsinline muted></video>
                             @if(!empty($slide['title']) || !empty($slide['subtitle']))
                                 <div class="hs-text">
                                     @if(!empty($slide['title']))<h1>{{ $slide['title'] }}</h1>@endif
@@ -4391,7 +4496,7 @@ body.profile-page-open{background:#F6F3EF!important}
                         </article>
                     @else
                         <article class="hs-slide{{ $sIdx === 0 ? ' active' : '' }}" data-cta="{{ $slide['cta'] ?? 'Batafsil' }}" data-href="{{ $slide['href'] ?? '#promo' }}">
-                            <img class="hs-bg" src="{{ asset($slide['src']) }}" alt="{{ $slide['title'] ?: 'Kulcha' }}" @if($sIdx > 0) loading="lazy" @endif decoding="async">
+                            <img class="hs-bg" src="{{ asset($slide['src']) }}{{ str_starts_with(ltrim($slide['src'], '/'), 'assets/') ? '?v=img2' : '' }}" alt="{{ $slide['title'] ?: 'Kulcha' }}" @if($sIdx > 0) loading="lazy" @endif decoding="async">
                             @if(!empty($slide['title']) || !empty($slide['subtitle']))
                                 <div class="hs-text">
                                     @if(!empty($slide['title']))<h1>{{ $slide['title'] }}</h1>@endif
@@ -4407,7 +4512,7 @@ body.profile-page-open{background:#F6F3EF!important}
                         <div class="hs-thumb-track">
                             @foreach($heroSlides as $sIdx => $slide)
                                 <button class="hs-thumb{{ $sIdx === 0 ? ' active' : '' }}" type="button" aria-label="{{ $sIdx + 1 }}-slayd — {{ $slide['type'] === 'video' ? 'video' : 'rasm' }}">
-                                    <img src="{{ asset($slide['thumb']) }}" alt="">
+                                    <img src="{{ asset($slide['thumb']) }}{{ str_starts_with(ltrim($slide['thumb'], '/'), 'assets/') ? '?v=img2' : '' }}" alt="">
                                 </button>
                             @endforeach
                         </div>
@@ -4753,7 +4858,7 @@ body.profile-page-open{background:#F6F3EF!important}
                                 </div>
                             </div>
                         @else
-                            <button type="button" class="prof-avatar-wrap" data-profile-open aria-label="Profil rasmini qo‘yish">
+                            <a class="prof-avatar-wrap" href="#profile-info" aria-label="Shaxsiy ma’lumotlar">
                                 <div class="prof-avatar">
                                     @if(auth()->user()->profile_photo)
                                         <img src="{{ asset('storage/' . auth()->user()->profile_photo) }}" alt="{{ auth()->user()->name }}">
@@ -4761,7 +4866,7 @@ body.profile-page-open{background:#F6F3EF!important}
                                         {{ strtoupper(mb_substr(auth()->user()->name ?: 'K', 0, 1)) }}
                                     @endif
                                 </div>
-                            </button>
+                            </a>
                         @endif
                         <div class="prof-user-meta">
                             <span class="prof-kicker">Kulcha a’zosi</span>
@@ -4785,12 +4890,12 @@ body.profile-page-open{background:#F6F3EF!important}
                     @if(auth()->user()->is_admin)
                         <a class="prof-row" href="{{ route('dashboard') }}"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
                     @else
-                        <button class="prof-row" type="button" data-profile-open><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
+                        <a class="prof-row" href="#profile-info"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
                     @endif
                 @else
                     <a class="prof-row" href="{{ route('login') }}"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></span><span class="pr-text"><strong>Shaxsiy ma’lumotlar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
                 @endauth
-                <button class="prof-row" type="button" data-addresses-open><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="pr-text"><strong>Mening manzillarim</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
+                <a class="prof-row" href="#addresses"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span class="pr-text"><strong>Mening manzillarim</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
                 <a class="prof-row" href="#orders"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3"/></svg></span><span class="pr-text"><strong>Buyurtmalar</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
                 @auth
                     @php
@@ -4798,7 +4903,7 @@ body.profile-page-open{background:#F6F3EF!important}
                         $profileLoyalty = $profileDiscounts->loyaltySettings();
                     @endphp
                     @if($profileLoyalty['earn_percent'] > 0)
-                        <div class="prof-row" style="cursor:default" title="Har bir buyurtmadan {{ $profileLoyalty['earn_percent'] }}% bonus yig‘iladi"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H8a2.5 2.5 0 1 1 0-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 1 0 0-5c-3 0-4 5-4 5z"/></svg></span><span class="pr-text"><strong>Bonuslarim</strong></span><span class="pr-val" id="profBonusValue">{{ number_format($profileDiscounts->bonusBalance(auth()->user()), 0, '.', ' ') }} so'm</span></div>
+                        <a class="prof-row" href="#bonus"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H8a2.5 2.5 0 1 1 0-5c3 0 4 5 4 5zM12 7h4a2.5 2.5 0 1 0 0-5c-3 0-4 5-4 5z"/></svg></span><span class="pr-text"><strong>Bonuslarim</strong></span><span class="pr-val" id="profBonusValue">{{ number_format($profileDiscounts->bonusBalance(auth()->user()), 0, '.', ' ') }} so'm</span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
                     @endif
                 @endauth
             </div>
@@ -4817,7 +4922,7 @@ body.profile-page-open{background:#F6F3EF!important}
             <div class="prof-list">
                 <a class="prof-row" href="{{ route('orders.telegram') }}" target="_blank" rel="noopener noreferrer"><span class="pr-ic prof-tg-logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 4.2 18.7 19.1c-.23 1.05-.84 1.3-1.7.81l-4.7-3.46-2.27 2.18c-.25.25-.46.46-.94.46l.34-4.78 8.7-7.86c.38-.34-.08-.52-.59-.19L6.98 12.7 2.4 11.27c-1-.31-1.02-.99.21-1.47L20.2 3.5c.83-.3 1.56.2 1.6.7Z"/></svg></span><span class="pr-text"><strong>Telegram</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
                 <a class="prof-row" href="#contact"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 11.2 18a19.4 19.4 0 0 1-6-6A19.8 19.8 0 0 1 2.1 3.2 2 2 0 0 1 4.1 1h3a2 2 0 0 1 2 1.7c.1 1 .4 2 .7 2.9a2 2 0 0 1-.5 2.1L8 9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.9.6 2.9.7a2 2 0 0 1 1.7 2z"/></svg></span><span class="pr-text"><strong>Biz bilan bog‘lanish</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
-                <button class="prof-row" type="button" data-info-open><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span><span class="pr-text"><strong>Ma’lumot</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></button>
+                <a class="prof-row" href="#info"><span class="pr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg></span><span class="pr-text"><strong>Ma’lumot</strong></span><span class="pr-ar" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></span></a>
             </div>
 
             @auth
@@ -4836,6 +4941,133 @@ body.profile-page-open{background:#F6F3EF!important}
                 <button type="button" data-otab="done">Yakunlangan</button>
             </div>
             <div id="ordersList" class="orders-list"></div>
+        </section>
+
+        @php
+            $accountDiscounts = app(\App\Services\OrderDiscounts::class);
+            $accountLoyalty = $accountDiscounts->loyaltySettings();
+            $accountBonus = auth()->check() ? $accountDiscounts->bonusBalance(auth()->user()) : 0;
+            $infoPhone1 = $siteSettings['phone_primary'] ?? '+998 55 152 10 10';
+            $infoPhone1Href = preg_replace('/[^\d+]/', '', $infoPhone1);
+            $infoMinOrder = number_format((int) ($siteSettings['min_order_amount'] ?? 30000), 0, '.', ' ');
+            $infoFreeDel = number_format((int) ($siteSettings['free_delivery_from'] ?? 200000), 0, '.', ' ');
+            $infoWorkOpen = $siteSettings['work_open'] ?? '08:00';
+            $infoWorkClose = $siteSettings['work_close'] ?? '00:00';
+        @endphp
+
+        <section class="section container only-app app-hidden account-page" id="profile-info">
+            <div class="prof-head">
+                <button class="prof-back" type="button" data-account-back aria-label="Profilga qaytish">←</button>
+                <h2>Shaxsiy ma’lumotlar</h2>
+            </div>
+            @auth
+                @unless(auth()->user()->is_admin)
+                    <div class="account-card">
+                        <form id="profileForm" autocomplete="off">
+                            @csrf
+                            <div class="profile-photo-field">
+                                <div class="profile-photo-preview-wrap">
+                                    <span aria-hidden="true">{{ strtoupper(mb_substr(auth()->user()->name ?: 'K', 0, 1)) }}</span>
+                                    <img id="profilePreview"
+                                         class="profile-photo-preview{{ auth()->user()->profile_photo ? '' : ' is-empty' }}"
+                                         src="{{ auth()->user()->profile_photo ? asset('storage/' . auth()->user()->profile_photo) : '' }}"
+                                         alt="Profil rasmi">
+                                </div>
+                                <label class="profile-photo-btn" for="profilePhotoInput">Rasm qo‘yish</label>
+                                <input id="profilePhotoInput" class="profile-photo-input" type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp">
+                            </div>
+                            <label class="profile-field">
+                                <span>Ism</span>
+                                <input type="text" name="name" value="{{ auth()->user()->name }}" maxlength="255" autocomplete="off" required>
+                            </label>
+                            <label class="profile-field">
+                                <span>Telefon raqami</span>
+                                <input type="tel" name="phone" value="{{ auth()->user()->phone ?: '+998 ' }}" placeholder="+998 90 123 45 67" maxlength="30" autocomplete="off">
+                            </label>
+                            <p class="profile-form-message" id="profileFormMessage" role="status"></p>
+                            <button class="profile-save-btn" id="profileSaveBtn" type="submit">O‘zgarishlarni saqlash</button>
+                        </form>
+                    </div>
+                @else
+                    <div class="account-card">
+                        <a class="account-login" href="{{ route('dashboard') }}">Admin panelni ochish</a>
+                    </div>
+                @endunless
+            @else
+                <div class="account-card">
+                    <a class="account-login" href="{{ route('login') }}">Kirish</a>
+                </div>
+            @endauth
+        </section>
+
+        <section class="section container only-app app-hidden account-page" id="addresses">
+            <div class="prof-head">
+                <button class="prof-back" type="button" data-account-back aria-label="Profilga qaytish">←</button>
+                <h2>Mening manzillarim</h2>
+            </div>
+            <div class="account-card">
+                <p class="account-note">Saqlangan manzillar buyurtma berishda avtomatik to‘ldiriladi</p>
+                <div id="savedAddressesList" style="display:grid;gap:8px"></div>
+                <form id="addAddressForm" style="display:grid;gap:10px">
+                    <label class="profile-field">
+                        <span>Manzil nomi</span>
+                        <input type="text" id="addrLabelInput" placeholder="Masalan: Uy yoki Ishxona" maxlength="60" required>
+                    </label>
+                    <label class="profile-field">
+                        <span>To‘liq manzil</span>
+                        <input type="text" id="addrTextInput" placeholder="Masalan: Jizzax, Mustaqillik ko‘chasi, 12-uy" maxlength="255" required>
+                    </label>
+                    <button class="profile-save-btn" type="submit">Manzilni saqlash</button>
+                </form>
+            </div>
+        </section>
+
+        <section class="section container only-app app-hidden account-page" id="bonus">
+            <div class="prof-head">
+                <button class="prof-back" type="button" data-account-back aria-label="Profilga qaytish">←</button>
+                <h2>Bonuslarim</h2>
+            </div>
+            @auth
+                <div class="account-card">
+                    <div class="bonus-balance">{{ number_format($accountBonus, 0, '.', ' ') }} so'm</div>
+                    <p class="account-note">1 bonus = 1 so‘m</p>
+                    <p class="account-note"><span>Har bir yakunlangan buyurtmadan</span> {{ $accountLoyalty['earn_percent'] }}% <span>bonus yig‘iladi.</span></p>
+                    <p class="account-note"><span>Buyurtmada bonusning ko‘pi bilan</span> {{ $accountLoyalty['max_spend_percent'] }}% <span>ishlatiladi.</span></p>
+                </div>
+            @else
+                <div class="account-card">
+                    <a class="account-login" href="{{ route('login') }}">Kirish</a>
+                </div>
+            @endauth
+        </section>
+
+        <section class="section container only-app app-hidden account-page" id="info">
+            <div class="prof-head">
+                <button class="prof-back" type="button" data-account-back aria-label="Profilga qaytish">←</button>
+                <h2>Ma’lumot</h2>
+            </div>
+            <div class="account-info">
+                <div class="ai-card">
+                    <div class="ai-label">Ish vaqti</div>
+                    <div class="ai-value">Har kuni · {{ $infoWorkOpen }} — {{ $infoWorkClose }}</div>
+                </div>
+                <div class="ai-card">
+                    <div class="ai-label">Filiallar (Jizzax shahri)</div>
+                    <div class="ai-value">1. O‘ratepalik filiali (Mustaqillik ko‘chasi · Mo‘ljal: O‘ratepalik, Korzinka yonida)</div>
+                    <div class="ai-value">2. Orom bozor filiali</div>
+                </div>
+                <div class="ai-card">
+                    <div class="ai-label">Yetkazib berish shartlari</div>
+                    <div class="ai-value">Minimal buyurtma: {{ $infoMinOrder }} so‘m</div>
+                    <div class="ai-value">{{ $infoFreeDel }} so‘m dan yuqori buyurtmalarga bepul</div>
+                </div>
+                <div class="ai-card">
+                    <div class="ai-label">Bog‘lanish</div>
+                    <a href="tel:{{ $infoPhone1Href }}">{{ $infoPhone1 }}</a>
+                    <a href="https://www.instagram.com/kulcha_uzb/" target="_blank" rel="noopener noreferrer">Instagram: @kulcha_uzb</a>
+                    <a href="{{ route('orders.telegram') }}" target="_blank" rel="noopener noreferrer">Telegram bot: @kulchauz_bot</a>
+                </div>
+            </div>
         </section>
 
     </main>
@@ -5064,119 +5296,6 @@ body.profile-page-open{background:#F6F3EF!important}
 @endphp
 
 
-@auth
-    @unless(auth()->user()->is_admin)
-        <div class="profile-modal" id="profileModal" aria-hidden="true">
-            <div class="profile-modal__backdrop" data-profile-close></div>
-            <section class="profile-card" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
-                <button class="profile-card__close" type="button" data-profile-close aria-label="Yopish">&times;</button>
-                <h2 id="profileModalTitle">Profilni tahrirlash</h2>
-                <p class="profile-card__subtitle">Shaxsiy ma’lumotlaringizni yangilang</p>
-
-                <form id="profileForm" autocomplete="off">
-                    @csrf
-                    <div class="profile-photo-field">
-                        <div class="profile-photo-preview-wrap">
-                            <span aria-hidden="true">{{ strtoupper(mb_substr(auth()->user()->name ?: 'K', 0, 1)) }}</span>
-                            <img id="profilePreview"
-                                 class="profile-photo-preview{{ auth()->user()->profile_photo ? '' : ' is-empty' }}"
-                                 src="{{ auth()->user()->profile_photo ? asset('storage/' . auth()->user()->profile_photo) : '' }}"
-                                 alt="Profil rasmi">
-                        </div>
-                        <label class="profile-photo-btn" for="profilePhotoInput">Rasm qo‘yish</label>
-                        <input id="profilePhotoInput" class="profile-photo-input" type="file" name="profile_photo" accept="image/jpeg,image/png,image/webp">
-                    </div>
-                    <label class="profile-field">
-                        <span>Ism</span>
-                        <input type="text" name="name" value="{{ auth()->user()->name }}" maxlength="255" autocomplete="off" required>
-                    </label>
-
-                    <label class="profile-field">
-                        <span>Telefon raqami</span>
-                        <input type="tel" name="phone" value="{{ auth()->user()->phone ?: '+998 ' }}" placeholder="+998 90 123 45 67" maxlength="30" autocomplete="off">
-                    </label>
-
-                    <p class="profile-form-message" id="profileFormMessage" role="status"></p>
-                    <button class="profile-save-btn" id="profileSaveBtn" type="submit">O‘zgarishlarni saqlash</button>
-                </form>
-
-                <form method="POST" action="{{ route('logout') }}" class="profile-logout-form">
-                    @csrf
-                    <button type="submit" class="profile-logout-btn">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                        Hisobdan chiqish
-                    </button>
-                </form>
-            </section>
-        </div>
-    @endunless
-@endauth
-
-<!-- MENING MANZILLARIM MODALI -->
-<div class="profile-modal" id="addressesModal" aria-hidden="true">
-    <div class="profile-modal__backdrop" data-addresses-close></div>
-    <section class="profile-card" role="dialog" aria-modal="true" aria-labelledby="addressesModalTitle">
-        <button class="profile-card__close" type="button" data-addresses-close aria-label="Yopish">&times;</button>
-        <h2 id="addressesModalTitle">Mening manzillarim</h2>
-        <p class="profile-card__subtitle">Saqlangan manzillar buyurtma berishda avtomatik to‘ldiriladi</p>
-
-        <div id="savedAddressesList" style="display:grid;gap:8px;margin-bottom:14px"></div>
-
-        <form id="addAddressForm" style="display:grid;gap:10px">
-            <label class="profile-field">
-                <span>Manzil nomi</span>
-                <input type="text" id="addrLabelInput" placeholder="Masalan: Uy yoki Ishxona" maxlength="60" required>
-            </label>
-            <label class="profile-field">
-                <span>To‘liq manzil</span>
-                <input type="text" id="addrTextInput" placeholder="Masalan: Jizzax, Mustaqillik ko‘chasi, 12-uy" maxlength="255" required>
-            </label>
-            <button class="profile-save-btn" type="submit">Manzilni saqlash</button>
-        </form>
-    </section>
-</div>
-
-<!-- MA'LUMOT MODALI -->
-@php
-    $infoPhone1 = $siteSettings['phone_primary'] ?? '+998 55 152 10 10';
-    $infoPhone1Href = preg_replace('/[^\d+]/', '', $infoPhone1);
-    $infoMinOrder = number_format((int) ($siteSettings['min_order_amount'] ?? 30000), 0, '.', ' ');
-    $infoFreeDel = number_format((int) ($siteSettings['free_delivery_from'] ?? 200000), 0, '.', ' ');
-@endphp
-<div class="profile-modal" id="infoModal" aria-hidden="true">
-    <div class="profile-modal__backdrop" data-info-close></div>
-    <section class="profile-card" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
-        <button class="profile-card__close" type="button" data-info-close aria-label="Yopish">&times;</button>
-        <h2 id="infoModalTitle">Kulcha haqida ma’lumot</h2>
-        <p class="profile-card__subtitle">Ish vaqti, filiallar va yetkazib berish shartlari</p>
-
-        <div style="display:grid;gap:10px;font-size:14px;color:var(--text)">
-            <div style="padding:12px 14px;border-radius:14px;background:rgba(245,163,26,.09);border:1px solid rgba(90,38,16,.08)">
-                <div style="font-size:12px;color:var(--text-muted);font-weight:700">Ish vaqti</div>
-                <div style="font-weight:800;margin-top:2px">Har kuni · 08:00 — 00:00</div>
-            </div>
-            <div style="padding:12px 14px;border-radius:14px;background:rgba(245,163,26,.09);border:1px solid rgba(90,38,16,.08)">
-                <div style="font-size:12px;color:var(--text-muted);font-weight:700">Filiallar (Jizzax shahri)</div>
-                <div style="font-weight:800;margin-top:2px">1. O‘ratepalik filiali (Mustaqillik ko‘chasi · Mo‘ljal: O‘ratepalik, Korzinka yonida)</div>
-                <div style="font-weight:800;margin-top:2px">2. Orom bozor filiali</div>
-            </div>
-            <div style="padding:12px 14px;border-radius:14px;background:rgba(245,163,26,.09);border:1px solid rgba(90,38,16,.08)">
-                <div style="font-size:12px;color:var(--text-muted);font-weight:700">Yetkazib berish shartlari</div>
-                <div style="font-weight:700;margin-top:2px">Minimal buyurtma: <strong>{{ $infoMinOrder }} so‘m</strong></div>
-                <div style="font-weight:700;margin-top:2px"><strong>{{ $infoFreeDel }} so‘m</strong> dan yuqori buyurtmalarga bepul</div>
-            </div>
-            <div style="padding:12px 14px;border-radius:14px;background:rgba(245,163,26,.09);border:1px solid rgba(90,38,16,.08);display:grid;gap:6px">
-                <div style="font-size:12px;color:var(--text-muted);font-weight:700">Bog‘lanish</div>
-                <a href="tel:{{ $infoPhone1Href }}" style="font-weight:800;color:var(--text)">📞 {{ $infoPhone1 }}</a>
-                <a href="https://www.instagram.com/kulcha_uzb/" target="_blank" rel="noopener noreferrer" style="font-weight:800;color:#9A4809">Instagram: @kulcha_uzb</a>
-                <a href="{{ route('orders.telegram') }}" target="_blank" rel="noopener noreferrer" style="font-weight:800;color:#0284c7">Telegram bot: @kulchauz_bot</a>
-            </div>
-        </div>
-    </section>
-</div>
-
-
-
 <script>
     "use strict";
 
@@ -5377,6 +5496,12 @@ body.profile-page-open{background:#F6F3EF!important}
             "Hisobga kirish yoki ro‘yxatdan o‘tish": "Войти или зарегистрироваться",
             "Mening manzillarim": "Мои адреса",
             "Bonuslarim": "Мои бонусы",
+            "1 bonus = 1 so‘m": "1 бонус = 1 сум",
+            "Har bir yakunlangan buyurtmadan": "С каждого завершённого заказа начисляется",
+            "bonus yig‘iladi.": "бонуса.",
+            "Buyurtmada bonusning ko‘pi bilan": "В заказе можно использовать не больше",
+            "ishlatiladi.": "бонусов.",
+            "Profilga qaytish": "Назад в профиль",
             "Saqlangan yetkazib berish manzillari": "Сохранённые адреса доставки",
             "Filiallar, xarita va telefon": "Филиалы, карта и телефон",
             "Ma’lumot": "Информация",
@@ -5602,6 +5727,12 @@ body.profile-page-open{background:#F6F3EF!important}
             "Hisobga kirish yoki ro‘yxatdan o‘tish": "Sign in or create an account",
             "Mening manzillarim": "My addresses",
             "Bonuslarim": "My bonuses",
+            "1 bonus = 1 so‘m": "1 bonus = 1 so‘m",
+            "Har bir yakunlangan buyurtmadan": "Each completed order earns",
+            "bonus yig‘iladi.": "bonus.",
+            "Buyurtmada bonusning ko‘pi bilan": "An order can use at most",
+            "ishlatiladi.": "of the bonus.",
+            "Profilga qaytish": "Back to profile",
             "Saqlangan yetkazib berish manzillari": "Saved delivery addresses",
             "Filiallar, xarita va telefon": "Branches, map & phone",
             "Ma’lumot": "Information",
@@ -7939,12 +8070,18 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             promo: ["promo"],
             contact: ["contact"],
             profile: ["profile"],
-            orders: ["orders"]
+            orders: ["orders"],
+            "profile-info": ["profile-info"],
+            addresses: ["addresses"],
+            bonus: ["bonus"],
+            info: ["info"]
         };
+        const ACCOUNT = ["profile", "orders", "profile-info", "addresses", "bonus", "info"];
         const sections = $$("main > section");
         const links = nav ? $$("a", nav) : [];
 
         function isMobile(){ return window.innerWidth <= 900; }
+        function profileNav(page){ return ACCOUNT.includes(page); }
 
         function show(page, doScroll){
             if (!MAP[page]) page = "home";
@@ -7958,16 +8095,17 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 document.body.classList.remove("profile-page-open");
                 return;
             }
-            document.documentElement.setAttribute("data-app-page", (page === "promo" || page === "profile" || page === "orders") ? page : "home");
+            document.documentElement.setAttribute("data-app-page", (page === "promo" || profileNav(page)) ? page : "home");
             const keep = MAP[page];
             sections.forEach(sec => {
                 sec.classList.toggle("app-hidden", !keep.includes(sec.id));
             });
             if (page === "orders" && window.renderOrdersPage) window.renderOrdersPage();
+            if (page === "addresses" && window.renderSavedAddresses) window.renderSavedAddresses();
             const footer = document.querySelector(".footer");
             if (footer) footer.classList.toggle("app-hidden", !(page === "contact" || page === "home"));
             document.body.classList.toggle("solid-header", page !== "home");
-            document.body.classList.toggle("profile-page-open", isMobile() && (page === "profile" || page === "orders"));
+            document.body.classList.toggle("profile-page-open", isMobile() && profileNav(page));
             if (doScroll) {
                 const html = document.documentElement;
                 const main = document.querySelector("main");
@@ -7998,9 +8136,18 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             }
             if (!MAP[page]) return;
             e.preventDefault();
-            links.forEach(x => x.classList.toggle("active", page === "orders" ? x.getAttribute("href") === "#profile" : x.getAttribute("href") === "#" + page));
+            links.forEach(x => x.classList.toggle("active", profileNav(page) ? x.getAttribute("href") === "#profile" : x.getAttribute("href") === "#" + page));
             show(page, true);
             if (history.replaceState) history.replaceState(null, "", "#" + page);
+        });
+
+        document.addEventListener("click", e => {
+            const back = e.target.closest("[data-account-back]");
+            if (!back || !isMobile()) return;
+            e.preventDefault();
+            links.forEach(x => x.classList.toggle("active", x.getAttribute("href") === "#profile"));
+            show("profile", true);
+            if (history.replaceState) history.replaceState(null, "", "#profile");
         });
 
         links.forEach(a => {
@@ -8034,7 +8181,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             if (!isMobile()) return;
             const hash = (location.hash || "").replace("#", "");
             const startPage = pageFromHash();
-            links.forEach(x => x.classList.toggle("active", startPage === "orders" ? x.getAttribute("href") === "#profile" : x.getAttribute("href") === "#" + startPage));
+            links.forEach(x => x.classList.toggle("active", profileNav(startPage) ? x.getAttribute("href") === "#profile" : x.getAttribute("href") === "#" + startPage));
             show(startPage, doScroll);
             if (hash === "gallery" || hash === "about") {
                 const target = document.getElementById(hash);
@@ -8050,7 +8197,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         const initHash = (location.hash || "").replace("#", "");
         const startPage = pageFromHash();
         if (isMobile()) {
-            links.forEach(x => x.classList.toggle("active", startPage === "orders" ? x.getAttribute("href") === "#profile" : x.getAttribute("href") === "#" + startPage));
+            links.forEach(x => x.classList.toggle("active", profileNav(startPage) ? x.getAttribute("href") === "#profile" : x.getAttribute("href") === "#" + startPage));
             show(startPage, false);
             if (initHash === "gallery" || initHash === "about") {
                 const target = document.getElementById(initHash);
@@ -8268,35 +8415,13 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
 
 <script>
 (() => {
-    const openButtons = document.querySelectorAll('[data-profile-open]');
-    const modal = document.getElementById('profileModal');
-    if (!openButtons.length || !modal) return;
-
     const form = document.getElementById('profileForm');
+    if (!form) return;
+
     const message = document.getElementById('profileFormMessage');
     const saveButton = document.getElementById('profileSaveBtn');
     const photoInput = document.getElementById('profilePhotoInput');
     const preview = document.getElementById('profilePreview');
-
-    const openModal = () => {
-        modal.classList.add('is-open');
-        modal.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
-    };
-    const closeModal = () => {
-        modal.classList.remove('is-open');
-        modal.setAttribute('aria-hidden', 'true');
-        document.body.style.overflow = '';
-    };
-
-    openButtons.forEach(button => button.addEventListener('click', event => {
-        event.preventDefault();
-        openModal();
-    }));
-    modal.querySelectorAll('[data-profile-close]').forEach(el => el.addEventListener('click', closeModal));
-    document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && modal.classList.contains('is-open')) closeModal();
-    });
 
     if (photoInput && preview) {
         photoInput.addEventListener('change', () => {
@@ -8354,8 +8479,13 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 profileAvatar.replaceChildren(profileImage);
             }
 
+            const profileName = document.querySelector('#profile .prof-user-meta h3');
+            const profilePhone = document.querySelector('#profile .prof-user-meta p');
+            if (profileName && result.user && result.user.name) profileName.textContent = result.user.name;
+            if (profilePhone && result.user && result.user.phone) profilePhone.textContent = result.user.phone;
+
             const avatarButton = document.getElementById('profileOpen');
-            const mobileAvatarButton = document.querySelector('.mob-profile[data-profile-open]');
+            const mobileAvatarButton = document.querySelector('.mob-nav a[href="#profile"]');
             if (mobileAvatarButton && result.user && result.user.profile_photo_url) {
                 const mobileImage = document.createElement('img');
                 mobileImage.className = 'mob-profile-avatar';
@@ -8404,7 +8534,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             if (d.length > 7) out += " " + d.slice(7, 9);
             return d.length ? out : "+998 ";
         }
-        document.querySelectorAll('#ofPhone, #profileModal input[name="phone"]').forEach(inp => {
+        document.querySelectorAll('#ofPhone, #profile-info input[name="phone"]').forEach(inp => {
             if (!inp.value || !inp.value.trim().startsWith("+998")) inp.value = fmtUzPhone(inp.value);
             const moveCaret = (toEnd) => {
                 setTimeout(() => {
@@ -8423,15 +8553,13 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
     })();
 
 
-    // Mening manzillarim va Ma'lumot modallari
+    // Mening manzillarim
     (function () {
         const ADDR_KEY = "kulcha-addresses";
-        const addrModal = document.getElementById("addressesModal");
         const addrList = document.getElementById("savedAddressesList");
         const addrForm = document.getElementById("addAddressForm");
         const labelInput = document.getElementById("addrLabelInput");
         const textInput = document.getElementById("addrTextInput");
-        const infoModal = document.getElementById("infoModal");
         const checkoutAddr = document.getElementById("ofAddr");
 
         function loadAddrs() {
@@ -8463,24 +8591,8 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 </div>
             `).join("");
         }
-        function toggleModal(modal, open) {
-            if (!modal) return;
-            modal.classList.toggle("is-open", open);
-            modal.setAttribute("aria-hidden", open ? "false" : "true");
-            document.body.style.overflow = open ? "hidden" : "";
-        }
-
-        document.querySelectorAll("[data-addresses-open]").forEach(btn => btn.addEventListener("click", () => { renderAddrs(); toggleModal(addrModal, true); }));
-        document.querySelectorAll("[data-addresses-close]").forEach(btn => btn.addEventListener("click", () => toggleModal(addrModal, false)));
-        document.querySelectorAll("[data-info-open]").forEach(btn => btn.addEventListener("click", () => toggleModal(infoModal, true)));
-        document.querySelectorAll("[data-info-close]").forEach(btn => btn.addEventListener("click", () => toggleModal(infoModal, false)));
-
-        document.addEventListener("keydown", e => {
-            if (e.key === "Escape") {
-                if (addrModal && addrModal.classList.contains("is-open")) toggleModal(addrModal, false);
-                if (infoModal && infoModal.classList.contains("is-open")) toggleModal(infoModal, false);
-            }
-        });
+        window.renderSavedAddresses = renderAddrs;
+        renderAddrs();
 
         if (addrList) {
             addrList.addEventListener("click", e => {
@@ -8804,7 +8916,7 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
             }
 
             if (!href.startsWith("#") || href.length < 2) return;
-            if (href === "#profile" || href === "#orders") return;
+            if (href === "#profile" || href === "#orders" || href === "#profile-info" || href === "#addresses" || href === "#bonus" || href === "#info") return;
             const target = document.querySelector(href);
             if (!target) return;
 
@@ -9105,25 +9217,37 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         const backdrop = document.getElementById("profDeskBackdrop");
         const closeBtn = document.getElementById("profDesktopClose");
         const openBtn = document.getElementById("profileOpen");
+        const ACCOUNT_PAGES = ["profile", "orders", "profile-info", "addresses", "bonus", "info"];
 
+        function accountHash() {
+            return (location.hash || "").replace("#", "");
+        }
         function closeDesktopProfile() {
-            document.body.classList.remove("desk-prof-open", "desk-orders-open");
-            if (location.hash === "#profile" || location.hash === "#orders") {
+            document.body.classList.remove("desk-prof-open", "desk-orders-open", "desk-account-open");
+            ACCOUNT_PAGES.forEach(id => document.getElementById(id)?.classList.remove("desk-account-visible"));
+            if (ACCOUNT_PAGES.includes(accountHash())) {
                 if (history.replaceState) history.replaceState(null, "", location.pathname);
             }
         }
-        function openDesktopProfile() {
-            document.body.classList.remove("desk-orders-open");
-            document.body.classList.add("desk-prof-open");
-            if (history.replaceState) history.replaceState(null, "", "#profile");
+        function openDesktopAccount(page) {
+            if (!ACCOUNT_PAGES.includes(page)) page = "profile";
+            document.body.classList.add("desk-account-open");
+            document.body.classList.toggle("desk-prof-open", page === "profile");
+            document.body.classList.toggle("desk-orders-open", page === "orders");
+            ACCOUNT_PAGES.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle("desk-account-visible", id === page);
+            });
+            if (history.replaceState) history.replaceState(null, "", "#" + page);
+            if (page === "orders" && window.renderOrdersPage) window.renderOrdersPage();
+            if (page === "addresses" && window.renderSavedAddresses) window.renderSavedAddresses();
             window.scrollTo({ top: 0, behavior: "auto" });
         }
+        function openDesktopProfile() {
+            openDesktopAccount("profile");
+        }
         function openDesktopOrders() {
-            document.body.classList.remove("desk-prof-open");
-            document.body.classList.add("desk-orders-open");
-            if (history.replaceState) history.replaceState(null, "", "#orders");
-            if (window.renderOrdersPage) window.renderOrdersPage();
-            window.scrollTo({ top: 0, behavior: "auto" });
+            openDesktopAccount("orders");
         }
 
         if (openBtn) {
@@ -9141,18 +9265,19 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
         if (backdrop) backdrop.addEventListener("click", closeDesktopProfile);
         if (closeBtn) closeBtn.addEventListener("click", closeDesktopProfile);
         document.addEventListener("keydown", (e) => {
-            if (e.key === "Escape" && (document.body.classList.contains("desk-prof-open") || document.body.classList.contains("desk-orders-open"))) {
+            if (e.key === "Escape" && document.body.classList.contains("desk-account-open")) {
                 closeDesktopProfile();
             }
         });
         document.addEventListener("click", (e) => {
             if (!isDesktop()) return;
-            if (e.target.closest('#profile a[href="#orders"]')) {
+            const accountLink = e.target.closest('#profile a[href="#orders"], #profile a[href="#profile-info"], #profile a[href="#addresses"], #profile a[href="#bonus"], #profile a[href="#info"]');
+            if (accountLink) {
                 e.preventDefault();
-                openDesktopOrders();
+                openDesktopAccount(accountLink.getAttribute("href").slice(1));
                 return;
             }
-            if (e.target.closest("#ordersBack") && document.body.classList.contains("desk-orders-open")) {
+            if (e.target.closest("[data-account-back]") || (e.target.closest("#ordersBack") && document.body.classList.contains("desk-orders-open"))) {
                 e.preventDefault();
                 openDesktopProfile();
                 return;
@@ -9161,11 +9286,19 @@ console.log("Barcha mahsulotlar:", PRODUCTS);
                 closeDesktopProfile();
             }
         });
-        if (isDesktop() && location.hash === "#profile") {
-            openDesktopProfile();
-        } else if (isDesktop() && location.hash === "#orders") {
-            openDesktopOrders();
+        if (isDesktop() && ACCOUNT_PAGES.includes(accountHash())) {
+            openDesktopAccount(accountHash());
         }
+        window.addEventListener("hashchange", () => {
+            if (!isDesktop()) return;
+            if (ACCOUNT_PAGES.includes(accountHash())) openDesktopAccount(accountHash());
+        });
+        window.addEventListener("resize", () => {
+            if (isDesktop() && ACCOUNT_PAGES.includes(accountHash())) openDesktopAccount(accountHash());
+            if (!isDesktop()) {
+                document.body.classList.remove("desk-prof-open", "desk-orders-open", "desk-account-open");
+            }
+        });
     })();
 
 </script>

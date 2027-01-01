@@ -374,7 +374,7 @@ select[style*="#ddd"]{border-color:var(--line)!important;background:var(--surfac
 .pagination-wrap svg{width:16px!important;height:16px!important;max-width:16px;max-height:16px}
 .pagination-wrap nav>div:first-child{display:none}
 .pagination-wrap nav>div:last-child{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.pagination-wrap nav p{font-size:13px;color:var(--muted)}
+.pagination-wrap nav p{display:none}
 .pagination-wrap nav a,.pagination-wrap nav span[aria-disabled]>span,.pagination-wrap nav span[aria-current]>span{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 10px;border:1px solid var(--line);background:var(--surface);color:var(--text);text-decoration:none;margin-left:-1px;font-size:14px}
 .pagination-wrap nav a:hover{border-color:var(--amber);color:var(--amber-deep)}
 .pagination-wrap nav span[aria-current]>span{background:var(--side);border-color:var(--side);color:#F6F0E4}
@@ -979,7 +979,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 <aside class="sidebar" id="sidebar">
     <div class="logo">
         <div class="logo-icon"><img src="{{ asset('assets/images/kulcha-logo.png') }}" alt="Kulcha"></div>
-        <div><div class="logo-name">Kulcha</div><small>Boshqaruv paneli</small></div>
+        <div><div class="logo-name">Kulcha</div></div>
     </div>
 
     <div class="branch-switch">
@@ -1034,7 +1034,6 @@ tr.is-stopped-row td:first-child{opacity:.52}
             <div class="avatar">{{ strtoupper(substr(auth()->user()->name ?? 'A', 0, 1)) }}</div>
             <div class="admin-info">
                 <strong>{{ auth()->user()->name ?? 'Administrator' }}</strong>
-                <span>Super administrator</span>
             </div>
         </div>
         <form method="POST" action="{{ route('logout') }}">
@@ -1081,17 +1080,17 @@ tr.is-stopped-row td:first-child{opacity:.52}
         <div class="stat">
             <div class="stat-top"><span class="stat-label">Jami foydalanuvchilar</span><div class="stat-icon"><i data-lucide="users"></i></div></div>
             <div class="stat-number">{{ number_format($usersCount ?? 0) }}</div>
-            <div class="stat-bottom">Ro‘yxatdan o‘tgan mijozlar</div>
         </div>
         <div class="stat">
             <div class="stat-top"><span class="stat-label">Jami buyurtmalar</span><div class="stat-icon"><i data-lucide="shopping-bag"></i></div></div>
             <div class="stat-number">{{ number_format($ordersCount ?? 0) }}</div>
-            <div class="stat-bottom">{{ $activeBranch['name'] ?? 'Barcha buyurtmalar' }}</div>
+            @if(!empty($activeBranch['name']))
+            <div class="stat-bottom">{{ $activeBranch['name'] }}</div>
+            @endif
         </div>
         <div class="stat">
             <div class="stat-top"><span class="stat-label">Mahsulotlar</span><div class="stat-icon"><i data-lucide="package"></i></div></div>
             <div class="stat-number">{{ number_format($productsCount ?? 0) }}</div>
-            <div class="stat-bottom">Katalogdagi mahsulotlar</div>
         </div>
         <div class="stat">
             <div class="stat-top"><span class="stat-label">Bugungi tushum</span><div class="stat-icon"><i data-lucide="wallet"></i></div></div>
@@ -1104,7 +1103,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
         <div>
             <div class="panel">
                 <div class="panel-head">
-                    <div><h3>Buyurtmalar statistikasi</h3><p>Oxirgi 7 kunlik buyurtmalar</p></div>
+                    <div><h3>Buyurtmalar statistikasi</h3></div>
                     <i data-lucide="bar-chart-3"></i>
                 </div>
                 <div class="chart">
@@ -1121,7 +1120,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 
             <div class="panel">
                 <div class="panel-head">
-                    <div><h3>So‘nggi buyurtmalar</h3><p>Yaqinda kelib tushgan buyurtmalar</p></div>
+                    <div><h3>So‘nggi buyurtmalar</h3></div>
                     <button class="link-btn" data-goto="orders">Barchasi</button>
                 </div>
                 <div class="table-wrap">
@@ -1147,9 +1146,9 @@ tr.is-stopped-row td:first-child{opacity:.52}
                     <tr>
                         <td>
                             <strong>{{ data_get($order,'customer_name', data_get($order,'name','Mijoz')) }}</strong>
-                            <div style="font-size:11px;color:var(--muted)">
-                                @if(data_get($order, 'order_number'))#{{ data_get($order, 'order_number') }} · @endif{{ optional($order->created_at)->format('d.m · H:i') ?? '' }}
-                            </div>
+                            @if(data_get($order, 'order_number'))
+                                <div style="font-size:11px;color:var(--muted)">#{{ data_get($order, 'order_number') }}</div>
+                            @endif
                         </td>
                         <td style="font-size:12.5px;color:var(--muted);white-space:nowrap">
                             {{ optional($order->created_at)->format('d.m.Y · H:i') ?? '—' }}
@@ -1168,7 +1167,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 
         <div>
             <div class="panel">
-                <div class="panel-head"><div><h3>Yangi foydalanuvchilar</h3><p>Oxirgi ro‘yxatdan o‘tganlar</p></div></div>
+                <div class="panel-head"><div><h3>Yangi foydalanuvchilar</h3></div></div>
                 @forelse(($users ?? collect())->take(5) as $user)
                 <div class="user-row" data-customer="{{ $user->id }}" style="cursor:pointer" title="Mijoz kartasi">
                     <div class="avatar">{{ strtoupper(substr(data_get($user,'name','U'),0,1)) }}</div>
@@ -1184,7 +1183,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
             </div>
 
             <div class="panel">
-                <div class="panel-head"><div><h3>Tezkor amallar</h3><p>Vaqtingizni tejang</p></div></div>
+                <div class="panel-head"><div><h3>Tezkor amallar</h3></div></div>
                 <button class="primary-btn" style="width:100%;margin-bottom:10px" data-goto="add-product">
                     <i data-lucide="plus"></i> Mahsulot qo‘shish
                 </button>
@@ -1202,7 +1201,6 @@ tr.is-stopped-row td:first-child{opacity:.52}
     <div class="section-heading">
         <div>
             <h2>Buyurtmalar</h2>
-            <p>Bugungi tushum, kuryer biriktirish va istalgan sana bo‘yicha buyurtmalar tarixi</p>
         </div>
     </div>
 
@@ -1215,7 +1213,6 @@ tr.is-stopped-row td:first-child{opacity:.52}
         <div class="stat">
             <div class="stat-top"><span class="stat-label">Yangi buyurtmalar</span><div class="stat-icon"><i data-lucide="bell-ring"></i></div></div>
             <div class="stat-number" id="statNewCount">{{ $newOrdersCount ?? 0 }}</div>
-            <div class="stat-bottom">Tasdiqlash kutilmoqda</div>
         </div>
         <div class="stat">
             <div class="stat-top"><span class="stat-label">Bugungi tushum</span><div class="stat-icon"><i data-lucide="banknote"></i></div></div>
@@ -1225,7 +1222,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
         <div class="stat">
             <div class="stat-top"><span class="stat-label">Tanlangan davr</span><div class="stat-icon"><i data-lucide="trending-up"></i></div></div>
             <div class="stat-number" id="filteredRevenue">{{ number_format($orders->where('status', '!=', 'cancelled')->sum('total'), 0, '.', ' ') }} <small>so‘m</small></div>
-            <div class="stat-bottom" id="filteredCount">{{ $orders->count() }} ta buyurtma ko‘rsatilmoqda</div>
+            <div class="stat-bottom" id="filteredCount">{{ $orders->count() }} ta</div>
         </div>
     </div>
 
@@ -1488,15 +1485,14 @@ tr.is-stopped-row td:first-child{opacity:.52}
 @endphp
 <section class="page" id="products">
     <div class="section-heading">
-        <div><h2>Mahsulotlar</h2><p>Qo‘shilgan mahsulotlar: {{ $allProducts->count() }} ta — tahrirlang yoki o‘chiring</p></div>
+        <div><h2>Mahsulotlar</h2><p>{{ $allProducts->count() }} ta</p></div>
         <button class="primary-btn" data-goto="add-product"><i data-lucide="plus"></i> Mahsulot qo‘shish</button>
     </div>
 
     @if(session('product_success'))<div class="alert ok">{{ session('product_success') }}</div>@endif
     <div id="stoplistBanner" style="{{ $stoppedCount > 0 ? 'display:flex' : 'display:none' }};align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border-radius:14px;background:#FFF4E5;border:1px solid rgba(180,95,20,.26);color:#6B3410">
         <div style="font-size:13.5px;font-weight:600">
-            Stop-listda <strong id="stoplistCount">{{ $stoppedCount }}</strong> ta mahsulot vaqtincha yashirilgan
-            <span style="opacity:.75;font-weight:500"> · Har kuni ertalab 07:00 da avtomatik qayta yoqiladi</span>
+            Stop-listda <strong id="stoplistCount">{{ $stoppedCount }}</strong> ta mahsulot yashirilgan
         </div>
         <button type="button" id="restoreAllStockBtn" data-url="{{ route('admin.products.restore-all') }}" class="primary-btn" style="height:36px;padding:0 14px;font-size:12.5px">Barchasini yoqish</button>
     </div>
@@ -1510,7 +1506,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
     @endunless
 
     <div class="panel">
-        <div class="filters"><input type="text" class="table-search" placeholder="Mahsulot nomi..."><span class="ps-hint" id="psHint" role="status">⋮⋮ belgisidan ushlab sudrang — saytdagi tartib shunday bo‘ladi</span></div>
+        <div class="filters"><input type="text" class="table-search" placeholder="Mahsulot nomi..."><span class="ps-hint" id="psHint" role="status"></span></div>
         <div class="table-wrap">
         <table style="min-width:760px">
             <thead><tr><th>Mahsulot</th><th>Narxi</th><th>Kategoriya</th><th>Holati</th><th>Amallar</th></tr></thead>
@@ -1579,7 +1575,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                 </td>
             </tr>
             @empty
-            <tr><td colspan="5" class="empty">Mahsulotlar hali qo‘shilmagan. “Mahsulot qo‘shish” orqali birinchisini kiriting.</td></tr>
+            <tr><td colspan="5" class="empty">Mahsulotlar yo‘q</td></tr>
             @endforelse
             </tbody>
         </table>
@@ -1591,7 +1587,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
     <div class="pm-modal" id="productModal" aria-hidden="true">
         <div class="pm-card" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
             <div class="panel-head">
-                <div><h3 id="pmTitle">Mahsulotni tahrirlash</h3><p>O‘zgartirib, “Saqlash” ni bosing</p></div>
+                <div><h3 id="pmTitle">Mahsulotni tahrirlash</h3></div>
                 <button type="button" class="top-icon" id="pmClose" aria-label="Yopish"><i data-lucide="x"></i></button>
             </div>
             <form id="productEditForm" method="POST" enctype="multipart/form-data"
@@ -1613,7 +1609,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                     <div class="field">
                         <label>Yangi rasm (ixtiyoriy)</label>
                         <input type="file" name="image" accept="image/*" class="js-crop-input" data-preview="pmImg">
-                        <div class="pm-current"><img class="product-img" id="pmImg" alt="" hidden><span>Rasm tanlasangiz, kadrni moslash oynasi ochiladi</span></div>
+                        <div class="pm-current"><img class="product-img" id="pmImg" alt="" hidden></div>
                     </div>
                     <div class="field full"><label>Tavsif (O‘zbekcha)</label><textarea name="description"></textarea></div>
                     <div class="field"><label>Nomi (Ruscha)</label><input name="name_ru" placeholder="Avtomatik tarjima"></div>
@@ -1632,7 +1628,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 <!-- USERS -->
 <section class="page" id="users">
     <div class="section-heading">
-        <div><h2>Foydalanuvchilar</h2><p>Saytda ro‘yxatdan o‘tgan barcha foydalanuvchilar</p></div>
+        <div><h2>Foydalanuvchilar</h2></div>
     </div>
 
     @if(session('error'))<div class="alert err">{{ session('error') }}</div>@endif
@@ -1653,7 +1649,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 
     <div class="panel" style="margin-bottom:20px">
         <div class="panel-head">
-            <div><h3>Mijoz parolini tiklash</h3><p>Qo‘ng‘iroq qilgan mijozning telefon raqamini kiriting</p></div>
+            <div><h3>Mijoz parolini tiklash</h3></div>
         </div>
         <form action="{{ route('users.reset-password') }}" method="POST" onsubmit="return confirm('Bu mijozga yangi parol berilsinmi?')">
             @csrf
@@ -1673,13 +1669,12 @@ tr.is-stopped-row td:first-child{opacity:.52}
         <div class="stat">
             <div class="stat-top"><span class="stat-label">Jami foydalanuvchilar</span><div class="stat-icon"><i data-lucide="users"></i></div></div>
             <div class="stat-number">{{ number_format($usersCount ?? 0) }}</div>
-            <div class="stat-bottom">Barcha ro‘yxatdan o‘tganlar</div>
         </div>
     </div>
 
     <div class="panel">
         <div class="panel-head">
-            <div><h3>Foydalanuvchilar ro‘yxati</h3><p>Bazadan olingan ma’lumotlar</p></div>
+            <div><h3>Foydalanuvchilar ro‘yxati</h3></div>
         </div>
         <div class="filters">
             <input type="text" class="table-search" placeholder="Ism yoki email orqali qidirish...">
@@ -1744,7 +1739,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 <!-- COURIERS -->
 <section class="page" id="couriers">
     <div class="section-heading">
-        <div><h2>Kuryerlar</h2><p>Yangi kuryer yarating va unga kirish login-parolini bering</p></div>
+        <div><h2>Kuryerlar</h2></div>
     </div>
 
     @if(session('courier_credentials'))
@@ -1776,7 +1771,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 
     <div class="panel">
         <div class="panel-head">
-            <div><h3>Yangi kuryer yaratish</h3><p>Tizim avtomatik maxsus login va parol yaratadi</p></div>
+            <div><h3>Yangi kuryer yaratish</h3></div>
         </div>
         <form action="{{ route('admin.couriers.store') }}" method="POST">
             @csrf
@@ -1882,7 +1877,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6" class="empty">Hozircha kuryerlar yo‘q. Yuqoridagi forma orqali birinchi kuryerni yarating.</td></tr>
+                    <tr><td colspan="6" class="empty">Hozircha kuryerlar yo‘q</td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -1894,7 +1889,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 
 <!-- ADD PRODUCT -->
 <section class="page" id="add-product">
-    <div class="section-heading"><div><h2>Mahsulot qo‘shish</h2><p>Katalogga yangi mahsulot kiriting</p></div></div>
+    <div class="section-heading"><div><h2>Mahsulot qo‘shish</h2></div></div>
     <div class="panel">
         @if(session('success'))
             <div class="alert ok">{{ session('success') }}</div>
@@ -1928,8 +1923,8 @@ tr.is-stopped-row td:first-child{opacity:.52}
                     </div>
                 </div>
                 <div class="field full"><label>Tavsif (O‘zbekcha)</label><textarea name="description" placeholder="Mahsulot haqida ma’lumot...">{{ old('description') }}</textarea></div>
-                <div class="field"><label>Nomi (Ruscha — ixtiyoriy)</label><input name="name_ru" value="{{ old('name_ru') }}" placeholder="Bo‘sh qoldirilsa, avtomatik tarjima qilinadi"></div>
-                <div class="field"><label>Nomi (Inglizcha — ixtiyoriy)</label><input name="name_en" value="{{ old('name_en') }}" placeholder="Bo‘sh qoldirilsa, avtomatik tarjima qilinadi"></div>
+                <div class="field"><label>Nomi (Ruscha — ixtiyoriy)</label><input name="name_ru" value="{{ old('name_ru') }}" placeholder="Avtomatik tarjima"></div>
+                <div class="field"><label>Nomi (Inglizcha — ixtiyoriy)</label><input name="name_en" value="{{ old('name_en') }}" placeholder="Avtomatik tarjima"></div>
             </div>
             <div class="form-actions">
                 <button class="primary-btn" type="submit"><i data-lucide="save"></i> Saqlash</button>
@@ -1941,7 +1936,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
 
 <!-- CATEGORIES -->
 <section class="page" id="categories">
-    <div class="section-heading"><div><h2>Kategoriyalar</h2><p>Mahsulot turlarini shu yerning o‘zida boshqaring</p></div></div>
+    <div class="section-heading"><div><h2>Kategoriyalar</h2></div></div>
 
     @if(session('success'))<div class="alert ok">{{ session('success') }}</div>@endif
     @if(session('error'))<div class="alert err">{{ session('error') }}</div>@endif
@@ -1952,19 +1947,19 @@ tr.is-stopped-row td:first-child{opacity:.52}
     @endif
 
     <div class="panel">
-        <div class="panel-head"><div><h3>Yangi kategoriya</h3><p>Nom kiriting, rasm ixtiyoriy</p></div></div>
+        <div class="panel-head"><div><h3>Yangi kategoriya</h3></div></div>
         <form class="cat-form" action="{{ route('admin.categories.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
             <div class="field"><label>Kategoriya nomi (O‘zbekcha)</label><input name="name" required placeholder="Masalan: Ichimliklar"></div>
-            <div class="field"><label>Nomi (Ruscha — ixtiyoriy)</label><input name="name_ru" placeholder="Bo‘sh qoldirilsa, avtomatik tarjima qilinadi"></div>
-            <div class="field"><label>Nomi (Inglizcha — ixtiyoriy)</label><input name="name_en" placeholder="Bo‘sh qoldirilsa, avtomatik tarjima qilinadi"></div>
+            <div class="field"><label>Nomi (Ruscha — ixtiyoriy)</label><input name="name_ru" placeholder="Avtomatik tarjima"></div>
+            <div class="field"><label>Nomi (Inglizcha — ixtiyoriy)</label><input name="name_en" placeholder="Avtomatik tarjima"></div>
             <div class="field"><label>Rasm (ixtiyoriy)</label><input type="file" name="image" accept="image/*"></div>
             <button class="primary-btn" type="submit"><i data-lucide="plus"></i> Qo‘shish</button>
         </form>
     </div>
 
     <div class="panel">
-        <div class="panel-head"><div><h3>Kategoriyalar ro‘yxati</h3><p>Nomi yoki rasmini o‘zgartirib, “Saqlash” ni bosing</p></div></div>
+        <div class="panel-head"><div><h3>Kategoriyalar ro‘yxati</h3></div></div>
         <div class="table-wrap">
         <table style="min-width:680px">
             <thead><tr><th>Kategoriya</th><th>Ruscha nomi</th><th>Inglizcha nomi</th><th>Mahsulotlar</th><th>Yangi rasm</th><th>Amallar</th></tr></thead>
@@ -1998,7 +1993,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                 </td>
             </tr>
             @empty
-            <tr><td colspan="6" class="empty">Hozircha kategoriyalar yo‘q. Yuqoridan birinchisini qo‘shing.</td></tr>
+            <tr><td colspan="6" class="empty">Hozircha kategoriyalar yo‘q</td></tr>
             @endforelse
             </tbody>
         </table>
@@ -2011,7 +2006,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
     $promoAll = \App\Models\Product::with('category')->orderBy('name')->get();
 @endphp
 <section class="page" id="promos">
-    <div class="section-heading"><div><h2>Chegirmalar qo‘shish</h2><p>Har kuni 18:00 — 00:00 gacha amal qiladigan chegirma narxlarini o‘zingiz kiriting</p></div></div>
+    <div class="section-heading"><div><h2>Chegirmalar qo‘shish</h2></div></div>
 
     @if(session('promo_success'))<div class="alert ok">{{ session('promo_success') }}</div>@endif
 
@@ -2019,7 +2014,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
         @csrf
         <div class="promo-layout">
             <div class="panel">
-                <div class="panel-head"><div><h3>Mahsulotlar</h3><p>Belgilang (✓) va chegirma narxini kiriting</p></div></div>
+                <div class="panel-head"><div><h3>Mahsulotlar</h3></div></div>
                 <div class="filters"><input type="text" class="table-search-promo" id="promoSearch" placeholder="Mahsulot nomi..."></div>
                 <div class="promo-list" id="promoList">
                 @forelse($promoAll as $p)
@@ -2042,7 +2037,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                         @endif
                     </div>
                 @empty
-                    <div class="empty">Avval “Mahsulot qo‘shish” orqali mahsulot kiriting</div>
+                    <div class="empty">Mahsulotlar yo‘q</div>
                 @endforelse
                 </div>
                 <div class="promo-bar">
@@ -2052,8 +2047,8 @@ tr.is-stopped-row td:first-child{opacity:.52}
             </div>
 
             <div class="panel promo-preview" id="promoPreview">
-                <div class="panel-head"><div><h3>Chegirma ko‘rinishi</h3><p>Saytda shunday ko‘rinadi</p></div></div>
-                <div class="pv-empty" id="pvEmpty">Chap tomondan mahsulotni bosing</div>
+                <div class="panel-head"><div><h3>Chegirma ko‘rinishi</h3></div></div>
+                <div class="pv-empty" id="pvEmpty"></div>
                 <div id="pvBody" hidden>
                     <img class="pv-img" id="pvImg" loading="lazy" decoding="async" alt="">
                     <div class="pv-name" id="pvName"></div>
@@ -2076,14 +2071,14 @@ tr.is-stopped-row td:first-child{opacity:.52}
     $galleryList = \App\Http\Controllers\OrderController::galleryImages();
 @endphp
 <section class="page" id="media">
-    <div class="section-heading"><div><h2>Bosh sahifa slayderi va Galereya</h2><p>Bayram rasmlari, videolar, ustidagi yozuvlar va galereya suratlarini kodga tegmasdan almashtiring</p></div></div>
+    <div class="section-heading"><div><h2>Bosh sahifa slayderi va Galereya</h2></div></div>
 
     @if(session('media_success'))<div class="alert ok" style="margin-bottom:16px">{{ session('media_success') }}</div>@endif
     @if(session('media_error'))<div class="alert err" style="margin-bottom:16px">{{ session('media_error') }}</div>@endif
     @if($errors->hasAny(['media_file', 'gallery_file', 'thumb_file']))<div class="alert err" style="margin-bottom:16px">Faylni saqlab bo‘lmadi. Rasm JPG, PNG yoki WEBP, video esa MP4, WEBM yoki MOV formatida bo‘lishi kerak (80 MB gacha).</div>@endif
 
     <div class="panel" style="margin-bottom:22px">
-        <div class="panel-head"><div><h3>Bosh sahifa slayderi ({{ count($heroSlidesList) }} ta slayd — Rasm yoki Video)</h3><p>Yangi slayd qo‘shing, mavjudini tahrirlang yoki o‘chiring. Rasm tanlasangiz 16:9 ramkaga qo‘lda moslash oynasi ochiladi.</p></div></div>
+        <div class="panel-head"><div><h3>Bosh sahifa slayderi ({{ count($heroSlidesList) }} ta slayd)</h3></div></div>
         <div class="media-grid" style="--media-min:310px">
             @foreach($heroSlidesList as $idx => $sl)
                 <form method="POST" action="{{ route('admin.media.save') }}" enctype="multipart/form-data" style="border:1px solid var(--line-soft);border-radius:12px;padding:14px;background:#FFFDFA;display:grid;gap:10px">
@@ -2161,7 +2156,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
     </div>
 
     <div class="panel">
-        <div class="panel-head"><div><h3>Galereya rasmlari ({{ count($galleryList) }} ta rasm)</h3><p>Yangi rasm qo‘shing, mavjudini almashtiring yoki o‘chiring — har bir rasm 4:3 ramkaga qo‘lda moslanadi</p></div></div>
+        <div class="panel-head"><div><h3>Galereya rasmlari ({{ count($galleryList) }} ta rasm)</h3></div></div>
         <div class="media-grid" style="--media-min:250px">
             @foreach($galleryList as $gIdx => $g)
                 <form method="POST" action="{{ route('admin.media.save') }}" enctype="multipart/form-data" style="border:1px solid var(--line-soft);border-radius:12px;padding:14px;background:#FFFDFA;display:grid;gap:10px">
@@ -2176,7 +2171,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
                         <input type="file" name="gallery_file" accept="image/*" class="js-crop-input" data-crop-w="1200" data-crop-h="900" data-preview="galPrev{{ $gIdx }}">
                     </div>
                     <div class="field">
-                        <label>Rasm nomi (ustida chiqadi)</label>
+                        <label>Rasm nomi</label>
                         <input type="text" name="alt" value="{{ $g['alt'] }}">
                     </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
@@ -2220,13 +2215,13 @@ tr.is-stopped-row td:first-child{opacity:.52}
 @include('partials.admin-kitchen')
 
 <section class="page" id="settings">
-    <div class="section-heading"><div><h2>Sozlamalar</h2><p>Sayt ma’lumotlari, yetkazib berish va Telegram bildirishnomalari</p></div></div>
+    <div class="section-heading"><div><h2>Sozlamalar</h2></div></div>
 
     @if(session('settings_success'))<div class="alert ok" style="max-width:680px;margin-bottom:16px">{{ session('settings_success') }}</div>@endif
     @if(session('settings_error'))<div class="alert err" style="max-width:680px;margin-bottom:16px">{{ session('settings_error') }}</div>@endif
 
     <div class="panel" style="max-width:680px;margin-bottom:20px">
-        <div class="panel-head"><div><h3>Sayt va yetkazib berish sozlamalari</h3><p>Yetkazib berish narxi, bepul yetkazish chegarasi, ish vaqti va aloqa raqamlari</p></div></div>
+        <div class="panel-head"><div><h3>Sayt va yetkazib berish sozlamalari</h3></div></div>
         <form method="POST" action="{{ route('admin.settings.site') }}" enctype="multipart/form-data">
             @csrf
             <div class="form-grid">
@@ -2286,9 +2281,6 @@ tr.is-stopped-row td:first-child{opacity:.52}
                 <div class="field full">
                     <label for="stOrderSoundFile">Yangi buyurtma ovozi (MP3, WAV, M4A, OGG)</label>
                     <input id="stOrderSoundFile" name="order_sound_file" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a">
-                    <div style="margin-top:6px;font-size:12px;color:var(--muted)">
-                        Audio fayl yuklanmagan bo‘lsa, yangi buyurtma kelganda hech qanday ovoz chiqmaydi.
-                    </div>
                     @if(!empty($siteCfg['order_sound_file']))
                         @php
                             $sndRel = $siteCfg['order_sound_file'];
@@ -2318,7 +2310,7 @@ tr.is-stopped-row td:first-child{opacity:.52}
     </div>
 
     <div class="panel" style="max-width:680px;margin-bottom:20px">
-        <div class="panel-head"><div><h3>Telegram buyurtma bildirishnomasi</h3><p>Yangi buyurtma tushganda avtomatik Telegram guruhingizga yuboriladi</p></div></div>
+        <div class="panel-head"><div><h3>Telegram buyurtma bildirishnomasi</h3></div></div>
         <form method="POST" action="{{ route('admin.settings.telegram') }}">
             @csrf
             <div class="form-grid">
@@ -2353,8 +2345,28 @@ tr.is-stopped-row td:first-child{opacity:.52}
         </div>
     </div>
 
+    <div class="panel" style="max-width:680px;margin-bottom:20px">
+        <div class="panel-head"><div><h3>Zaxira nusxa</h3><p>Nusxani yuklab saqlang.</p></div></div>
+        <form method="POST" action="{{ route('admin.backups.store') }}" style="margin-bottom:14px">
+            @csrf
+            <button class="primary-btn" type="submit"><i data-lucide="download"></i> Hozir zaxira olish</button>
+        </form>
+        @if(empty($siteBackups))
+            <p class="muted-note">Hali zaxira yo‘q.</p>
+        @else
+            <div style="display:grid;gap:8px">
+                @foreach($siteBackups as $siteBackup)
+                    <a class="secondary-btn" href="{{ route('admin.backups.download', $siteBackup['name']) }}" style="justify-content:space-between">
+                        <span>{{ $siteBackup['name'] }}</span>
+                        <span>{{ number_format($siteBackup['size'] / 1048576, 1, '.', ' ') }} MB</span>
+                    </a>
+                @endforeach
+            </div>
+        @endif
+    </div>
+
     <div class="panel" style="max-width:680px">
-        <div class="panel-head"><div><h3>Administrator</h3><p>Joriy hisob ma’lumotlari</p></div></div>
+        <div class="panel-head"><div><h3>Administrator</h3></div></div>
         <p style="margin-bottom:6px"><span class="muted-note">Ism:</span> <strong style="color:var(--ink)">{{ auth()->user()->name ?? 'Admin' }}</strong></p>
         <p><span class="muted-note">Email:</span> <strong style="color:var(--ink)">{{ auth()->user()->email ?? '' }}</strong></p>
         @if(\Illuminate\Support\Facades\Route::has('logout'))
@@ -2680,7 +2692,7 @@ if (@json((bool) session('courier_credentials'))) {
       sm.textContent = 'so‘m';
       revEl.appendChild(sm);
     }
-    if (cntEl) cntEl.textContent = visCount + ' ta buyurtma ko‘rsatilmoqda';
+    if (cntEl) cntEl.textContent = visCount + ' ta';
   }
 
   searchInp?.addEventListener('input', filterOrders);

@@ -15,6 +15,7 @@ class StorefrontNavigationTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('data-src="'.asset('assets/video/car.mp4').'?v=web2"', false);
+        $response->assertSee(asset('assets/pexels-mateusz-feliksik-1896604-13428021.jpg').'?v=img2', false);
         $response->assertSee('preload="none"', false);
         $response->assertDontSee('preload="metadata"', false);
         $response->assertDontSee('autoplay', false);

@@ -141,7 +141,7 @@ html[data-theme] #kitchen .kt-kpi.kt-processing{--c:var(--t-main2);--c-soft:var(
 </style>
 <section class="page" id="kitchen">
     <div class="section-heading">
-        <div><h2>Oshxona</h2><p>Tayyorlanishi kerak bo‘lgan buyurtmalar</p></div>
+        <div><h2>Oshxona</h2></div>
         <div class="kt-head-actions">
             <span class="kt-live" id="kt-live"><i></i><span>Jonli</span></span>
             <button type="button" class="kt-full" id="kt-fullscreen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg>To‘liq ekran</button>
@@ -161,14 +161,14 @@ html[data-theme] #kitchen .kt-kpi.kt-processing{--c:var(--t-main2);--c-soft:var(
         <div class="kt-side">
             <div class="kt-panel">
                 <div class="kt-panel-head">
-                    <div><h2>Jami tayyorlash kerak</h2><small>Mahsulotni bosib buyurtmalarni ko‘ring</small></div>
+                    <div><h2>Jami tayyorlash kerak</h2></div>
                     <span class="kt-pill" id="kt-totalPill">0</span>
                 </div>
                 <div class="kt-totals" id="kt-totals"></div>
             </div>
             <div class="kt-panel">
                 <div class="kt-panel-head">
-                    <div><h2>Tayyor turibdi</h2><small>Topshirilishini kutayotganlar</small></div>
+                    <div><h2>Tayyor turibdi</h2></div>
                     <span class="kt-pill" id="kt-readyPill" style="background:var(--green-soft);color:var(--green)">0</span>
                 </div>
                 <div class="kt-ready-list" id="kt-ready"></div>
@@ -387,8 +387,8 @@ html[data-theme] #kitchen .kt-kpi.kt-processing{--c:var(--t-main2);--c-soft:var(
         boardEl.innerHTML = shown.length ? shown.map(card).join('')
             : '<div class="kt-empty"><div class="kt-e-ico">' + icon(orders.length ? 'search' : 'chef') + '</div>'
                 + (orders.length
-                    ? '<h3>Hech narsa topilmadi</h3><p>Filtr yoki qidiruvni o‘zgartirib ko‘ring.</p>'
-                    : '<h3>Oshxona bo‘sh</h3><p>Yangi buyurtma tushishi bilan shu yerda paydo bo‘ladi.</p>')
+                    ? '<h3>Hech narsa topilmadi</h3>'
+                    : '<h3>Oshxona bo‘sh</h3>')
                 + '</div>';
         tick();
     }

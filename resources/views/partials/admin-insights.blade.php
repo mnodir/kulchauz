@@ -1,7 +1,6 @@
 @php
     $money = fn ($value): string => number_format((float) $value, 0, '.', ' ');
     $short = fn ($value): string => $value >= 1000000 ? round($value / 1000000, 1).' mln' : ($value >= 1000 ? round($value / 1000).' ming' : (string) round($value));
-    $branchLabel = $activeBranch['name'] ?? 'Barcha filiallar';
     $noteIcons = ['new' => 'shopping-bag', 'cancelled' => 'x-circle', 'review' => 'star'];
     $lookThemes = [
         'kulcha' => ['Kulcha', '#1E140E', '#F7F2E8', '#C8923B', '#4D2117'],
@@ -20,7 +19,7 @@
 
 <section class="page" id="finance">
     <div class="section-heading">
-        <div><h2>Moliya</h2><p>{{ $branchLabel }} · tushum yakunlangan buyurtmalar bo‘yicha hisoblanadi</p></div>
+        <div><h2>Moliya</h2>@if(!empty($activeBranch['name']))<p>{{ $activeBranch['name'] }}</p>@endif</div>
     </div>
     <div class="ins-pills" id="financePeriods">
         @foreach($finance as $key => $period)
@@ -39,7 +38,6 @@
                 <div class="stat">
                     <div class="stat-top"><span class="stat-label">Bekor qilingan</span><div class="stat-icon"><i data-lucide="x-circle"></i></div></div>
                     <div class="stat-number">{{ $period['cancelled'] }}</div>
-                    <div class="stat-bottom">Shu davrdagi bekor buyurtmalar</div>
                 </div>
                 <div class="stat">
                     <div class="stat-top"><span class="stat-label">O‘rtacha chek</span><div class="stat-icon"><i data-lucide="receipt"></i></div></div>
@@ -49,13 +47,12 @@
                 <div class="stat">
                     <div class="stat-top"><span class="stat-label">Jarayonda</span><div class="stat-icon"><i data-lucide="clock"></i></div></div>
                     <div class="stat-number">{{ $money($period['pending']) }} <small>so‘m</small></div>
-                    <div class="stat-bottom">Hali yakunlanmagan buyurtmalar</div>
                 </div>
             </div>
             <div class="grid-main">
                 <div>
                     <div class="panel">
-                        <div class="panel-head"><div><h3>Tushum grafigi</h3><p>{{ $period['label'] }}</p></div><i data-lucide="bar-chart-3"></i></div>
+                        <div class="panel-head"><div><h3>Tushum grafigi</h3></div><i data-lucide="bar-chart-3"></i></div>
                         <div class="fin-chart">
                             @foreach($period['chart'] as $bar)
                                 <div class="fin-col" title="{{ $bar['label'] }}: {{ $money($bar['total']) }} so‘m">
@@ -67,7 +64,7 @@
                         </div>
                     </div>
                     <div class="panel">
-                        <div class="panel-head"><div><h3>Eng ko‘p sotilgan mahsulotlar</h3><p>Sotilgan soni bo‘yicha</p></div><i data-lucide="trophy"></i></div>
+                        <div class="panel-head"><div><h3>Eng ko‘p sotilgan mahsulotlar</h3></div><i data-lucide="trophy"></i></div>
                         @forelse($period['products'] as $product)
                             <div class="ins-row">
                                 <div>{{ $product['name'] }}<small>{{ $product['quantity'] }} dona</small></div>
@@ -80,7 +77,7 @@
                 </div>
                 <div>
                     <div class="panel">
-                        <div class="panel-head"><div><h3>To‘lov turlari</h3><p>Tushumdagi ulushi</p></div><i data-lucide="credit-card"></i></div>
+                        <div class="panel-head"><div><h3>To‘lov turlari</h3></div><i data-lucide="credit-card"></i></div>
                         @forelse($period['payments'] as $payment)
                             <div class="ins-pay">
                                 <div><span>{{ $payment['label'] }} <small>· {{ $payment['count'] }} ta</small></span><strong>{{ $money($payment['total']) }}</strong></div>
@@ -99,7 +96,7 @@
 
 <section class="page" id="notifications">
     <div class="section-heading">
-        <div><h2>Bildirishnomalar</h2><p>{{ $branchLabel }} · yangi buyurtmalar, bekor qilinganlar va past baholar</p></div>
+        <div><h2>Bildirishnomalar</h2>@if(!empty($activeBranch['name']))<p>{{ $activeBranch['name'] }}</p>@endif</div>
         <button type="button" class="secondary-btn" id="notesReadAll">Hammasini o‘qildi deb belgilash</button>
     </div>
     <div class="ins-pills" id="noteFilters">
@@ -122,11 +119,11 @@
 
 <section class="page" id="appearance">
     <div class="section-heading">
-        <div><h2>Ko‘rinish</h2><p>Admin panel ranglari va banner uslubi shu brauzerda saqlanadi</p></div>
+        <div><h2>Ko‘rinish</h2></div>
         <button type="button" class="secondary-btn" id="lookReset">Asl holatga qaytarish</button>
     </div>
     <div class="panel">
-        <div class="panel-head"><div><h3>Rang mavzusi</h3><p>Yon menyu, tugmalar va grafiklar rangi</p></div><i data-lucide="palette"></i></div>
+        <div class="panel-head"><div><h3>Rang mavzusi</h3></div><i data-lucide="palette"></i></div>
         <div class="look-grid" id="lookThemes">
             @foreach($lookThemes as $key => [$label, $side, $bg, $accent, $main])
                 <button type="button" class="look-opt" data-value="{{ $key }}">
@@ -137,7 +134,7 @@
         </div>
     </div>
     <div class="panel">
-        <div class="panel-head"><div><h3>Banner uslubi</h3><p>Bosh sahifadagi xush kelibsiz banneri</p></div><button type="button" class="link-btn" data-goto="overview">Ko‘rish</button></div>
+        <div class="panel-head"><div><h3>Banner uslubi</h3></div><button type="button" class="link-btn" data-goto="overview">Ko‘rish</button></div>
         <div class="look-grid" id="lookBanners">
             @foreach($lookBanners as $key => [$label, $background])
                 <button type="button" class="look-opt" data-value="{{ $key }}">

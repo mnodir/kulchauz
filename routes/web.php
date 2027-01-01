@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CourierSettlementController;
 use App\Http\Controllers\Admin\KitchenController;
@@ -319,6 +320,11 @@ Route::middleware(['auth', 'verified', 'admin'])->group(function () {
 
         Route::post('/media/save', [OrderController::class, 'saveMedia'])
             ->name('media.save');
+
+        Route::post('/backups', [BackupController::class, 'store'])
+            ->name('backups.store');
+        Route::get('/backups/{backup}', [BackupController::class, 'download'])
+            ->name('backups.download');
 
         Route::post('/settings/telegram', [OrderController::class, 'saveTelegramSettings'])
             ->name('settings.telegram');

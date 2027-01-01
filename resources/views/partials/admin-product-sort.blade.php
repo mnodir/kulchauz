@@ -1,6 +1,7 @@
 <style>
     .ord-pre{display:block;margin-top:4px;font-size:11.5px;font-weight:800;color:var(--t-deep,var(--brown));white-space:nowrap}
     .ps-hint{align-self:center;font-size:12.5px;color:var(--muted)}
+    .ps-hint:empty{display:none}
     .ps-hint.ok{color:var(--green);font-weight:700}
     .ps-hint.err{color:var(--red);font-weight:700}
     .ps-handle{flex:0 0 auto;width:28px;height:40px;border:0;border-radius:8px;background:none;color:var(--muted);font-size:16px;letter-spacing:-2px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}

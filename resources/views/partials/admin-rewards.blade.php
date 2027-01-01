@@ -1,7 +1,7 @@
 @php $rewardMoney = fn ($value): string => number_format((float) $value, 0, '.', ' '); @endphp
 <section class="page" id="rewards">
     <div class="section-heading">
-        <div><h2>Promokod va bonus</h2><p>Chegirma kodlari va doimiy mijozlar uchun bonus</p></div>
+        <div><h2>Promokod va bonus</h2></div>
     </div>
 
     @if(session('rewards_success'))<div class="alert ok">{{ session('rewards_success') }}</div>@endif
@@ -11,7 +11,7 @@
 
     <div class="panel">
         <div class="panel-head">
-            <div><h3>Yangi promokod</h3><p>Mijoz bu kodni buyurtma berishda kiritadi</p></div>
+            <div><h3>Yangi promokod</h3></div>
         </div>
         <form action="{{ route('admin.promo-codes.store') }}" method="POST">
             @csrf
@@ -55,7 +55,7 @@
 
     <div class="panel">
         <div class="panel-head">
-            <div><h3>Promokodlar</h3><p>{{ $promoCodes->count() }} ta promokod</p></div>
+            <div><h3>Promokodlar</h3><p>{{ $promoCodes->count() }} ta</p></div>
         </div>
         <div class="table-wrap">
             <table>

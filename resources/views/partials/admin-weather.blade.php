@@ -46,7 +46,6 @@
     <div class="wx-body">
         <div class="wx-date" id="todayDate"></div>
         <h2>Xush kelibsiz, {{ auth()->user()->name ?? 'Admin' }}!</h2>
-        <p>Bugungi holat va so‘nggi yangiliklar shu yerda.</p>
     </div>
 </div>
 

@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\ProductSet;
 use App\Models\User;
 use App\Services\AdminInsights;
+use App\Services\HeroVideoOptimizer;
 use App\Services\ImageOptimizer;
 use App\Services\OrderDiscounts;
 use App\Services\PhonePasswordReset;
@@ -926,7 +927,7 @@ class OrderController extends Controller
             $file = $request->file('media_file');
             $ext = strtolower($file->getClientOriginalExtension());
             $isVid = in_array($ext, ['mp4', 'webm', 'mov'], true);
-            $stored = 'storage/'.($isVid ? $file->store('hero', 'public') : app(ImageOptimizer::class)->store($file, 'hero', 1920));
+            $stored = 'storage/'.($isVid ? app(HeroVideoOptimizer::class)->store($file) : app(ImageOptimizer::class)->store($file, 'hero', 1920));
             $slides = self::heroSlides();
             $slides[] = [
                 'type' => $isVid ? 'video' : 'image',
@@ -1000,7 +1001,7 @@ class OrderController extends Controller
                 $file = $request->file('media_file');
                 $ext = strtolower($file->getClientOriginalExtension());
                 $isVid = in_array($ext, ['mp4', 'webm', 'mov'], true);
-                $stored = 'storage/'.($isVid ? $file->store('hero', 'public') : app(ImageOptimizer::class)->store($file, 'hero', 1920));
+                $stored = 'storage/'.($isVid ? app(HeroVideoOptimizer::class)->store($file) : app(ImageOptimizer::class)->store($file, 'hero', 1920));
                 $slides[$idx]['type'] = $isVid ? 'video' : 'image';
                 $slides[$idx]['src'] = $stored;
                 if (! $isVid) {
